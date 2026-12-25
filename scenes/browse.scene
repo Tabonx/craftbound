@@ -1,0 +1,16 @@
+# The grid shows only what the player's items can make, and the search narrows it.
+/give @s minecraft:oak_log 4
+/give @s minecraft:iron_ingot 4
+open inventory
+clear
+click toggle
+expect book open
+expect entry:minecraft:oak_planks craftable
+expect entry:minecraft:iron_block uncraftable
+expect-not entry:minecraft:piston
+screenshot grid
+click search
+type "plank"
+expect search "plank"
+expect-not entry:minecraft:iron_block
+screenshot search

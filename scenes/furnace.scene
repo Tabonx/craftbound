@@ -1,0 +1,15 @@
+# The book stands beside a furnace and smelts from there.
+/give @s minecraft:raw_iron 3
+/give @s minecraft:furnace
+/give @s minecraft:coal 3
+/setblock 0 -60 2 minecraft:furnace
+use 0 -60 2
+clear
+click toggle
+click entry:minecraft:iron_ingot
+expect tab smelting
+expect place enabled
+screenshot recipe
+click place
+expect slot:0 minecraft:raw_iron
+screenshot placed

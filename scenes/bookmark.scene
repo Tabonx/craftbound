@@ -1,0 +1,17 @@
+# Bookmarking one of several variants adds the ribbon with just that one on it.
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+open inventory
+clear
+click toggle
+expect-not tab:bookmarks
+click entry:minecraft:oak_planks
+expect showing variants
+screenshot variants
+click variant:minecraft:birch_planks
+click bookmark
+click back
+click tab:bookmarks
+expect entry:minecraft:birch_planks
+expect-not entry:minecraft:oak_planks
+screenshot bookmarks

@@ -42,14 +42,14 @@ public final class RecipeBookWidget extends LooseWidget
     // repeats a slice from there.
     private static final int STRETCH_Y = 80;
 
-    private final BookState state;
+    final BookState state;
     private final CraftableTracker<Item> craftable = new CraftableTracker<>();
-    private final PlaceControl place = new PlaceControl();
-    private final BrowsePanel browse;
-    private final RecipePanel recipe;
-    private final ImageButton backButton;
-    private final ImageButton forwardButton;
-    private BookGeometry geometry;
+    final PlaceControl place = new PlaceControl();
+    final BrowsePanel browse;
+    final RecipePanel recipe;
+    final ImageButton backButton;
+    final ImageButton forwardButton;
+    BookGeometry geometry;
     private int right;
     private int top;
     // The toggle, when the screen has no place for it.
@@ -99,7 +99,7 @@ public final class RecipeBookWidget extends LooseWidget
         relayout();
     }
 
-    private BookPanel panel()
+    BookPanel panel()
     {
         return state.recipes.isOpen() ? recipe : browse;
     }

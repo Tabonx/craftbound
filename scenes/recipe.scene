@@ -1,0 +1,21 @@
+# A recipe opens from the grid, fills the crafting grid, and goes back.
+/give @s minecraft:oak_planks 16
+/give @s minecraft:cobblestone 16
+/give @s minecraft:iron_ingot 4
+/give @s minecraft:redstone 4
+/setblock 0 -60 2 minecraft:crafting_table
+use 0 -60 2
+clear
+click toggle
+click search
+type "piston"
+click entry:minecraft:piston
+expect showing recipe
+expect place enabled
+screenshot recipe
+click place
+expect slot:0 minecraft:piston
+hover ingredient:1
+screenshot placed
+click back
+expect showing grid

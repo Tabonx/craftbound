@@ -35,26 +35,79 @@ repositories {
     maven { url = 'https://maven.ithundxr.dev/snapshots' } // Registrate
 }
 
+// Sets options in the game's own file, leaving whatever else is in it alone.
+static void writeOptions(File file, Map<String, String> wanted)
+{
+    def options = file.exists() ? file.readLines() : []
+    wanted.each { key, value ->
+        def index = options.findIndexOf { it.startsWith("${key}:") }
+        if (index >= 0)
+            options[index] = "${key}:${value}"
+        else
+            options.add("${key}:${value}")
+    }
+    file.parentFile.mkdirs()
+    file.text = options.join(System.lineSeparator()) + System.lineSeparator()
+}
+
 def muteClient = tasks.register('muteClient') {
+    def optionsFile = file('run/options.txt')
     doLast {
-        def optionsFile = project.file('run/options.txt')
-        def options = optionsFile.exists() ? optionsFile.readLines() : []
-        def mutedOptions = [
-                narrator             : '0',
-                onboardAccessibility : 'false',
-                soundCategory_music  : '0.0'
-        ]
+        writeOptions(optionsFile, [
+                narrator            : '0',
+                onboardAccessibility: 'false',
+                soundCategory_music : '0.0'
+        ])
+    }
+}
 
-        mutedOptions.each { key, value ->
-            def index = options.findIndexOf { it.startsWith("${key}:") }
-            if (index >= 0)
-                options[index] = "${key}:${value}"
-            else
-                options.add("${key}:${value}")
-        }
+// The scene kit plays scenes/*.scene in a hidden client. It is compiled with every build so it
+// cannot rot, and never part of the jar.
+sourceSets {
+    scene {
+        compileClasspath += main.output + main.compileClasspath
+    }
+    test {
+        compileClasspath += scene.output
+    }
+}
+tasks.named('check') { dependsOn 'sceneClasses' }
 
-        optionsFile.parentFile.mkdirs()
-        optionsFile.text = options.join(System.lineSeparator()) + System.lineSeparator()
+// One mod cannot have two descriptors, so the scene's is the mod's own with a mixin config added.
+tasks.named('processSceneResources', ProcessResources) {
+    from(sourceSets.main.resources) { include 'META-INF/neoforge.mods.toml' }
+    doLast {
+        new File(destinationDir, 'META-INF/neoforge.mods.toml') << "\n[[mixins]]\nconfig=\"${mod_id}.scene.mixins.json\"\n"
+    }
+}
+
+def sceneOutput = layout.buildDirectory.dir('scenes')
+def sceneGame = layout.buildDirectory.dir('scene-game')
+def sceneNames = providers.gradleProperty('scenes').orElse(
+        rootProject.file('scenes').list().findAll { it.endsWith('.scene') }.collect { it - '.scene' }.sort().join(','))
+
+def prepareScenes = tasks.register('prepareScenes') {
+    def game = sceneGame.get().asFile
+    def output = sceneOutput.get().asFile
+    doLast {
+        output.deleteDir()
+        output.mkdirs()
+        ['saves', 'config', 'logs'].each { new File(game, it).deleteDir() }
+        writeOptions(new File(game, 'options.txt'), [
+                lang                : 'en_us',
+                narrator            : '0',
+                onboardAccessibility: 'false',
+                soundCategory_master: '0.0',
+                tutorialStep        : 'none',
+                pauseOnLostFocus    : 'false',
+                enableVsync         : 'false',
+                maxFps              : '60',
+                renderDistance      : '2',
+                simulationDistance  : '5',
+                menuBackgroundBlurriness: '0'
+        ])
+        new File(game, 'config').mkdirs()
+        new File(game, 'config/fml.toml').text = 'earlyWindowControl = false\n'
     }
 }
 
@@ -96,19 +149,26 @@ neoForge {
         "${mod_id}" {
             sourceSet sourceSets.main
         }
+        // Both source sets as one mod, so the scene kit can read what the book keeps to its package.
+        "${mod_id}WithScenes" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.scene
+        }
     }
 
     // Runs the tests through FML's JUnit launcher, which loads NeoForge and this mod into the test
     // JVM the way the game would, but opens no window and no world.
     unitTest {
         enable()
-        testedMod = mods."${mod_id}"
+        testedMod = mods."${mod_id}WithScenes"
+        loadedMods = [mods."${mod_id}WithScenes"]
     }
 
     runs {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             systemProperty 'forge.logging.console.level', 'debug'
+            loadedMods = [mods."${mod_id}"]
         }
 
         client {
@@ -124,6 +184,17 @@ neoForge {
             programArgument '--nogui'
         }
 
+        scenes {
+            client()
+            taskBefore prepareScenes
+            loadedMods = [mods."${mod_id}WithScenes"]
+            gameDirectory = sceneGame
+            loggingConfigFile = rootProject.file('src/scene/log4j2.xml')
+            systemProperty 'craftbound.scenes', sceneNames.get()
+            systemProperty 'craftbound.scenes.live', project.hasProperty('liveScenes').toString()
+            systemProperty 'craftbound.scenes.source', rootProject.file('scenes').path
+            systemProperty 'craftbound.scenes.output', sceneOutput.get().asFile.path
+        }
 
     }
 }
@@ -202,6 +273,7 @@ stonecutter.replacements.string {
     direction = extractor
     replace '.drawString(', '.text('
     replace '.renderFakeItem(', '.fakeItem('
+    replace '.resizeDisplay(', '.resizeGui('
     replace 'renderWidget(', 'extractWidgetRenderState('
     replace 'renderContents(', 'extractContents('
 }

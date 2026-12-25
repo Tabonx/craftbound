@@ -131,7 +131,7 @@ final class RecipePanel implements BookPanel
                 .toList();
     }
 
-    private RecipeViewport viewport(IRecipeLayoutDrawable<?> recipe)
+    RecipeViewport viewport(IRecipeLayoutDrawable<?> recipe)
     {
         recipe.setPosition(0, 0);
         Rect2i bounds = recipe.getRectWithBorder();

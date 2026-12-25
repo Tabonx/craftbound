@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.craftbound.client.scene.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BackgroundAppMixin",
+    "HeldKeysMixin",
+    "HiddenWindowMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

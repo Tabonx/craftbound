@@ -1,0 +1,28 @@
+# Machine recipes: a heated mix, and a sequence wide enough to grow the book.
+requires create
+/give @s create:mechanical_mixer
+/give @s create:basin
+/give @s create:blaze_burner
+/give @s create:deployer
+/give @s create:depot
+/give @s create:zinc_ingot 8
+/give @s create:golden_sheet 4
+/give @s create:cogwheel 4
+/give @s create:large_cogwheel 4
+/give @s minecraft:copper_ingot 8
+/give @s minecraft:iron_nugget 8
+open inventory
+clear
+click toggle
+click search
+type "brass ingot"
+click entry:create:brass_ingot
+expect tab mixing
+screenshot mixing
+click back
+click search right
+type "precision"
+click entry:create:precision_mechanism
+expect tab recipe-sequence
+hover toggle
+screenshot sequence

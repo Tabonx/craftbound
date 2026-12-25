@@ -17,6 +17,7 @@ Use fewer comments. Only add a comment when the code would be genuinely unclear 
 - Write code to be testable where possible: keep pure logic separate from Minecraft/engine code so it can be unit-tested without launching the game.
 - Prefer extracting core logic into plain methods/classes and keeping engine-touching code (Mixins, event handlers, rendering) as thin shells over it.
 - Add tests where they carry signal (logic, serialization/persistence); don't try to test rendering.
+- After a change a player can see, play a scene that shows it with `scripts/scenes`, look at the screenshots and include them in your answer. `docs/scenes.md` has the steps. Add or extend a scene in `scenes/` when none covers the change.
 
 ## Project layout
 - Organize code by feature/domain, not by technical layer.
@@ -44,7 +45,7 @@ Adding a version:
 2. `./gradlew "Set active project to <version>"` and compile, resolving errors in the order above.
 3. Add it to `publish_minecraft_versions` for the jar that should claim it.
 4. `./gradlew buildAll`, then `Reset active project` before committing.
-5. Launch the client once per set of versions sharing the same code. `buildAll` catches compile drift, not a mixin whose injection point stopped matching.
+5. Run `scripts/scenes -v <version> run`. `buildAll` catches compile drift, not a mixin whose injection point stopped matching.
 
 Build and publish against released loader versions. Where a dependency lags behind one, add a `_jei_runtime` style property and reach for it with a Gradle flag when running the game, rather than pinning what ships.
 

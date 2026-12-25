@@ -1,0 +1,7 @@
+# A new player's book has nothing to show.
+open inventory
+click toggle
+expect book open
+expect page 1/1
+expect-not entry:minecraft:crafting_table
+screenshot empty

@@ -1,0 +1,13 @@
+# Too narrow for both, the book covers the inventory and carries the toggle that uncovers it.
+size 640 480 2
+/give @s minecraft:oak_log 4
+open inventory
+clear
+screenshot closed
+click toggle
+expect book open
+expect size 320x240
+hover search
+screenshot open
+click toggle
+expect book closed
