@@ -7,7 +7,7 @@ import java.util.Map;
 
 import com.craftbound.client.book.RecipeBookLayout;
 
-// What each kind of screen draws past its left edge, learned the first time it is shown. The screen
+// What each kind of screen draws past its edges, learned the first time it is shown. The screen
 // is laid out before any of that exists, so a sighting that changes the answer lays it out again,
 // once per screen, in case what a mod reports moves with the screen itself. Screens are held
 // weakly, so a closed one is let go.
@@ -30,11 +30,11 @@ final class ScreenSides
         return RecipeBookLayout.GAP + of(screen).reach();
     }
 
-    void learn(Object screen, SideAreas found, boolean bookOpen)
+    void learn(Object screen, SideAreas found)
     {
         SideAreas used = of(screen);
         learned.put(screen.getClass(), found);
-        if (!found.equals(used) && bookOpen && relaidOut.get() != screen)
+        if (!found.equals(used) && relaidOut.get() != screen)
             pending = new WeakReference<>(screen);
     }
 

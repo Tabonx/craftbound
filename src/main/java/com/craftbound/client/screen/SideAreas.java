@@ -2,43 +2,53 @@ package com.craftbound.client.screen;
 
 import java.util.List;
 
-// What a screen draws past its own left edge, read from the areas mods report to recipe viewers so
+import com.craftbound.client.book.Rect;
+
+// What a screen draws past its own edges, read from the areas mods report to recipe viewers so
 // those keep clear of them: AE2's toolbar, Curios' slot panel, Mekanism's side tabs. Relative to the
 // screen, so it holds wherever the screen moves.
-public record SideAreas(int reach, int floor)
+public record SideAreas(int reach, int floor, int right)
 {
-    public static final SideAreas NONE = new SideAreas(0, Integer.MAX_VALUE);
+    public static final SideAreas NONE = new SideAreas(0, Integer.MAX_VALUE, 0);
 
     // An area ending this close to the screen's left edge belongs to the screen.
     static final int ATTACHED = 8;
-
-    public record Area(int x, int y, int width, int height)
-    {
-    }
 
     // `reach`: how far left of leftPos the screen's own elements go. `floor`: how far below topPos
     // the whole left side is taken. An area that spans from the window's edge to the screen claims
     // those rows outright, as Create's stock keeper does for its keeper, rather than saying the screen
     // is that wide. The keeper is drawn taller than the rows claimed for it, so the floor keeps as far
     // above them again as they reach into the screen's height.
-    public static SideAreas of(List<Area> areas, int leftPos, int topPos, int imageHeight)
+    //
+    // `right`: how far past the right edge the elements touching it go. Not among them are status
+    // effects, which stand clear of the inventory and shrink or hide where they have no room, and
+    // toasts, which end at the window's edge.
+    //
+    // `book` is the book's own widgets. A mod that reports every widget past its edge, as Mekanism
+    // does, reports those too.
+    public static SideAreas of(List<Rect> areas, List<Rect> book, Rect screen, int windowWidth)
     {
         int reach = 0;
         int floor = Integer.MAX_VALUE;
-        for (Area area : areas)
+        int right = 0;
+        for (Rect area : areas)
         {
-            int right = area.x() + area.width();
-            boolean besideScreen = area.y() < topPos + imageHeight && area.y() + area.height() > topPos;
-            if (area.x() >= leftPos || right < leftPos - ATTACHED || !besideScreen)
+            boolean besideScreen = area.y() < screen.bottom() && area.bottom() > screen.y();
+            if (!besideScreen || book.contains(area))
                 continue;
-            if (area.x() <= 0 && right >= leftPos - ATTACHED)
+            if (area.x() >= screen.x())
             {
-                if (area.y() > topPos)
-                    floor = Math.min(floor, 2 * (area.y() - topPos) - imageHeight);
+                if (area.x() <= screen.right() && area.right() != windowWidth)
+                    right = Math.max(right, area.right() - screen.right());
             }
-            else
-                reach = Math.max(reach, leftPos - area.x());
+            else if (area.right() >= screen.x() - ATTACHED)
+            {
+                if (area.x() > 0)
+                    reach = Math.max(reach, screen.x() - area.x());
+                else if (area.y() > screen.y())
+                    floor = Math.min(floor, 2 * (area.y() - screen.y()) - screen.height());
+            }
         }
-        return new SideAreas(reach, floor);
+        return new SideAreas(reach, floor, right);
     }
 }

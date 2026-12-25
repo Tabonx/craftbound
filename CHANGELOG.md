@@ -65,6 +65,12 @@
   Delight's cooking pot. The button there did nothing before.
 - The book now also opens beside modded crafting grids that never had a recipe book button, such as
   the crafting tab of Mekanism's robit.
+- The book's button no longer hides under a mod's toolbar or tabs the first time you open that
+  mod's screen.
+- The first Mekanism screen opened with the book already open now shows beside the book instead of
+  hiding behind it.
+- Tabs a mod draws on the right of its screen, such as Mekanism's, now stay in the window while the
+  book is open.
 
 ## 0.1.8
 

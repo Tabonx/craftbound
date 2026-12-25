@@ -334,11 +334,16 @@ Mods draw past their screen's left edge all the time: AE2's toolbar, Refined Sto
 buttons, Sophisticated Backpacks' upgrade column, Mekanism's tabs, Curios' slot panel. A book
 docked against `leftPos` would cover them. Craftbound reads the areas mods already report to JEI
 (`IScreenHelper.getGuiExclusionAreas`, with its own whole-window claim lifted) and keeps the book
-left of them. `SideAreas` turns those areas into two numbers relative to the screen: how far its
-elements reach left, and how far down the left side belongs to it (Create's stock keeper claims
-the rows of its keeper). They are learned the first time a kind of screen is drawn, so that first
-sighting lays the screen out once more. A mod that reports nothing is invisible here, as it is to
-JEI.
+left of them. `SideAreas` turns those areas into three numbers relative to the screen: how far its
+elements reach left and right, and how far down the left side belongs to it (Create's stock keeper
+claims the rows of its keeper). They are learned the first time a kind of screen is drawn, so that
+first sighting lays the screen out once more, with the book closed too, since the toggle keeps clear
+of them as well. The book's own widgets are taken out first: Mekanism reports every widget it finds
+past its edge. A mod that reports nothing is invisible here, as it is to JEI.
+
+What reaches right only narrows the recipe panel, down to the browsing width. It never puts the book
+over the screen, which would hide the whole screen for the sake of its tabs. Status effects and
+toasts are not counted: effects adapt to the room there is, and toasts pass.
 
 The screen is placed while it lays itself out, never moved afterwards, so every widget it and
 other mods add follows it. A recipe-book screen asks its vanilla book (`updateScreenPosition`)

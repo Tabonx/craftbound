@@ -57,14 +57,15 @@ public final class BookScreens
         layingOut = new WeakReference<>(screen);
         if (docksBeside(screen))
             screen.width = RecipeBookLayout.screenWidthFor(Minecraft.getInstance().getWindow().getGuiScaledWidth(),
-                    imageWidth, SIDES.gap(screen), BookSession.get().isOpen());
+                    imageWidth, SIDES.gap(screen), SIDES.of(screen).right(), BookSession.get().isOpen());
     }
 
     public static int hostedLeftPos(int width, int imageWidth)
     {
         AbstractContainerScreen<?> screen = layingOut.get();
         int gap = screen == null ? RecipeBookLayout.GAP : SIDES.gap(screen);
-        return RecipeBookLayout.leftPos(width, imageWidth, gap, BookSession.get().isOpen());
+        int right = screen == null ? 0 : SIDES.of(screen).right();
+        return RecipeBookLayout.leftPos(width, imageWidth, gap, right, BookSession.get().isOpen());
     }
 
     public static void init(Screen screen, BookHost.Widgets widgets)

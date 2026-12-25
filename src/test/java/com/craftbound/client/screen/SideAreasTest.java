@@ -6,17 +6,21 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.craftbound.client.screen.SideAreas.Area;
+import com.craftbound.client.book.Rect;
 
 class SideAreasTest
 {
     private static final int LEFT = 200;
     private static final int TOP = 50;
+    private static final int WIDTH = 176;
     private static final int HEIGHT = 200;
+    private static final int RIGHT = LEFT + WIDTH;
+    private static final int WINDOW = RIGHT + 140;
+    private static final Rect SCREEN = new Rect(LEFT, TOP, WIDTH, HEIGHT);
 
-    private static SideAreas of(Area... areas)
+    private static SideAreas of(Rect... areas)
     {
-        return SideAreas.of(List.of(areas), LEFT, TOP, HEIGHT);
+        return SideAreas.of(List.of(areas), List.of(), SCREEN, WINDOW);
     }
 
     @Test
@@ -29,26 +33,52 @@ class SideAreasTest
     @Test
     void elementsOnTheLeftEdgeReachAsFarAsTheWidest()
     {
-        assertEquals(new SideAreas(30, Integer.MAX_VALUE),
-                of(new Area(LEFT - 17, TOP + 1, 20, 150), new Area(LEFT - 30, TOP, 28, 18)));
+        assertEquals(new SideAreas(30, Integer.MAX_VALUE, 0),
+                of(new Rect(LEFT - 17, TOP + 1, 20, 150), new Rect(LEFT - 30, TOP, 28, 18)));
     }
 
     @Test
     void areasElsewhereAreNotTheScreens()
     {
         assertEquals(SideAreas.NONE, of(
-                new Area(LEFT + 20, TOP, 30, 30),                          // inside the screen
-                new Area(10, TOP, 30, 30),                                 // far left, a floating window
-                new Area(LEFT - 30, TOP - 40, 28, 34),                     // above the screen's rows
-                new Area(LEFT + 300, 0, 160, 32)));                        // a toast, top right
+                new Rect(LEFT + 20, TOP, 30, 30),                          // inside the screen
+                new Rect(10, TOP, 30, 30),                                 // far left, a floating window
+                new Rect(LEFT - 30, TOP - 40, 28, 34),                     // above the screen's rows
+                new Rect(LEFT + 300, 0, 160, 32)));                        // a toast, top right
     }
 
     // Create's stock keeper claims everything left of itself around its keeper, and draws the keeper taller.
     @Test
     void anAreaFromTheWindowEdgeToTheScreenClaimsThoseRows()
     {
-        assertEquals(new SideAreas(0, 140), of(new Area(0, TOP + 170, LEFT, 300)));
-        assertEquals(SideAreas.NONE, of(new Area(0, TOP - 10, LEFT, 300)));
-        assertEquals(new SideAreas(0, 140), of(new Area(0, TOP + 170, LEFT - 3, 300)));
+        assertEquals(new SideAreas(0, 140, 0), of(new Rect(0, TOP + 170, LEFT, 300)));
+        assertEquals(SideAreas.NONE, of(new Rect(0, TOP - 10, LEFT, 300)));
+        assertEquals(new SideAreas(0, 140, 0), of(new Rect(0, TOP + 170, LEFT - 3, 300)));
+    }
+
+    // Mekanism's tabs start on the screen's edge. Vanilla's status effects stand two pixels off it.
+    @Test
+    void elementsTouchingTheRightEdgeReachAsFarAsTheWidest()
+    {
+        assertEquals(new SideAreas(0, Integer.MAX_VALUE, 26),
+                of(new Rect(RIGHT, TOP + 6, 26, 26), new Rect(RIGHT - 4, TOP + 60, 20, 18)));
+        assertEquals(SideAreas.NONE, of(new Rect(RIGHT + 2, TOP, 120, 32), new Rect(RIGHT, TOP - 40, 26, 26)));
+    }
+
+    @Test
+    void aStackOfToastsOverTheScreenIsNotTheScreens()
+    {
+        assertEquals(SideAreas.NONE, of(new Rect(WINDOW - 160, 0, 160, 96)));
+    }
+
+    @Test
+    void theBooksOwnWidgetsAreNotTheScreens()
+    {
+        Rect book = new Rect(LEFT - 155, TOP, 147, 166);
+        Rect toggle = new Rect(LEFT - 22, TOP, 20, 18);
+        Rect tab = new Rect(LEFT - 26, TOP + 6, 26, 26);
+
+        assertEquals(new SideAreas(26, Integer.MAX_VALUE, 0),
+                SideAreas.of(List.of(book, tab, toggle), List.of(book, toggle), SCREEN, WINDOW));
     }
 }

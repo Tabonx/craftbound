@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class ScreenSidesTest
 {
-    private static final SideAreas TOOLBAR = new SideAreas(20, Integer.MAX_VALUE);
+    private static final SideAreas TOOLBAR = new SideAreas(20, Integer.MAX_VALUE, 0);
 
     private final ScreenSides sides = new ScreenSides();
 
@@ -24,7 +24,7 @@ class ScreenSidesTest
     @Test
     void aKindOfScreenKeepsWhatWasLearnedFromAnyOfIt()
     {
-        sides.learn(new Terminal(), TOOLBAR, true);
+        sides.learn(new Terminal(), TOOLBAR);
 
         assertEquals(TOOLBAR, sides.of(new Terminal()));
         assertEquals(RecipeBookLayout.GAP + 20, sides.gap(new Terminal()));
@@ -32,23 +32,21 @@ class ScreenSidesTest
     }
 
     @Test
-    void aNewAnswerLaysTheOpenScreenOutAgainOnTheNextTick()
+    void aNewAnswerLaysTheScreenOutAgainOnTheNextTick()
     {
         Terminal screen = new Terminal();
-        sides.learn(screen, TOOLBAR, true);
+        sides.learn(screen, TOOLBAR);
 
         assertTrue(sides.relayoutDue(screen));
         assertFalse(sides.relayoutDue(screen));
     }
 
     @Test
-    void theSameAnswerOrAClosedBookLaysNothingOut()
+    void theSameAnswerLaysNothingOut()
     {
         Terminal screen = new Terminal();
-        sides.learn(screen, SideAreas.NONE, true);
-        assertFalse(sides.relayoutDue(screen));
+        sides.learn(screen, SideAreas.NONE);
 
-        sides.learn(screen, TOOLBAR, false);
         assertFalse(sides.relayoutDue(screen));
     }
 
@@ -56,10 +54,10 @@ class ScreenSidesTest
     void aScreenIsLaidOutAgainOnlyOnce()
     {
         Terminal screen = new Terminal();
-        sides.learn(screen, TOOLBAR, true);
+        sides.learn(screen, TOOLBAR);
         sides.relayoutDue(screen);
 
-        sides.learn(screen, SideAreas.NONE, true);
+        sides.learn(screen, SideAreas.NONE);
 
         assertFalse(sides.relayoutDue(screen));
     }
@@ -78,7 +76,7 @@ class ScreenSidesTest
     private WeakReference<Terminal> laidOutTwice()
     {
         Terminal screen = new Terminal();
-        sides.learn(screen, TOOLBAR, true);
+        sides.learn(screen, TOOLBAR);
         sides.relayoutDue(screen);
         return new WeakReference<>(screen);
     }
@@ -87,7 +85,7 @@ class ScreenSidesTest
     void aScreenClosedBeforeTheTickMissesItsLayout()
     {
         Terminal screen = new Terminal();
-        sides.learn(screen, TOOLBAR, true);
+        sides.learn(screen, TOOLBAR);
 
         assertFalse(sides.relayoutDue(new Terminal()));
         assertFalse(sides.relayoutDue(screen));
