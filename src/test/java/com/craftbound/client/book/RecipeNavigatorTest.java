@@ -90,6 +90,39 @@ class RecipeNavigatorTest
     }
 
     @Test
+    void backReturnsToEachRecipeAsItWasLeftAndClosesTheFirst()
+    {
+        RecipeNavigator<String, String> navigator = opened(0);
+        navigator.showAll(0);
+        navigator.step(2);
+        navigator.current();
+        navigator.open(List.of("crafting", "smelting"), 1);
+        navigator.step(1);
+        navigator.open(List.of("crafting"), 0);
+
+        navigator.back();
+        assertEquals(1, navigator.group());
+        assertEquals("glass", navigator.current());
+        navigator.back();
+        assertEquals("table", navigator.current());
+        assertEquals(3, navigator.size());
+        assertEquals(1, built.stream().filter("table"::equals).count());
+        navigator.back();
+        assertFalse(navigator.isOpen());
+    }
+
+    @Test
+    void closingForgetsWhereTheRecipeWasOpenedFrom()
+    {
+        RecipeNavigator<String, String> navigator = opened(0);
+        navigator.open(List.of("smelting"), 0);
+        navigator.close();
+        navigator.open(List.of("crafting"), 0);
+        navigator.back();
+        assertFalse(navigator.isOpen());
+    }
+
+    @Test
     void closingLeavesNothingOpen()
     {
         RecipeNavigator<String, String> navigator = opened(1);

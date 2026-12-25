@@ -24,8 +24,9 @@
   shows as craftable on Minecraft 1.21.1 either.
 - A recipe now shows on a light page like vanilla's crafting screens, without the gray card around
   it, so wide recipes such as Create's have more room.
-- The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe. The
-  arrow beside it goes back to the items.
+- The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe.
+- The arrow beside a recipe's name goes back to the recipe you came from, on the tab and page you
+  left it, as in JEI. From the first recipe it goes back to the items.
 - The book's search now understands JEI's search syntax: `@create` lists one mod's items,
   `#logs` searches tags, `$fuel` searches tooltips, `-oak` leaves matches out, and `iron|gold`
   finds either. JEI's search settings apply to these searches too. They show only the matching

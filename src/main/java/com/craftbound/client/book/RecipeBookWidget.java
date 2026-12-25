@@ -62,7 +62,7 @@ public final class RecipeBookWidget extends LooseWidget
         super(0, 0, BookGeometry.WIDTH, BookGeometry.HEIGHT, Component.translatable("craftbound.recipebook.title"));
         this.state = state;
         browse = new BrowsePanel(session, state, craftable, catalog, this::open);
-        recipe = new RecipePanel(state.recipes, catalog, place, this::showRecipes, this::closeRecipe);
+        recipe = new RecipePanel(state.recipes, catalog, place, this::showRecipes, this::back);
         backButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, BACKWARD_SPRITES,
                 b -> panel().step(-1));
         forwardButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, FORWARD_SPRITES,
@@ -159,7 +159,10 @@ public final class RecipeBookWidget extends LooseWidget
     private void closeStaleRecipe()
     {
         if (state.recipes.isOpen() && state.recipesGeneration != JeiSession.generation())
-            closeRecipe();
+        {
+            state.recipes.close();
+            recipeChanged();
+        }
     }
 
     // OUTPUT shows how the ingredient is made; INPUT shows where it is used.
@@ -171,14 +174,18 @@ public final class RecipeBookWidget extends LooseWidget
         browse.leave();
         state.recipes.open(groups, place.menuGroup(groups));
         state.recipesGeneration = JeiSession.generation();
-        recipe.syncRail();
-        relayout();
+        recipeChanged();
         return true;
     }
 
-    private void closeRecipe()
+    private void back()
     {
-        state.recipes.close();
+        state.recipes.back();
+        recipeChanged();
+    }
+
+    private void recipeChanged()
+    {
         recipe.syncRail();
         relayout();
     }

@@ -42,7 +42,7 @@ The book is a single vanilla-width column with two swappable states:
    Never-crafted items keep the progression tint (see below).
 2. **Recipe**: clicking an output **replaces the grid in the same column** with how that item
    is made, on a light page titled with the recipe's category. A **back arrow** returns to the
-   browse grid.
+   recipe this one was opened from, as in JEI, and from the first one to the browse grid.
 
 The book keeps what it shows, the tab, the page and an open recipe, for as long as its screen stays
 open, through every time that screen is laid out again: toggling the book, resizing the window,
