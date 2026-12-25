@@ -28,7 +28,7 @@
 - The arrow beside a recipe's name goes back to the recipe you came from, on the tab and page you
   left it, as in JEI. From the first recipe it goes back to the items.
 - The book's search now understands JEI's search syntax: `@create` lists one mod's items,
-  `#logs` searches tags, `$fuel` searches tooltips, `-oak` leaves matches out, and `iron|gold`
+  `#logs` searches tags, `$armor` searches tooltips, `-oak` leaves matches out, and `iron|gold`
   finds either. JEI's search settings apply to these searches too. They show only the matching
   items, not also what they are used to make.
 - Searching the book by name now works word by word, as in JEI: `planks oak` finds Oak Planks, a
