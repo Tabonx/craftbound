@@ -23,6 +23,5 @@ rejoin
 expect-not toast recipes unlocked
 clear
 use 0 -60 2
-click toggle
 expect entry:minecraft:furnace uncraftable
 screenshot kept

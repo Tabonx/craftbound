@@ -48,13 +48,15 @@ The book keeps what it shows, the tab, the page and an open recipe, for as long 
 open, through every time that screen is laid out again: toggling the book, resizing the window,
 making room for a mod's side panel. A screen opened anew starts from the grid's first page, like
 vanilla's, and a recipe built before JEI reloaded is closed rather than shown on. Whether the book
-is open, and whether it lists only what can be made, lasts the whole game.
+is open, and whether it lists only what can be made, is kept in vanilla's own recipe book settings:
+the server saves them with the player, for each kind of station apart. A screen without a recipe book
+of its own shares the crafting ones.
 
 In code, `RecipeBookWidget` is the shell: it lays out the page and pager both states share and
 routes input. `BrowsePanel` and `RecipePanel` are the two states, both `BookPanel`s with their own
 rail and paging, and `PlaceControl` owns the place button in the recipe state. `BookState` is what
-one screen shows and lives in the client session through `ScreenScoped`; `BookSession` holds the
-two game-long switches.
+one screen shows and lives in the client session through `ScreenScoped`; `BookSession` reads
+and writes those settings.
 
 There is **one predictable behavior**: click → show the recipe. Nothing is ever filled into the
 open screen unless the player asks for it with the place button (see below).

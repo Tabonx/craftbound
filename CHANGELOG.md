@@ -45,6 +45,9 @@
   the first, as in JEI.
 - In a window too narrow for both, where the book covers the screen, placing a recipe now closes the
   book to show the filled grid, and Esc closes only the book, as in vanilla.
+- Whether the book is open, and whether it lists only what you can make, is now remembered after you
+  leave the world, separately for crafting, furnaces, blast furnaces and smokers, as vanilla's recipe
+  book does.
 - Items hidden in JEI no longer show in the book either.
 - Filling the crafting grid from the book no longer teaches the player the recipe in the vanilla
   recipe book. With the `doLimitedCrafting` game rule on, the book only fills the grid with

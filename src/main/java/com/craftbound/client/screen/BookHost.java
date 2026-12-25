@@ -60,7 +60,7 @@ final class BookHost
             ImageButton vanillaToggle)
     {
         var window = Minecraft.getInstance().getWindow();
-        BookSession session = BookSession.get();
+        BookSession session = BookSession.of(screen.getMenu());
         boolean open = session.isOpen();
         Rect bounds = bounds(screen);
         Placement placement = RecipeBookLayout.place(window.getGuiScaledWidth(), window.getGuiScaledHeight(),
@@ -92,7 +92,7 @@ final class BookHost
 
     private static void toggleBook(AbstractContainerScreen<?> screen)
     {
-        BookSession.get().toggleOpen();
+        BookSession.of(screen.getMenu()).toggleOpen();
         Screens.rebuild(screen);
     }
 

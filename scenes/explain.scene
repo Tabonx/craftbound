@@ -39,6 +39,7 @@ screenshot unbound
 press escape
 /setblock 0 -60 2 minecraft:furnace
 use 0 -60 2
+click toggle
 click filter
 hover filter
 screenshot filter
