@@ -8,6 +8,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 
 @EventBusSubscriber(modid = Craftbound.MODID, value = Dist.CLIENT)
 public final class SceneEvents
@@ -17,6 +18,7 @@ public final class SceneEvents
     @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Post event)
     {
+        TooltipProbe.frameDrawn();
         GameThread.frameDrawn();
         if (!started)
             new SceneRunner().start();
@@ -27,6 +29,12 @@ public final class SceneEvents
     public static void onTick(ClientTickEvent.Post event)
     {
         GameThread.ticked();
+    }
+
+    @SubscribeEvent
+    public static void onTooltip(RenderTooltipEvent.Pre event)
+    {
+        TooltipProbe.drawn(event.getComponents());
     }
 
     // A held item bobs, swings and rises on its own clock.

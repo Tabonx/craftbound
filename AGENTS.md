@@ -57,6 +57,7 @@ Adding a version:
 ## Changelog
 - Record player-facing changes in `CHANGELOG.md` under an `## <version>` heading as part of the change itself, not at release time.
 - Newest version first. Add the entry to the topmost unreleased version, or start a new `## <version>` section if the top one is already released.
+- Put the entry beside a related one, not at the end, where branches that all add there conflict.
 - Write for players, not for the diff: what changed in the game, no file or class names.
 - Releases publish the section matching the tag verbatim, so nothing outside it (including the `# Changelog` heading) reaches the release notes.
 - Purely internal work (build, CI, refactors, tests) does not belong there.

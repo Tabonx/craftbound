@@ -35,7 +35,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -52,6 +55,7 @@ final class Stage
     private static final Minecraft GAME = Minecraft.getInstance();
     private static final double REACH = 3;
 
+    static final int UNLIMITED_FRAMES = 260;
     static final String ANY_VERSION = "[0,)";
 
     // The versions are a Maven range.
@@ -78,8 +82,14 @@ final class Stage
     // Peaceful from the start, or a slime is there before the first command.
     static void enterWorld(String name)
     {
-        GAME.createWorldOpenFlows().createFreshLevel(name,
-                MinecraftServer.DEMO_SETTINGS.withDifficulty(Difficulty.PEACEFUL),
+        LevelSettings settings = MinecraftServer.DEMO_SETTINGS.withDifficulty(Difficulty.PEACEFUL);
+        // These versions copy settings without copying their game rules, so a rule would outlive its world.
+        //? if >=1.21.4 <1.21.8 {
+        /*settings = new LevelSettings(settings.levelName(), settings.gameType(), settings.hardcore(),
+                settings.difficulty(), settings.allowCommands(), new GameRules(FeatureFlags.DEFAULT_FLAGS),
+                settings.getDataConfiguration());
+        *///?}
+        GAME.createWorldOpenFlows().createFreshLevel(name, settings,
                 new WorldOptions(0, false, false), Stage::flat, Screens.current());
     }
 
@@ -109,6 +119,11 @@ final class Stage
             throw new SceneFailure("the server refused: " + refused.getNarrationMessage().getString());
         return GAME.level != null && GAME.player != null && GAME.getOverlay() == null && Screens.current() == null
                 && GAME.player.onGround() && JeiSession.running() && RecipeIndexBuilder.current().isPresent();
+    }
+
+    static boolean alive()
+    {
+        return GAME.player != null && GAME.player.isAlive() && Screens.current() == null;
     }
 
     static void leaveWorld()
@@ -145,6 +160,23 @@ final class Stage
             if (!succeeded[0])
                 throw new SceneFailure("command failed: " + String.join(" ", said));
         }, server);
+    }
+
+    // Scenes name a rule the way it was called before 1.21.11.
+    static String gameRule(String name, String value)
+    {
+        //? if >=1.21.11 {
+        /*String now = switch (name)
+        {
+            case "doMobSpawning" -> "spawn_mobs";
+            case "doLimitedCrafting" -> "limited_crafting";
+            case "keepInventory" -> "keep_inventory";
+            default -> throw new SceneFailure("add the new name of the game rule " + name + " to Stage.gameRule");
+        };
+        *///?} else {
+        String now = name;
+        //?}
+        return "gamerule " + now + " " + value;
     }
 
     // The config belongs to the world, so it ends with the scene.
@@ -204,6 +236,11 @@ final class Stage
     static int scale()
     {
         return (int) GAME.getWindow().getGuiScale();
+    }
+
+    static void frameRate(int frames)
+    {
+        GAME.options.framerateLimit().set(frames);
     }
 
     static void clearMessages()

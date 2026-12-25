@@ -20,14 +20,11 @@ final class ScenePlayer
     // The world is flat and its spawn is not always the same. From here a block at 0 -60 2 is in reach.
     private static final String MARK = "tp @s 0.5 -60 0.5 0 30";
     // Nothing walks into the picture.
-    //? if >=1.21.11 {
-    /*private static final String NO_MOBS = "gamerule spawn_mobs false";
-    *///?} else {
-    private static final String NO_MOBS = "gamerule doMobSpawning false";
-    //?}
+    private static final String NO_MOBS = Stage.gameRule("doMobSpawning", "false");
     private static final String FAST = "tick rate " + 20 * GameThread.SPEED;
     // A sky and shadows that are the same in every picture.
     private static final String NOON = "time set noon";
+    private static final int TAKEN_TICKS = 2;
     private static final int SCAN_TICKS = PlayerItems.SCAN_INTERVAL_TICKS + 5;
 
     private final Path folder;
@@ -98,9 +95,14 @@ final class ScenePlayer
     // The server looks through the inventory for new items, and after it the client for new unlocks.
     private void settle()
     {
-        int scanned = GameThread.ask(this::serverTicks) + SCAN_TICKS;
-        GameThread.waitUntil("the server", STEP_SECONDS, () -> serverTicks() >= scanned);
+        waitForServer(SCAN_TICKS);
         GameThread.waitTicks(SCAN_TICKS);
+    }
+
+    private void waitForServer(int ticks)
+    {
+        int until = GameThread.ask(this::serverTicks) + ticks;
+        GameThread.waitUntil("the server", STEP_SECONDS, () -> serverTicks() >= until);
     }
 
     void leave()
@@ -164,15 +166,30 @@ final class ScenePlayer
         return true;
     }
 
+    // Null for a step that is none.
+    private static String commandOf(SceneStep step)
+    {
+        return switch (step.verb())
+        {
+            case SceneStep.COMMAND -> step.argument(0);
+            case "gamerule" -> Stage.gameRule(step.argument(0), step.argument(1));
+            default -> null;
+        };
+    }
+
     private void perform(SceneStep step, SceneActions actions) throws IOException
     {
-        String command = step.verb().equals(SceneStep.COMMAND) ? step.argument(0).split(" ")[0] : null;
-        if (unsettled != null && !unsettled.equals(command))
+        String command = commandOf(step);
+        String kind = command == null ? null : command.split(" ")[0];
+        if (unsettled != null && !unsettled.equals(kind))
             settle();
-        unsettled = command;
+        // The server takes what a click sent with its next tick, so a command could overtake it.
+        if (command != null && unsettled == null)
+            waitForServer(TAKEN_TICKS);
+        unsettled = kind;
         if (command != null)
         {
-            command(step.argument(0));
+            command(command);
             return;
         }
 

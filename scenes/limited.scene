@@ -1,7 +1,5 @@
 # Under doLimitedCrafting the place button says why it will not place a recipe the player has not unlocked.
-# The game rule has another name from 1.21.11 on.
-requires minecraft (,1.21.11)
-/gamerule doLimitedCrafting true
+gamerule doLimitedCrafting true
 /setblock 0 -60 2 minecraft:crafting_table
 /give @s minecraft:cobblestone 16
 /recipe take @s minecraft:furnace
@@ -17,10 +15,9 @@ clear
 click entry:minecraft:furnace
 expect place disabled
 hover place
+expect tooltip "recipes you have unlocked"
 screenshot refused
 /recipe give @s minecraft:furnace
 expect place enabled
 click place
 expect slot:1 minecraft:cobblestone
-# Minecraft 1.21.4 and 1.21.5 carry a game rule over into the next world.
-/gamerule doLimitedCrafting false

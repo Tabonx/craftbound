@@ -7,7 +7,7 @@ clicks through the book and saves screenshots. Use it to see your own UI changes
 scripts/scenes run                    # everything, exits 1 when a scene fails
 scripts/scenes run recipe tour/anvil  # just these
 scripts/scenes -v 26.1.2 run          # on another Minecraft version, 1.21.1 by default
-scripts/scenes -v all run             # on every version at once
+scripts/scenes -v all run             # on every version
 scripts/scenes -m run                 # with other mods in the game, those in scene_mods
 scripts/scenes compare                # and show what looks different from before your changes
 ```
@@ -16,12 +16,16 @@ Screenshots land in `versions/<version>/build/scenes/<scene>/`. A failed step le
 `failed.txt`, everything that was on screen. The game's log is
 `versions/<version>/build/scene-game/logs/latest.log`.
 
+Where `build-slot` is installed, every game waits for a slot of its own, so agents do not slow each other
+down. Do not put `build-slot` in front of `-v all`: its games would then take turns in that one slot.
+
 ## Comparing
 
 `compare` plays the scenes on the commit your branch left main at and on your working tree, and saves
 each picture that differs as a before and after pair in `versions/<version>/build/scene-changes/`. Look
 at every pair: one you did not expect is a bug. `-b <commit>` picks another commit to compare with, and
-its pictures are kept for the next time. Name scenes to compare just those.
+its pictures are kept for the next time. Name scenes to compare just those, or leave one out with
+`-x <scene>`. `-n` plays your new scenes with the code from before too, for a picture of what they change.
 
 Pictures of the same code are the same. Animations, icons that take turns and the player's hand are held
 still, and the client ticks five times as fast as it should. A new clock in the book needs a mixin beside
@@ -89,9 +93,10 @@ One per line. `#` starts a comment, quotes hold words together.
 | `rejoin` | Leaves the world and enters it again. |
 | `server craftbound\|bare` | Leaves the world and joins a fresh one on a dedicated server, with Craftbound on it or without. |
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
+| `gamerule <name> <value>` | Sets a game rule by its name from 1.21.1, on every version. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
 | `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |
-| `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. |
+| `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. `button:respawn` waits until the player is back. |
 | `hover <element>` | Moves the cursor there. |
 | `scroll <element> up\|down` | Turns the wheel over it. |
 | `type "<text>"` | Types into whatever has focus. |
@@ -100,6 +105,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `wait <ticks>` | Waits. Prefer `expect`. |
 | `clear` | Clears toasts and chat. |
 | `expect <element> [words...]` | Waits until the element shows, with every word in its label. |
+| `expect tooltip "<text>"` | Waits until a tooltip with this text shows. Its lines are joined with spaces. |
 | `expect <state>` | Waits until the state has exactly this line, such as `page 1/2`. How many pages there are depends on the version and the mods, `on page 2` and `on last page` do not. |
 | `expect-not ...` | Waits until it does not. A toast must not be there at once. |
 | `check` | Checks the layout, as `screenshot` does. |

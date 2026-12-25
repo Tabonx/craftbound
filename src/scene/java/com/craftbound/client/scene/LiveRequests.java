@@ -21,6 +21,8 @@ final class LiveRequests implements AutoCloseable
     // Nobody sees the game, so one left behind has to end by itself.
     private static final Duration IDLE_LIMIT = Duration.ofMinutes(30);
     private static final int POLL_MILLIS = 50;
+    // Drawing for nobody takes a whole core.
+    private static final int IDLE_FRAMES = 10;
 
     private final Path request;
     private final Path response;
@@ -36,6 +38,7 @@ final class LiveRequests implements AutoCloseable
     void answerEach(Answer answer) throws IOException
     {
         Instant last = Instant.now();
+        GameThread.run(() -> Stage.frameRate(IDLE_FRAMES));
         while (Duration.between(last, Instant.now()).compareTo(IDLE_LIMIT) < 0)
         {
             if (!Files.exists(request))
@@ -47,7 +50,9 @@ final class LiveRequests implements AutoCloseable
             Files.delete(request);
             if (steps.strip().equals("stop"))
                 return;
+            GameThread.run(() -> Stage.frameRate(Stage.UNLIMITED_FRAMES));
             answer(answer, steps);
+            GameThread.run(() -> Stage.frameRate(IDLE_FRAMES));
             last = Instant.now();
         }
     }

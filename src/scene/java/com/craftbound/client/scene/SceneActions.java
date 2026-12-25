@@ -93,6 +93,9 @@ record SceneActions(Path folder, PrintStream out)
         point(name);
         GameThread.run(() -> Input.click(button, shift));
         GameThread.waitFrames();
+        // The server answers with a new player, and the next step is meant for that one.
+        if (name.equals("button:respawn"))
+            GameThread.waitUntil("the respawn", STEP_SECONDS, Stage::alive);
     }
 
     ScreenProbe look()

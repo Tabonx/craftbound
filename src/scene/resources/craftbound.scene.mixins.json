@@ -14,7 +14,8 @@
     "StillSlotIconsMixin",
     "StillTexturesMixin",
     "StillTimersMixin",
-    "StillVariantsMixin"
+    "StillVariantsMixin",
+    "TextTooltipAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
