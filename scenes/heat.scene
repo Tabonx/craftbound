@@ -1,0 +1,16 @@
+# A recipe that needs heat waits for the burner, though JEI lists no such ingredient.
+requires create
+/give @s create:mechanical_mixer
+/give @s create:basin
+/give @s create:zinc_ingot 8
+/give @s minecraft:copper_ingot 8
+/give @s create:empty_blaze_burner
+open inventory
+clear
+click toggle
+click search
+type "brass ingot"
+expect-not entry:create:brass_ingot
+/give @s create:blaze_burner
+click entry:create:brass_ingot
+expect tab mixing

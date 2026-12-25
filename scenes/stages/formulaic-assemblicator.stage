@@ -1,0 +1,5 @@
+# Mekanism's assembler, which crafts in its own grid.
+requires mekanism
+/give @s minecraft:oak_planks 32
+/setblock 0 -60 2 mekanism:formulaic_assemblicator
+use 0 -60 2

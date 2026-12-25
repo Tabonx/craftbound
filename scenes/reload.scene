@@ -1,0 +1,20 @@
+# A recipe from before a reload closes. One from after it stays, however often the screen is laid out.
+# JEI 20 for 1.21.4 loses the vanilla recipes in a reload.
+requires jei (,20),[21,)
+/give @s minecraft:oak_log 4
+open inventory
+clear
+click toggle
+click entry:minecraft:oak_planks
+expect showing recipe
+/reload
+expect showing grid
+click entry:minecraft:oak_planks
+size 960 720 3
+expect showing recipe
+click toggle
+click toggle
+expect showing recipe
+press escape
+open inventory
+expect showing grid

@@ -5,8 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "BackgroundAppMixin",
+    "FastTicksMixin",
     "HeldKeysMixin",
-    "HiddenWindowMixin"
+    "HiddenWindowMixin",
+    "StillRecipesMixin",
+    "StillSlotIconsMixin",
+    "StillTexturesMixin",
+    "StillTimersMixin"
   ],
   "injectors": {
     "defaultRequire": 1

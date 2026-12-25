@@ -30,7 +30,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 // holds on to a screen once it closes.
 public final class BookScreens
 {
-    private static final ScreenSides SIDES = new ScreenSides();
+    static ScreenSides sides = new ScreenSides();
     private static final ClickCapture CAPTURE = new ClickCapture();
     static BookHost host = null;
     private static Reference<AbstractContainerScreen<?>> layingOut = new WeakReference<>(null);
@@ -57,14 +57,14 @@ public final class BookScreens
         layingOut = new WeakReference<>(screen);
         if (docksBeside(screen))
             screen.width = RecipeBookLayout.screenWidthFor(Minecraft.getInstance().getWindow().getGuiScaledWidth(),
-                    imageWidth, SIDES.gap(screen), SIDES.of(screen).right(), BookSession.get().isOpen());
+                    imageWidth, sides.gap(screen), sides.of(screen).right(), BookSession.get().isOpen());
     }
 
     public static int hostedLeftPos(int width, int imageWidth)
     {
         AbstractContainerScreen<?> screen = layingOut.get();
-        int gap = screen == null ? RecipeBookLayout.GAP : SIDES.gap(screen);
-        int right = screen == null ? 0 : SIDES.of(screen).right();
+        int gap = screen == null ? RecipeBookLayout.GAP : sides.gap(screen);
+        int right = screen == null ? 0 : sides.of(screen).right();
         return RecipeBookLayout.leftPos(width, imageWidth, gap, right, BookSession.get().isOpen());
     }
 
@@ -76,7 +76,7 @@ public final class BookScreens
         if (hosted(container))
             host = attachHosted(container, widgets);
         else if (docksBeside(container))
-            host = BookHost.attach(container, widgets, SIDES, null);
+            host = BookHost.attach(container, widgets, sides, null);
     }
 
     private static BookHost attachHosted(AbstractContainerScreen<?> screen, BookHost.Widgets widgets)
@@ -90,7 +90,7 @@ public final class BookScreens
             return null;
         }
         widgets.remove().accept(vanillaToggle);
-        return BookHost.attach(screen, widgets, SIDES, vanillaToggle);
+        return BookHost.attach(screen, widgets, sides, vanillaToggle);
     }
 
     private static ImageButton findRecipeButton(BookHost.Widgets widgets)
@@ -133,14 +133,14 @@ public final class BookScreens
         on(screen).ifPresent(attached ->
         {
             attached.renderAfter(graphics, mouseX, mouseY, partialTick);
-            attached.learnSides(SIDES);
+            attached.learnSides(sides);
         });
     }
 
     public static void tick()
     {
         Screen screen = Screens.current();
-        if (SIDES.relayoutDue(screen))
+        if (sides.relayoutDue(screen))
             Screens.rebuild(screen);
         on(screen).ifPresent(BookHost::tick);
     }

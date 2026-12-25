@@ -1,9 +1,13 @@
 package com.craftbound.client.scene;
 
+import static com.craftbound.client.scene.GameThread.STEP_SECONDS;
+
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.craftbound.obtained.PlayerItems;
@@ -21,13 +25,18 @@ final class ScenePlayer
     *///?} else {
     private static final String NO_MOBS = "gamerule doMobSpawning false";
     //?}
-    // The server looks through the inventory for new items, and after it the client for new unlocks.
-    private static final int SETTLE_COMMAND_TICKS = 2 * PlayerItems.SCAN_INTERVAL_TICKS + 5;
+    private static final String FAST = "tick rate " + 20 * GameThread.SPEED;
+    // A sky and shadows that are the same in every picture.
+    private static final String NOON = "time set noon";
+    private static final int SCAN_TICKS = PlayerItems.SCAN_INTERVAL_TICKS + 5;
 
     private final Path folder;
     private final ErrorLog errors;
     private final Coverage coverage;
-    private boolean commanded = false;
+    // The command whose effect nobody waited for yet, null for none.
+    private String unsettled = null;
+    private String world;
+    private final List<SceneStep> played = new ArrayList<>();
 
     ScenePlayer(Path folder, ErrorLog errors, Coverage coverage) throws IOException
     {
@@ -40,11 +49,32 @@ final class ScenePlayer
     {
         GameThread.run(Input::focus);
         SceneActions.resize(SceneActions.WIDTH, SceneActions.HEIGHT, SceneActions.SCALE);
-        GameThread.runLoading(() -> Stage.enterWorld("scene-" + System.currentTimeMillis()));
+        world = "scene-" + System.currentTimeMillis();
+        GameThread.runLoading(() -> Stage.enterWorld(world));
+        arrive(FAST, NOON, NO_MOBS, MARK);
+    }
+
+    private static void arrive(String... commands)
+    {
         GameThread.waitUntil("the world", GameThread.LOADING_SECONDS, Stage::inWorld);
-        GameThread.await(GameThread.ask(() -> Stage.command(NO_MOBS)));
-        GameThread.await(GameThread.ask(() -> Stage.command(MARK)));
-        GameThread.waitTicks(SETTLE_COMMAND_TICKS);
+        for (String command : commands)
+            GameThread.await(GameThread.ask(() -> Stage.command(command)));
+        settle();
+    }
+
+    private void rejoin()
+    {
+        leave();
+        GameThread.runLoading(() -> Stage.reenterWorld(world));
+        arrive(FAST);
+    }
+
+    // The server looks through the inventory for new items, and after it the client for new unlocks.
+    private static void settle()
+    {
+        int scanned = GameThread.ask(Stage::serverTicks) + SCAN_TICKS;
+        GameThread.waitUntil("the server", STEP_SECONDS, () -> Stage.serverTicks() >= scanned);
+        GameThread.waitTicks(SCAN_TICKS);
     }
 
     void leave()
@@ -57,13 +87,19 @@ final class ScenePlayer
     static boolean canPlay(List<SceneStep> steps)
     {
         return steps.stream().filter(step -> step.verb().equals("requires"))
-                .allMatch(step -> Stage.modPresent(step.argument(0)));
+                .allMatch(ScenePlayer::met);
     }
 
-    private static void require(String mod)
+    private static boolean met(SceneStep requirement)
     {
-        if (!Stage.modPresent(mod))
-            throw new SceneFailure(mod + " is not in this game");
+        return Stage.modPresent(requirement.argument(0),
+                requirement.arguments().size() > 1 ? requirement.argument(1) : Stage.ANY_VERSION);
+    }
+
+    private static void require(SceneStep step)
+    {
+        if (!met(step))
+            throw new SceneFailure("this game has no " + String.join(" ", step.arguments()));
     }
 
     // Stops at the first step that fails and leaves a picture and a description of the screen behind.
@@ -74,6 +110,7 @@ final class ScenePlayer
         {
             try
             {
+                played.add(step);
                 perform(step, actions);
                 List<String> logged = errors.take();
                 if (!logged.isEmpty())
@@ -83,7 +120,7 @@ final class ScenePlayer
             catch (SceneFailure e)
             {
                 out.println("  FAILED  " + step.source() + "\n          " + e.getMessage());
-                out.println("          " + actions.capture("failed"));
+                out.println("          " + actions.captureAtOnce("failed"));
                 Files.writeString(folder.resolve("failed.txt"), actions.look().describe(true));
                 return false;
             }
@@ -93,24 +130,25 @@ final class ScenePlayer
 
     private void perform(SceneStep step, SceneActions actions) throws IOException
     {
-        if (step.verb().equals(SceneStep.COMMAND))
+        String command = step.verb().equals(SceneStep.COMMAND) ? step.argument(0).split(" ")[0] : null;
+        if (unsettled != null && !unsettled.equals(command))
+            settle();
+        unsettled = command;
+        if (command != null)
         {
             GameThread.await(GameThread.ask(() -> Stage.command(step.argument(0))));
-            commanded = true;
             return;
         }
-        if (commanded)
-            GameThread.waitTicks(SETTLE_COMMAND_TICKS);
-        commanded = false;
 
         switch (step.verb())
         {
-            case "requires" -> require(step.argument(0));
+            case "requires" -> require(step);
             case "config" ->
             {
                 GameThread.run(() -> Stage.config(step.argument(0), step.argument(1)));
-                commanded = true;
+                unsettled = step.verb();
             }
+            case "rejoin" -> rejoin();
             case "open" -> open(step.argument(0), actions);
             case "use" -> use(step, actions);
             case "hover" -> actions.point(step.argument(0));
@@ -132,13 +170,30 @@ final class ScenePlayer
             case "dump" -> actions.out().print(actions.look().describe(step.has("all")).indent(10));
             case "tour" ->
             {
-                new Tour(actions).play();
+                List<SceneStep> again = SceneStep.opening(played);
+                if (again.isEmpty())
+                    throw new SceneFailure("a tour opens the screen again, so a 'use' or 'open' has to come first");
+                new Tour(actions, () -> reopen(again, actions)).play();
                 GameThread.run(coverage::tour);
             }
             case "gallery" -> new Gallery(actions).play();
             default -> throw new SceneFailure("there is no step '" + step.verb() + "', see docs/scenes.md");
         }
         GameThread.waitFrames();
+    }
+
+    private void reopen(List<SceneStep> steps, SceneActions actions)
+    {
+        actions.closeScreen();
+        try
+        {
+            for (SceneStep step : steps)
+                perform(step, actions);
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static void open(String screen, SceneActions actions)

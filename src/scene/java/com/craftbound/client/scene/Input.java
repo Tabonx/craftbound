@@ -80,7 +80,8 @@ public final class Input
         }
         finally
         {
-            HELD.remove(GLFW.GLFW_KEY_LEFT_SHIFT);
+            // The game queues what the callbacks told it, and asks for shift only then.
+            Minecraft.getInstance().execute(() -> HELD.remove(GLFW.GLFW_KEY_LEFT_SHIFT));
         }
     }
 

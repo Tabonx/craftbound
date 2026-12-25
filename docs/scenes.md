@@ -1,25 +1,40 @@
 # Scenes
 
-A scene plays the real client without a visible window: it enters a fresh flat world, sets it up,
+A scene plays the real client without a visible window: it enters a fresh, flat and peaceful world, sets it up,
 clicks through the book and saves screenshots. Use it to see your own UI changes.
 
 ```
 scripts/scenes run                    # everything, exits 1 when a scene fails
 scripts/scenes run recipe tour/anvil  # just these
 scripts/scenes -v 26.1.2 run          # on another Minecraft version, 1.21.1 by default
+scripts/scenes -v all run             # on every version at once
 scripts/scenes -m run                 # with other mods in the game, those in scene_mods
+scripts/scenes compare                # and show what looks different from before your changes
 ```
 
 Screenshots land in `versions/<version>/build/scenes/<scene>/`. A failed step leaves `failed.png` and
 `failed.txt`, everything that was on screen. The game's log is
 `versions/<version>/build/scene-game/logs/latest.log`.
 
+## Comparing
+
+`compare` plays the scenes on the commit your branch left main at and on your working tree, and saves
+each picture that differs as a before and after pair in `versions/<version>/build/scene-changes/`. Look
+at every pair: one you did not expect is a bug. `-b <commit>` picks another commit to compare with, and
+its pictures are kept for the next time. Name scenes to compare just those.
+
+Pictures of the same code are the same. Animations, icons that take turns and the player's hand are held
+still, and the client ticks five times as fast as it should. A new clock in the book needs a mixin beside
+the `Still...Mixin` ones.
+
 ## What is checked by itself
 
 - Every screenshot first checks the layout: the book is inside the window, no two parts of it overlap
   and none covers a slot, a button or a side tab of the screen.
+- A tour fails when a screen looks different the first time it is opened, before the book has learned what
+  that screen draws beside itself.
 - An error in the log that involves Craftbound fails the step it came from. This catches an integration
-  that switched itself off and a mixin that no longer applies.
+  that switched itself off. A mixin into JEI or Create that no longer applies logs nothing.
 - A full run fails when some screen takes recipes but has no stage. With `-m` it only names them.
 
 What looks wrong is still yours to see. Look at the pictures.
@@ -57,9 +72,10 @@ One per line. `#` starts a comment, quotes hold words together.
 
 | Step | What it does |
 | --- | --- |
-| `/<command>` | Runs a server command as the player, and fails when the command does. |
+| `/<command>` | Runs a server command as the player, and fails when the command does. The step after the last one waits until the client has seen what they did. |
 | `open inventory` | Opens the inventory. |
 | `stage <name>` | Plays the steps of that stage. |
+| `rejoin` | Leaves the world and enters it again. |
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
 | `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |
@@ -73,16 +89,19 @@ One per line. `#` starts a comment, quotes hold words together.
 | `clear` | Clears toasts and chat. |
 | `expect <element> [words...]` | Waits until the element shows, with every word in its label. |
 | `expect <state>` | Waits until the state has exactly this line, such as `page 1/2`. |
-| `expect-not ...` | Waits until it does not. |
+| `expect-not ...` | Waits until it does not. A toast must not be there at once. |
 | `check` | Checks the layout, as `screenshot` does. |
 | `screenshot <name>` | Saves the screen. |
-| `tour` | Takes the open screen through every state of the book. |
+| `tour` | Takes the open screen through every state of the book. It opens the screen again by the last `use` or `open` and the `click button:...` steps after it. |
 | `gallery` | Shows a recipe of every category. |
 | `dump [all]` | Prints the state and every element. `all` includes empty slots. |
-| `requires <mod>` | Skips the scene in a game without that mod. |
+| `requires <mod> [versions]` | Skips the scene in a game without that mod, or without those versions of it, such as `minecraft (,1.21.11)`. |
 
 `dump` is where element names come from: `toggle`, `search`, `entry:minecraft:piston`, `tab:redstone`,
-`ingredient:1`, `slot:36`, and on a stock keeper `stock:`, `order:`, `craft:` and `send`. Read it before writing a click, it is cheaper than a screenshot and exact.
+`ingredient:1`, `slot:36`, and on a stock keeper `stock:`, `order:`, `craft:` and `send`. Read it before
+writing a click, it is cheaper than a screenshot and exact. `entry:*` is any entry, and `button:Tab#2` the
+second element named `button:Tab`. The state also names a toast on show and the item on the cursor:
+`toast recipes unlocked`, `carrying 4 minecraft:stick`.
 
 Giving an item unlocks what it unlocks in a real game, so progression is set up with `/give`.
 

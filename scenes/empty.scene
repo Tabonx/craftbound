@@ -3,5 +3,5 @@ open inventory
 click toggle
 expect book open
 expect page 1/1
-expect-not entry:minecraft:crafting_table
+expect-not entry:*
 screenshot empty

@@ -1,0 +1,11 @@
+# A new item announces what it unlocks and adds it to a book that is already open. The toast takes turns
+# showing what was unlocked, so this item unlocks one thing.
+open inventory
+click toggle
+expect-not entry:*
+clear
+/give @s minecraft:nether_wart
+expect toast recipes unlocked
+expect entry:minecraft:nether_wart_block
+wait 100
+screenshot unlocked

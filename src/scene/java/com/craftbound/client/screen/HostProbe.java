@@ -10,5 +10,11 @@ public final class HostProbe
         return BookScreens.host != null && BookScreens.host.on(screen) && BookScreens.host.overlay;
     }
 
+    // Every kind of screen is new again, as in a game just started.
+    public static void forgetSides()
+    {
+        BookScreens.sides = new ScreenSides();
+    }
+
     private HostProbe() {}
 }

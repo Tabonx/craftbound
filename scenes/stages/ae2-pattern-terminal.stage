@@ -1,0 +1,7 @@
+# A pattern encoding terminal, which writes recipes onto blank patterns and takes no ingredients.
+requires ae2
+/give @s minecraft:oak_planks 32
+/setblock 0 -60 3 ae2:creative_energy_cell
+/setblock 0 -60 2 ae2:cable_bus{cable:{id:"ae2:fluix_glass_cable"},north:{id:"ae2:pattern_encoding_terminal"}}
+wait 40
+use 0 -60 2

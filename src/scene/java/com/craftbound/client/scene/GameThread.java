@@ -11,18 +11,27 @@ import com.craftbound.client.screen.Screens;
 import net.minecraft.client.Minecraft;
 
 // How the scene's thread talks to the game's: it hands over work, asks questions and waits.
-final class GameThread
+public final class GameThread
 {
+    // How many times faster than in a normal game both sides tick.
+    public static final int SPEED = 5;
     static final int STEP_SECONDS = 20;
     static final int LOADING_SECONDS = 180;
     private static final int SETTLE_FRAMES = 3;
     private static final int POLL_MILLIS = 5;
 
     private static volatile long frames = 0;
+    private static volatile int ticks = 0;
 
     static void frameDrawn()
     {
         frames++;
+    }
+
+    // Counted by the client itself, as a screen can pause the game.
+    static void ticked()
+    {
+        ticks++;
     }
 
     static void run(Runnable action)
@@ -71,8 +80,8 @@ final class GameThread
 
     static void waitTicks(int ticks)
     {
-        int until = ask(Stage::ticks) + ticks;
-        waitUntil(ticks + " ticks", STEP_SECONDS + ticks / 20, () -> Stage.ticks() >= until);
+        int until = GameThread.ticks + ticks;
+        waitUntil(ticks + " ticks", STEP_SECONDS + ticks / 20, () -> GameThread.ticks >= until);
     }
 
     static void waitUntil(String what, int seconds, Supplier<Boolean> condition)

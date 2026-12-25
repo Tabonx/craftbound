@@ -82,11 +82,13 @@ sourceSets {
 }
 tasks.named('check') { dependsOn 'sceneClasses' }
 
-// One mod cannot have two descriptors, so the scene's is the mod's own with a mixin config added.
+// One mod cannot have two descriptors, so the scene's is the mod's own with the mixin configs added.
 tasks.named('processSceneResources', ProcessResources) {
     from(sourceSets.main.resources) { include 'META-INF/neoforge.mods.toml' }
     doLast {
-        new File(destinationDir, 'META-INF/neoforge.mods.toml') << "\n[[mixins]]\nconfig=\"${mod_id}.scene.mixins.json\"\n"
+        def descriptor = new File(destinationDir, 'META-INF/neoforge.mods.toml')
+        fileTree(destinationDir).matching { include '*.mixins.json' }
+                .each { descriptor << "\n[[mixins]]\nconfig=\"${it.name}\"\n" }
     }
 }
 
@@ -108,9 +110,10 @@ def prepareScenes = tasks.register('prepareScenes') {
                 tutorialStep        : 'none',
                 pauseOnLostFocus    : 'false',
                 enableVsync         : 'false',
-                maxFps              : '60',
+                maxFps              : '260',
                 renderDistance      : '2',
                 simulationDistance  : '5',
+                particles           : '2',
                 menuBackgroundBlurriness: '0'
         ])
         new File(game, 'config').mkdirs()
@@ -129,6 +132,16 @@ tasks.register('unpackSources', Sync) {
     include '**/*.java'
     includeEmptyDirs = false
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// Prints which of the pictures the last scenes made look different from those in picturesBefore.
+tasks.register('comparePictures', JavaExec) {
+    def pairs = layout.buildDirectory.dir('scene-changes').get().asFile
+    classpath = sourceSets.scene.output + sourceSets.main.output
+    mainClass = 'com.craftbound.client.scene.PictureDiff'
+    systemProperty 'java.awt.headless', 'true'
+    args project.findProperty('picturesBefore') ?: '', sceneOutput.get().asFile.path, pairs.path
+    doFirst { pairs.deleteDir() }
 }
 
 // Every supported Minecraft version produces its own jar, so the version is part of the name.
@@ -378,6 +391,7 @@ if (!hasCreate) {
     sourceSets.main.java.exclude 'com/craftbound/client/create/**'
     sourceSets.main.resources.exclude 'craftbound.create.mixins.json'
     sourceSets.scene.java.exclude 'com/craftbound/client/create/**'
+    sourceSets.scene.resources.exclude 'craftbound.scene.create.mixins.json'
 }
 
 dependencies {

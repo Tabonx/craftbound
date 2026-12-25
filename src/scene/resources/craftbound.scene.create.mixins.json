@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.craftbound.client.create.still",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "StillMachinesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

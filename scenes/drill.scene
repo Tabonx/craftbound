@@ -1,0 +1,16 @@
+# In a recipe a left click asks how an ingredient is made, a right click what it is used for.
+/give @s minecraft:oak_log 4
+/give @s minecraft:oak_planks 4
+open inventory
+clear
+click toggle
+click entry:minecraft:crafting_table
+click ingredient:1
+expect ingredient:* output minecraft:oak_planks
+expect page 1/1
+click back
+click entry:minecraft:crafting_table
+click ingredient:1 right
+expect ingredient:* input minecraft:oak_planks
+expect-not page 1/1
+screenshot used-for

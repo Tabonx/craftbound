@@ -38,14 +38,14 @@ public final class JeiProbe
         Comparator<RecipeNode> size = Comparator.comparingInt(node -> node.inputSlots().size());
         RecipeIndexBuilder.current().orElseThrow().index().byCategory().forEach((category, nodes) ->
                 nodes.values().stream().filter(node -> !node.outputKeys().isEmpty())
-                        .max(size.thenComparing(node -> firstOutput(node).id()))
+                        .max(size.thenComparing(node -> firstOutput(node).toString()))
                         .ifPresent(node -> products.put(category, firstOutput(node))));
         return products;
     }
 
     private static UnlockKey firstOutput(RecipeNode node)
     {
-        return node.outputKeys().stream().min(Comparator.comparing(UnlockKey::id)).orElseThrow();
+        return node.outputKeys().stream().min(Comparator.comparing(UnlockKey::toString)).orElseThrow();
     }
 
     public static List<String> categoriesOf(List<RecipeGroup> groups)
