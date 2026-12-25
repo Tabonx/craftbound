@@ -1,0 +1,19 @@
+# A pack can open categories without their machine, let one ingredient be enough, or hide nothing.
+/give @s minecraft:raw_iron
+/give @s minecraft:cobblestone
+open inventory
+clear
+click toggle
+expect entry:minecraft:cobblestone_stairs
+expect-not entry:minecraft:iron_ingot
+config gateCategories false
+expect entry:minecraft:iron_ingot
+expect-not entry:minecraft:piston
+config rule ANY_INPUT
+click search
+type "piston"
+expect entry:minecraft:piston
+config enabled false
+click search right
+type "beacon"
+expect entry:minecraft:beacon
