@@ -47,6 +47,9 @@ public class ObtainedItemsTracker
 
     private static void record(ServerPlayer player, Collection<ResourceLocation> ids)
     {
+        if (player.isFakePlayer())
+            return;
+
         Set<ResourceLocation> obtained = player.getData(CraftboundAttachments.OBTAINED_ITEMS);
         if (ObtainedItems.recordAll(obtained, ids))
         {

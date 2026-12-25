@@ -2,6 +2,9 @@
 
 ## 0.1.9
 
+- A machine that crafts on its own, such as Applied Energistics 2's Molecular Assembler, no longer
+  crashes the server or the world.
+- Dying as a spectator no longer loses the Bookbinder's Lens bound into your book.
 - A recipe now shows on a light page like vanilla's crafting screens, without the gray card around
   it, so wide recipes such as Create's have more room.
 - The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe. The
