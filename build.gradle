@@ -239,12 +239,14 @@ neoForge {
 
         sceneServerCraftbound {
             server()
+            programArgument '--nogui'
             jvmArgument '-Xmx1G'
             gameDirectory = sceneServer
         }
 
         sceneServerBare {
             server()
+            programArgument '--nogui'
             jvmArgument '-Xmx1G'
             gameDirectory = sceneServer
             sourceSet = sourceSets.sceneBare
