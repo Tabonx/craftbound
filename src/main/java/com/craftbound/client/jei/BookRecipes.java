@@ -43,7 +43,8 @@ public final class BookRecipes
             List<IRecipeLayoutDrawable<?>> layouts = new ArrayList<>();
             addLayouts(runtime, category, focuses, group, gate, layouts);
             if (!layouts.isEmpty())
-                result.add(new RecipeGroup(category, category.getTitle(), layouts,
+                result.add(new RecipeGroup(category, category.getTitle(),
+                        stationsOf(recipes, runtime.getIngredientManager(), category, gate), layouts,
                         iconFor(recipes, runtime.getIngredientManager(), category)));
         });
         return result;
@@ -65,6 +66,22 @@ public final class BookRecipes
                 .filter(recipe -> gate.isRecipeUnlocked(categoryUid, recipe))
                 .<Supplier<IRecipeLayoutDrawable<?>>>map(recipe -> () -> layout(runtime, category, recipe, noFocus, gate))
                 .toList();
+    }
+
+    private static List<String> stationsOf(IRecipeManager recipes, IIngredientManager manager,
+            IRecipeCategory<?> category, RecipeGate gate)
+    {
+        return recipes.createRecipeCatalystLookup(category.getRecipeType())
+                .get()
+                .filter(station -> BookIngredient.itemIdOf(station).map(gate::isDiscovered).orElse(true))
+                .map(station -> nameOf(manager, station))
+                .distinct()
+                .toList();
+    }
+
+    private static <V> String nameOf(IIngredientManager manager, ITypedIngredient<V> typed)
+    {
+        return manager.getIngredientHelper(typed.getType()).getDisplayName(typed.getIngredient());
     }
 
     // Falls back to the first catalyst, as JEI does.

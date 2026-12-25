@@ -6,11 +6,21 @@ import java.util.function.Supplier;
 
 import com.craftbound.client.placement.RecipePlacer;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 
 // A screen with no grid of its own, like a storage terminal, leaves craftable null.
-public record MenuBinding(RecipePlacer placer, Supplier<Set<Item>> craftable, IntSupplier version)
+// filterName is what the book says while it lists only the craftable items.
+public record MenuBinding(RecipePlacer placer, Supplier<Set<Item>> craftable, IntSupplier version,
+        Component filterName)
 {
+    public static final Component CRAFTABLE = Component.translatable("gui.recipebook.toggleRecipes.craftable");
+
+    public MenuBinding(RecipePlacer placer, Supplier<Set<Item>> craftable, IntSupplier version)
+    {
+        this(placer, craftable, version, CRAFTABLE);
+    }
+
     public static MenuBinding placing(RecipePlacer placer)
     {
         return new MenuBinding(placer, null, () -> 0);

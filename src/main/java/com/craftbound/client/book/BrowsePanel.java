@@ -1,10 +1,12 @@
 package com.craftbound.client.book;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ObjIntConsumer;
 
 import com.craftbound.client.compat.Canvas;
 import com.craftbound.client.compat.Input;
+import com.craftbound.client.integration.MenuBinding;
 import com.craftbound.client.jei.BookIngredient;
 import com.craftbound.client.jei.JeiSearch;
 import com.craftbound.client.progression.Progression;
@@ -31,7 +33,7 @@ final class BrowsePanel implements BookPanel
     private static final ResourceLocation FILTER_DISABLED_HL =
             ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled_highlighted");
     private static final Component TOOLTIP_ALL = Component.translatable("gui.recipebook.toggleRecipes.all");
-    private static final Component TOOLTIP_CRAFTABLE = Component.translatable("gui.recipebook.toggleRecipes.craftable");
+    private static final Component TOOLTIP_VARIANTS = Component.translatable("gui.recipebook.moreRecipes");
     // How long an entry with variants shows each one, vanilla's own pace.
     private static final int VARIANT_TICKS = 30;
     private static final int ITEM_INSET = 4;
@@ -47,6 +49,7 @@ final class BrowsePanel implements BookPanel
     private List<BrowseTab> tabs = List.of();
     private BookGeometry geometry = BookGeometry.anchored(BookGeometry.WIDTH, 0, BookGeometry.HEIGHT, false);
     private PendingTooltip tooltip = PendingTooltip.NONE;
+    private Component craftableTooltip = MenuBinding.CRAFTABLE;
 
     // `open` is told which item was clicked, and with which button.
     BrowsePanel(BookSession session, BookState state, CraftableTracker<Item> craftable, BookCatalog catalog,
@@ -64,6 +67,12 @@ final class BrowsePanel implements BookPanel
         search.setValue(JeiSearch.query());
         search.setResponder(this::searchChanged);
         syncTabs();
+    }
+
+    void bind(MenuBinding binding)
+    {
+        craftable.bind(binding.craftable(), binding.version());
+        craftableTooltip = binding.filterName();
     }
 
     @Override
@@ -208,7 +217,7 @@ final class BrowsePanel implements BookPanel
                     : (over ? FILTER_DISABLED_HL : FILTER_DISABLED);
             Canvas.sprite(graphics, sprite, filter.x(), filter.y(), filter.width(), filter.height());
             if (over)
-                tooltip = PendingTooltip.of(on ? TOOLTIP_CRAFTABLE : TOOLTIP_ALL);
+                tooltip = PendingTooltip.of(on ? craftableTooltip : TOOLTIP_ALL);
         }
 
         GridPager pager = state.pager;
@@ -218,7 +227,10 @@ final class BrowsePanel implements BookPanel
 
         int hovered = pager.cellAt(mouseX - geometry.gridX(), mouseY - geometry.gridY());
         if (hovered >= 0)
-            tooltip = itemTooltip(shown(state.entries.get(pager.first() + hovered)));
+        {
+            List<BookIngredient> entry = state.entries.get(pager.first() + hovered);
+            tooltip = itemTooltip(shown(entry), entry.size() > 1);
+        }
     }
 
     // Drawn last, over the pager too, and the only thing hovered while it is open, as in vanilla.
@@ -228,17 +240,20 @@ final class BrowsePanel implements BookPanel
             return;
         variants.render(graphics, (variant, slotX, slotY) -> renderCell(graphics, List.of(variant), slotX, slotY));
         BookIngredient hovered = variants.variantAt(mouseX, mouseY);
-        tooltip = hovered == null ? PendingTooltip.NONE : itemTooltip(hovered);
+        tooltip = hovered == null ? PendingTooltip.NONE : itemTooltip(hovered, false);
     }
 
-    private static PendingTooltip itemTooltip(BookIngredient item)
+    private static PendingTooltip itemTooltip(BookIngredient item, boolean variants)
     {
         return PendingTooltip.lines(() ->
         {
             TooltipFlag flag = Minecraft.getInstance().options.advancedItemTooltips
                     ? TooltipFlag.ADVANCED
                     : TooltipFlag.NORMAL;
-            return BookTooltips.whileBuilding(() -> item.tooltip(flag));
+            List<Component> lines = new ArrayList<>(BookTooltips.whileBuilding(() -> item.tooltip(flag)));
+            if (variants)
+                lines.add(TOOLTIP_VARIANTS);
+            return lines;
         });
     }
 

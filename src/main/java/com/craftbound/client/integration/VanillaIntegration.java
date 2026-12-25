@@ -10,8 +10,10 @@ import com.craftbound.obtained.PlayerItems;
 import com.craftbound.placement.RecipePlacement;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.item.ItemStack;
 
 final class VanillaIntegration implements BookIntegration
@@ -22,8 +24,19 @@ final class VanillaIntegration implements BookIntegration
         return menu instanceof RecipeBookMenu recipeBook
                 && RecipePlacement.recipeTypeFor(recipeBook.getRecipeBookType()) != null
                 ? Optional.of(new MenuBinding(new GridPlacer(recipeBook), () -> CraftableItems.craftableIn(recipeBook),
-                        () -> itemsVersion(menu)))
+                        () -> itemsVersion(menu), filterName(recipeBook.getRecipeBookType())))
                 : Optional.empty();
+    }
+
+    private static Component filterName(RecipeBookType bookType)
+    {
+        return switch (bookType)
+        {
+            case FURNACE -> Component.translatable("gui.recipebook.toggleRecipes.smeltable");
+            case BLAST_FURNACE -> Component.translatable("gui.recipebook.toggleRecipes.blastable");
+            case SMOKER -> Component.translatable("gui.recipebook.toggleRecipes.smokable");
+            default -> MenuBinding.CRAFTABLE;
+        };
     }
 
     // By content, as Inventory.getTimesChanged misses what a number key moves in or out.

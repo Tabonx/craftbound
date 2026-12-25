@@ -161,6 +161,7 @@ public final class ProgressionCache implements RecipeGate
 
     // Fails open while the index is still empty: a screen opened before JEI has built it must show
     // everything rather than pretend the game is empty.
+    @Override
     public boolean isDiscovered(ResourceLocation itemId)
     {
         if (!rules.enabled() || index.isEmpty())

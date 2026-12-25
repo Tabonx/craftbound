@@ -81,7 +81,7 @@ public final class RecipeBookWidget extends LooseWidget
     public void bind(MenuBinding binding)
     {
         place.bind(binding.placer());
-        craftable.bind(binding.craftable(), binding.version());
+        browse.bind(binding);
     }
 
     public void carry(AbstractWidget toggle)
@@ -240,7 +240,7 @@ public final class RecipeBookWidget extends LooseWidget
         var font = Minecraft.getInstance().font;
         BookRail.Tab tab = panel().rail().hovered();
         if (tab != null)
-            Canvas.tooltip(graphics, font, tab.title(), mouseX, mouseY);
+            PendingTooltip.lines(tab::tooltip).draw(graphics, font, mouseX, mouseY);
         else
             panel().tooltip().draw(graphics, font, mouseX, mouseY);
     }
