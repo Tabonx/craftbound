@@ -1,0 +1,28 @@
+# A server with Craftbound tells the client what the player has obtained, and places a recipe that the
+# player's vanilla book does not hold.
+server craftbound
+clear
+/setblock 0 -60 2 minecraft:crafting_table
+use 0 -60 2
+click toggle
+expect-not entry:*
+/give @s minecraft:cobblestone 16
+expect toast recipes unlocked
+expect entry:minecraft:furnace
+/recipe take @s minecraft:furnace
+click entry:minecraft:furnace
+expect place enabled
+click place
+expect slot:0 minecraft:furnace
+expect slot:1 minecraft:cobblestone
+clear
+screenshot placed
+press escape
+/clear @s
+rejoin
+expect-not toast recipes unlocked
+clear
+use 0 -60 2
+click toggle
+expect entry:minecraft:furnace uncraftable
+screenshot kept

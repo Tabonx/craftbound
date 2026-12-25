@@ -51,6 +51,17 @@ recipes needs.
 
 The `gallery` scene shows a recipe of every category in the game on `overview-<n>.png`.
 
+## Servers
+
+A scene that starts with `server craftbound` or `server bare` is played on a dedicated server. The steps
+after it work as in singleplayer, except `config`. Joining takes about ten seconds, so use it for what a
+server does differently: placing recipes, syncing progression, and the fallback on a server without
+Craftbound.
+
+The server listens on localhost only and ends with the game. Its log is `server.log` beside the scene's
+screenshots, and an error of Craftbound in it fails the step too. The game greets every server with a
+wide toast, so `clear` it before opening a screen.
+
 ## Exploring
 
 Starting the game takes most of a run. A live game stays up and plays steps as they come:
@@ -76,6 +87,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `open inventory` | Opens the inventory. |
 | `stage <name>` | Plays the steps of that stage. |
 | `rejoin` | Leaves the world and enters it again. |
+| `server craftbound\|bare` | Leaves the world and joins a fresh one on a dedicated server, with Craftbound on it or without. |
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
 | `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |

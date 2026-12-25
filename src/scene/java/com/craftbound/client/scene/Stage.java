@@ -19,7 +19,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -93,8 +97,17 @@ final class Stage
     }
     //?}
 
+    // What the client keeps for a server it keeps by its listed address, so every world gets its own.
+    static void joinServer(String world, String address)
+    {
+        ConnectScreen.startConnecting(Screens.current(), GAME, ServerAddress.parseString(address),
+                new ServerData(world, world, ServerData.Type.OTHER), false, null);
+    }
+
     static boolean inWorld()
     {
+        if (Screens.current() instanceof DisconnectedScreen refused)
+            throw new SceneFailure("the server refused: " + refused.getNarrationMessage().getString());
         return GAME.level != null && GAME.player != null && GAME.getOverlay() == null && Screens.current() == null
                 && GAME.player.onGround() && JeiSession.running() && RecipeIndexBuilder.current().isPresent();
     }
@@ -105,7 +118,8 @@ final class Stage
             BookSession.get().toggleOpen();
         if (BookSession.get().isFiltering())
             BookSession.get().toggleFiltering();
-        GAME.getConnection().getConnection().disconnect(Component.literal("The scene is over"));
+        if (GAME.getConnection() != null)
+            GAME.getConnection().getConnection().disconnect(Component.literal("The scene is over"));
         GAME.disconnect(new TitleScreen(), false);
     }
 
