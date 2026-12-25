@@ -118,6 +118,16 @@ class BrowseQueryTest
     }
 
     @Test
+    void aNameNeedsEveryWordInAnyOrder()
+    {
+        List<List<Item>> chestBoat = List.of(List.of(CHEST_BOAT));
+        assertEquals(chestBoat, entries(BrowseTab.ALL, "Chest Oak"));
+        assertEquals(chestBoat, entries(BrowseTab.ALL, "oak chest "));
+        assertEquals(List.of(), entries(BrowseTab.ALL, "chest iron"));
+        assertEquals(List.of(), entries(BrowseTab.ALL, "\"chest oak\""));
+    }
+
+    @Test
     void usesComeFromEveryIngredientNotOnlyTheListedOnes()
     {
         Fake withoutLogs = new Fake(List.of(PLANKS, STICK), List.of(), Set.of());
