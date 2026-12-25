@@ -20,11 +20,7 @@ final class ScenePlayer
     // The world is flat and its spawn is not always the same. From here a block at 0 -60 2 is in reach.
     private static final String MARK = "tp @s 0.5 -60 0.5 0 30";
     // Nothing walks into the picture.
-    //? if >=1.21.11 {
-    /*private static final String NO_MOBS = "gamerule spawn_mobs false";
-    *///?} else {
-    private static final String NO_MOBS = "gamerule doMobSpawning false";
-    //?}
+    private static final String NO_MOBS = Stage.gameRule("doMobSpawning", "false");
     private static final String FAST = "tick rate " + 20 * GameThread.SPEED;
     // A sky and shadows that are the same in every picture.
     private static final String NOON = "time set noon";
@@ -164,15 +160,27 @@ final class ScenePlayer
         return true;
     }
 
+    // Null for a step that is none.
+    private static String commandOf(SceneStep step)
+    {
+        return switch (step.verb())
+        {
+            case SceneStep.COMMAND -> step.argument(0);
+            case "gamerule" -> Stage.gameRule(step.argument(0), step.argument(1));
+            default -> null;
+        };
+    }
+
     private void perform(SceneStep step, SceneActions actions) throws IOException
     {
-        String command = step.verb().equals(SceneStep.COMMAND) ? step.argument(0).split(" ")[0] : null;
-        if (unsettled != null && !unsettled.equals(command))
+        String command = commandOf(step);
+        String kind = command == null ? null : command.split(" ")[0];
+        if (unsettled != null && !unsettled.equals(kind))
             settle();
-        unsettled = command;
+        unsettled = kind;
         if (command != null)
         {
-            command(step.argument(0));
+            command(command);
             return;
         }
 

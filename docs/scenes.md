@@ -92,6 +92,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `rejoin` | Leaves the world and enters it again. |
 | `server craftbound\|bare` | Leaves the world and joins a fresh one on a dedicated server, with Craftbound on it or without. |
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
+| `gamerule <name> <value>` | Sets a game rule by its name from 1.21.1, on every version. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
 | `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |
 | `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. `button:respawn` waits until the player is back. |

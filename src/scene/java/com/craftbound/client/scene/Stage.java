@@ -161,6 +161,23 @@ final class Stage
         }, server);
     }
 
+    // Scenes name a rule the way it was called before 1.21.11.
+    static String gameRule(String name, String value)
+    {
+        //? if >=1.21.11 {
+        /*String now = switch (name)
+        {
+            case "doMobSpawning" -> "spawn_mobs";
+            case "doLimitedCrafting" -> "limited_crafting";
+            case "keepInventory" -> "keep_inventory";
+            default -> throw new SceneFailure("add the new name of the game rule " + name + " to Stage.gameRule");
+        };
+        *///?} else {
+        String now = name;
+        //?}
+        return "gamerule " + now + " " + value;
+    }
+
     // The config belongs to the world, so it ends with the scene.
     static void config(String key, String value)
     {

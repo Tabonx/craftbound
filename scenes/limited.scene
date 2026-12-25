@@ -1,7 +1,5 @@
 # Under doLimitedCrafting the place button says why it will not place a recipe the player has not unlocked.
-# The game rule has another name from 1.21.11 on.
-requires minecraft (,1.21.11)
-/gamerule doLimitedCrafting true
+gamerule doLimitedCrafting true
 /setblock 0 -60 2 minecraft:crafting_table
 /give @s minecraft:cobblestone 16
 /recipe take @s minecraft:furnace

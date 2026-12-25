@@ -1,7 +1,5 @@
 # With keepInventory the lens stays bound through death.
-# The game rule has another name from 1.21.11 on.
-requires minecraft (,1.21.11)
-/gamerule keepInventory true
+gamerule keepInventory true
 /give @s minecraft:oak_log
 /give @s minecraft:birch_log
 /give @s craftbound:bookbinders_lens
