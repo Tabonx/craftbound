@@ -28,7 +28,8 @@ public record BookGeometry(int x, int y, int width, int height)
     private static final int ARROW_Y = 137;
     static final int BACK_X = 8;
     private static final int BACK_Y = SEARCH_Y - 2;
-    private static final int BACK_W = 42;
+    private static final int TITLE_GAP = 3;
+    private static final int FRAME = 4;
     private static final int BODY_X = 8;
     private static final int BODY_Y = 30;
 
@@ -78,16 +79,22 @@ public record BookGeometry(int x, int y, int width, int height)
 
     public Rect back()
     {
-        return new Rect(x + inset(BACK_X), y + BACK_Y, BACK_W, ARROW_H);
+        return new Rect(x + inset(BACK_X), y + BACK_Y, ARROW_W, ARROW_H);
     }
 
-    // The strip of the texture holding the search bar, covered while a recipe shows. Each edge is
-    // rounded inward so the cover stops just inside the stretched bezel.
-    public Rect searchCover()
+    // Between the back arrow and the buttons.
+    public Rect title(boolean placeShown)
     {
-        int left = back().x();
-        int right = x + (int) Math.floor((WIDTH - BACK_X) * stretch());
-        return new Rect(left, y + SEARCH_Y - 3, right - left, SEARCH_H + 6);
+        Rect back = back();
+        int left = back.right() + TITLE_GAP;
+        return new Rect(left, back.y(), bookmark(placeShown).x() - BUTTON_GAP - left, back.height());
+    }
+
+    // Everything inside the book's outer edge.
+    public Rect page()
+    {
+        int side = inset(FRAME);
+        return new Rect(x + side, y + FRAME, width - 2 * side, height - 2 * FRAME);
     }
 
     public int pagerY()

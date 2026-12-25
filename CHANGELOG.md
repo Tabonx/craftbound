@@ -2,6 +2,10 @@
 
 ## 0.1.9
 
+- A recipe now shows on a light page like vanilla's crafting screens, without the gray card around
+  it, so wide recipes such as Create's have more room.
+- The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe. The
+  arrow beside it goes back to the items.
 - The book's search now understands JEI's search syntax: `@create` lists one mod's items,
   `#logs` searches tags, `$fuel` searches tooltips, `-oak` leaves matches out, and `iron|gold`
   finds either. JEI's search settings apply to these searches too. They show only the matching

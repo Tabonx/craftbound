@@ -47,12 +47,20 @@ class BookGeometryTest
     }
 
     @Test
+    void titleEndsBeforeTheButtonsOnShow()
+    {
+        BookGeometry page = new BookGeometry(0, 0, 200, BookGeometry.HEIGHT);
+        assertEquals(new Rect(26, 11, page.place().x() - 4 - 26, 17), page.title(false));
+        assertEquals(new Rect(26, 11, page.bookmark(true).x() - 4 - 26, 17), page.title(true));
+    }
+
+    @Test
     void edgeInsetsStretchWithTheWiderPage()
     {
         BookGeometry page = new BookGeometry(0, 0, 200, BookGeometry.HEIGHT);
         assertEquals(11, page.back().x());
         assertEquals(200 - 15 - 26, page.place().x());
         assertEquals(15, page.carriedX());
-        assertEquals(new Rect(11, 10, 189 - 11, 20), page.searchCover());
+        assertEquals(new Rect(6, 4, 200 - 12, BookGeometry.HEIGHT - 8), page.page());
     }
 }
