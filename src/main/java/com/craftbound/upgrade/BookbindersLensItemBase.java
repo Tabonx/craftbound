@@ -30,7 +30,7 @@ public abstract class BookbindersLensItemBase extends Item
     {
         if (!(player instanceof ServerPlayer serverPlayer))
             return !ClientHooks.get().bookUpgraded();
-        if (serverPlayer.getData(CraftboundAttachments.BOOK_UPGRADED))
+        if (serverPlayer.isFakePlayer() || serverPlayer.getData(CraftboundAttachments.BOOK_UPGRADED))
             return false;
 
         serverPlayer.setData(CraftboundAttachments.BOOK_UPGRADED, true);

@@ -1,0 +1,20 @@
+# The lens drops once. Turning into a spectator on the death screen does not put it back in the book.
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+/give @s craftbound:bookbinders_lens
+press 3
+click here right
+/kill
+wait 40
+/gamemode spectator
+click button:respawn
+expect-not button:respawn
+/gamemode survival
+/tp @s 0.5 -60 0.5
+wait 60
+/execute if items entity @s container.* craftbound:bookbinders_lens
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks "2 variants"
+expect-not entry:minecraft:oak_planks "unlocks more"

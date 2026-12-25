@@ -1,0 +1,6 @@
+# A machine cannot bind a lens, it has no book to bind it into.
+requires create
+/setblock 1 -57 2 create:creative_motor[facing=west]
+/setblock 0 -57 2 create:deployer[facing=down,axis_along_first=true]{Mode:"USE",Inventory:[{Slot:0b,id:"craftbound:bookbinders_lens",count:1}]}
+wait 150
+/execute if data block 0 -57 2 {HeldItem:{id:"craftbound:bookbinders_lens"}} unless data block 0 -57 2 {Timer:0}

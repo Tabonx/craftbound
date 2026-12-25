@@ -28,9 +28,7 @@ public final class CraftboundAttachments
                     .copyOnDeath()
                     .build());
 
-    // Whether a Bookbinder's Lens has been bound into the player's book. Deliberately not copied on
-    // death: BookUpgradeEvents decides, since the lens drops with the player's other things unless
-    // keepInventory is on.
+    // Whether a Bookbinder's Lens is bound into the player's book.
     public static final Supplier<AttachmentType<Boolean>> BOOK_UPGRADED =
             ATTACHMENT_TYPES.register("book_upgraded", () -> AttachmentType.builder(() -> false)
                     //? if >=1.21.8 {
@@ -38,6 +36,7 @@ public final class CraftboundAttachments
                     *///?} else {
                     .serialize(PlayerDataFormat.BOOK_UPGRADED_ANY_SHAPE)
                     //?}
+                    .copyOnDeath()
                     .build());
 
     private CraftboundAttachments() {}

@@ -1,0 +1,17 @@
+# With keepInventory the lens stays bound through death.
+# The game rule has another name from 1.21.11 on.
+requires minecraft (,1.21.11)
+/gamerule keepInventory true
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+/give @s craftbound:bookbinders_lens
+press 3
+click here right
+/kill
+wait 40
+click button:respawn
+expect-not button:respawn
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks "unlocks more"
