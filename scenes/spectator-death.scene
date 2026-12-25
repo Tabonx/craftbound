@@ -1,0 +1,16 @@
+# A spectator keeps their things through death, the lens in the book included.
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+/give @s craftbound:bookbinders_lens
+press 3
+click here right
+/gamemode spectator
+/kill
+wait 40
+click button:respawn
+expect-not button:respawn
+/gamemode survival
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks "unlocks more"

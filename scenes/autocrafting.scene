@@ -1,0 +1,8 @@
+# A machine crafts through a fake player, whose connection leads nowhere.
+requires ae2
+/setblock 0 -60 3 ae2:creative_energy_cell
+/setblock 0 -60 2 ae2:molecular_assembler{inv:{item10:{id:"ae2:crafting_pattern",count:1,components:{"ae2:encoded_crafting_pattern":{inputs:[{id:"minecraft:oak_log",count:1},{},{},{},{},{},{},{},{}],result:{id:"minecraft:oak_planks",count:4},recipeId:"minecraft:oak_planks",canSubstitute:0b,canSubstituteFluids:0b}}}}}
+wait 40
+/setblock 0 -59 2 minecraft:hopper{Items:[{Slot:0b,id:"minecraft:oak_log",count:1}]}
+wait 100
+/execute if data block 0 -60 2 inv.item9
