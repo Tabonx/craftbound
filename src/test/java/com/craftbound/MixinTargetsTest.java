@@ -37,11 +37,10 @@ class MixinTargetsTest
     private static final String INVOKER = "Lorg/spongepowered/asm/mixin/gen/Invoker;";
 
     // What only another release of JEI draws, as Mixin.handler.
-    //? if >=26.1 {
-    /*private static final Set<String> NOT_IN_THIS_JEI = Set.of("JeiOverlayMixin.craftbound$hideContainerOverlays");
+    //? if >=1.21.4 <1.21.11 {
+    /*private static final Set<String> NOT_IN_THIS_JEI = Set.of("CandidatesBadgeMixin.craftbound$hide");
     *///?} else {
-    private static final Set<String> NOT_IN_THIS_JEI = Set.of(
-            "CandidatesBadgeMixin.craftbound$hide", "JeiOverlayMixin.craftbound$hideBackgrounds");
+    private static final Set<String> NOT_IN_THIS_JEI = Set.of();
     //?}
 
     @Test

@@ -26,7 +26,6 @@ import mezz.jei.api.helpers.IPlatformFluidHelper;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
-import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IJeiRuntime;
@@ -55,7 +54,6 @@ public final class RecipeIndexBuilder
     private final Map<String, Map<Object, RecipeNode>> byCategory = new HashMap<>();
     private final Map<String, Set<ResourceLocation>> catalysts = new HashMap<>();
     private final Map<UnlockKey, ITypedIngredient<?>> representatives = new HashMap<>();
-    private final Set<UnlockKey> unjudged = new HashSet<>();
     private final Set<UnlockKey> invisibleOutputs = new HashSet<>();
 
     private RecipeIndexBuilder(IJeiRuntime runtime)
@@ -82,7 +80,7 @@ public final class RecipeIndexBuilder
             catalysts.put(categoryUid, companions.machinesOf(catalystItems(category)));
             byCategory.put(categoryUid, nodesOf(category, categoryUid));
         });
-        return new RecipeIndexSnapshot(RecipeIndex.of(byCategory, catalysts, unjudged), Map.copyOf(representatives),
+        return new RecipeIndexSnapshot(RecipeIndex.of(byCategory, catalysts), Map.copyOf(representatives),
                 Set.copyOf(invisibleOutputs));
     }
 
@@ -91,9 +89,9 @@ public final class RecipeIndexBuilder
         Map<Object, RecipeNode> nodes = new IdentityHashMap<>();
         recipes.createRecipeLookup(category.getRecipeType()).get()
                 .filter(category::isHandled)
-                .forEach(recipe -> read(category, recipe, categoryUid).ifPresentOrElse(
-                        collector -> nodes.put(recipe, node(collector, recipe, categoryUid)),
-                        () -> unjudged(category, recipe, categoryUid)));
+                .forEach(recipe -> read(category, recipe, categoryUid)
+                        .or(() -> readLayout(category, recipe, categoryUid))
+                        .ifPresent(collector -> nodes.put(recipe, node(collector, recipe, categoryUid))));
         return nodes;
     }
 
@@ -130,25 +128,22 @@ public final class RecipeIndexBuilder
         return Optional.of(collector);
     }
 
-    // An unreadable recipe counts as unlocked, but its outputs still come from JEI's own layout and
-    // are never hidden: otherwise an item whose only recipe this is would stay out of the book for
-    // good. JEI logs a failed layout as an error, so one that failed is not tried again.
-    private <T> void unjudged(IRecipeCategory<T> category, T recipe, String categoryUid)
+    // A recipe that asks for more than SlotIngredientCollector knows is read off JEI's own layout,
+    // which costs more. JEI logs a failed layout as an error, so one that failed is not tried again.
+    private <T> Optional<SlotIngredientCollector> readLayout(IRecipeCategory<T> category, T recipe, String categoryUid)
     {
         if (UNLAYABLE.getOrDefault(recipe, Set.of()).contains(categoryUid))
-            return;
+            return Optional.empty();
         Optional<IRecipeLayoutDrawable<T>> layout = recipes.createRecipeLayoutDrawable(category, recipe, noFocus);
         if (layout.isEmpty())
         {
             UNLAYABLE.computeIfAbsent(recipe, unused -> new HashSet<>()).add(categoryUid);
-            return;
+            return Optional.empty();
         }
-        Map<UnlockKey, ITypedIngredient<?>> outputs = new HashMap<>();
-        layout.get().getRecipeSlotsView().getSlotViews(RecipeIngredientRole.OUTPUT)
-                .forEach(slot -> slot.getAllIngredientsList().forEach(output ->
-                        outputs.putIfAbsent(BookIngredient.unlockKey(manager, output), output)));
-        unjudged.addAll(outputs.keySet());
-        represent(outputs);
+        SlotIngredientCollector collector = new SlotIngredientCollector(manager, fluids);
+        layout.get().getRecipeSlotsView().getSlotViews().forEach(slot ->
+                collector.addSlot(slot.getRole()).addTypedIngredients(slot.getAllIngredients().toList()));
+        return Optional.of(collector);
     }
 
     // Normalized so the stack size of whichever recipe is read first does not leak into the unlock:
