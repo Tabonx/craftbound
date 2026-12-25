@@ -27,8 +27,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: The Craftbound version, and the Minecraft, NeoForge and Create versions you play on.
-      placeholder: Craftbound 0.1.0, Minecraft 1.21.1, NeoForge 21.1.244, Create 6.0.10
+      description: The Craftbound version, and the Minecraft, NeoForge, JEI and Create versions you play on.
+      placeholder: Craftbound 0.1.0, Minecraft 1.21.1, NeoForge 21.1.244, JEI 19.76.1.484, Create 6.0.10
     validations:
       required: true
 

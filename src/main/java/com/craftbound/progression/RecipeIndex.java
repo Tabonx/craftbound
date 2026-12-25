@@ -24,34 +24,24 @@ import net.minecraft.resources.ResourceLocation;
 //
 // `usedBy` maps each input key to the recipes that accept it, so search can find what an item is
 // used for without scanning every recipe on each keystroke.
-//
-// `unjudgedOutputs` is what recipes the index could not read are known to make. Nothing can say
-// whether those recipes are unlocked, so their outputs always are: showing a recipe early is
-// recoverable, hiding one forever is not.
 public record RecipeIndex(Map<String, Map<Object, RecipeNode>> byCategory,
         Map<String, Set<ResourceLocation>> catalysts, Set<UnlockKey> producedKeys,
-        Map<UnlockKey, List<RecipeNode>> usedBy, Set<UnlockKey> outputKeys, Set<UnlockKey> unjudgedOutputs)
+        Map<UnlockKey, List<RecipeNode>> usedBy, Set<UnlockKey> outputKeys)
 {
-    public static final RecipeIndex EMPTY = new RecipeIndex(Map.of(), Map.of(), Set.of(), Map.of(), Set.of(), Set.of());
+    public static final RecipeIndex EMPTY = new RecipeIndex(Map.of(), Map.of(), Set.of(), Map.of(), Set.of());
 
     public static RecipeIndex of(Map<String, Map<Object, RecipeNode>> byCategory,
             Map<String, Set<ResourceLocation>> catalysts)
     {
-        return of(byCategory, catalysts, Set.of());
-    }
-
-    public static RecipeIndex of(Map<String, Map<Object, RecipeNode>> byCategory,
-            Map<String, Set<ResourceLocation>> catalysts, Set<UnlockKey> unjudgedOutputs)
-    {
         Set<UnlockKey> produced = new HashSet<>();
-        Set<UnlockKey> outputs = new HashSet<>(unjudgedOutputs);
+        Set<UnlockKey> outputs = new HashSet<>();
         byCategory.values().forEach(nodes -> nodes.values().forEach(node ->
         {
             produced.addAll(bootstrappable(node));
             outputs.addAll(node.outputKeys());
         }));
         return new RecipeIndex(Map.copyOf(byCategory), Map.copyOf(catalysts), Set.copyOf(produced),
-                usedBy(byCategory), Set.copyOf(outputs), Set.copyOf(unjudgedOutputs));
+                usedBy(byCategory), Set.copyOf(outputs));
     }
 
     private static Map<UnlockKey, List<RecipeNode>> usedBy(Map<String, Map<Object, RecipeNode>> byCategory)
@@ -82,7 +72,7 @@ public record RecipeIndex(Map<String, Map<Object, RecipeNode>> byCategory,
 
     public boolean isEmpty()
     {
-        return byCategory.isEmpty() && unjudgedOutputs.isEmpty();
+        return byCategory.isEmpty();
     }
 
     public boolean makes(UnlockKey outputKey)

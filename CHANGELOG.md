@@ -2,6 +2,10 @@
 
 ## 0.1.9
 
+- The book follows your progress again with current JEI versions. On Minecraft 1.21.11 it showed a
+  new player netherite gear and other smithing recipes, and any mod's recipe that uses a newer JEI
+  feature could show up too early in the same way.
+- JEI's shapeless marker no longer appears on recipes in the book with current JEI on 1.21.1.
 - Machines that act like a player, such as Applied Energistics 2's Molecular Assembler finishing a
   craft or a Create Deployer holding a Bookbinder's Lens, no longer crash the server or the world.
 - Dying as a spectator no longer loses the Bookbinder's Lens bound into your book.

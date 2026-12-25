@@ -24,7 +24,7 @@ public class ShapelessIconMixin
 
     // Otherwise the tooltip would still appear where the icon was.
     @Inject(method = "isMouseOver", at = @At("HEAD"), cancellable = true)
-    private void craftbound$neverHovered(int mouseX, int mouseY, CallbackInfoReturnable<Boolean> cir)
+    private void craftbound$neverHovered(CallbackInfoReturnable<Boolean> cir)
     {
         if (BookRecipeRender.active())
             cir.setReturnValue(false);

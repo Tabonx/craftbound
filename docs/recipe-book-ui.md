@@ -166,10 +166,9 @@ in hand means no mixing tab and no mixing recipes anywhere.
   judged and never locks a recipe, the same convention `RecipeOrder` uses.
 - **`minecraft:crafting` is exempt from category gating** by default. Gating it on owning a crafting
   table strands a new player, who needs the crafting category to find out how a table is made.
-- Anything the index could not read, such as a category that throws while laying a recipe out, counts as
-  unlocked. Showing a recipe early is recoverable; hiding one forever is not. What such a recipe
-  makes is read from JEI's own layout of it instead and kept as the index's `unjudgedOutputs`,
-  which are always unlocked, so an item whose only recipe is unreadable still reaches the grid.
+- A recipe the index cannot read by posing as JEI's layout builder is read off the layout JEI makes
+  itself, and judged like any other. This happens when a newer JEI asks the builder for something
+  Craftbound does not know yet.
 - **A recipe that lists no inputs is judged on its catalysts.** AE2's quartz buds grow on budding
   quartz, which it lists only as a catalyst, and counted as unlocked from the start. A catalyst no
   recipe makes is left unjudged: it is often a block that cannot be picked up, such as budding

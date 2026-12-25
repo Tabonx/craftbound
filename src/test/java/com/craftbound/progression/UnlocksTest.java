@@ -409,27 +409,6 @@ class UnlocksTest
     }
 
     @Test
-    void whatAnUnreadRecipeMakesIsUnlocked()
-    {
-        RecipeIndex index = RecipeIndex.of(Map.of(), Map.of(), Set.of(key("item|create:brass_sheet")));
-
-        assertTrue(index.makes(key("item|create:brass_sheet")));
-        assertEquals(Set.of(key("item|create:brass_sheet")), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
-    }
-
-    @Test
-    void aFluidOnlyAnUnreadRecipeMakesStillOpensWhatUsesIt()
-    {
-        RecipeIndex index = RecipeIndex.of(
-                Map.of(MIXING, Map.of("bar", node(MIXING,
-                        List.of(fluidSlot("create:chocolate", "create:chocolate_bucket")), key("item|create:bar_of_chocolate")))),
-                Map.of(),
-                Set.of(key("fluid|create:chocolate")));
-
-        assertTrue(Unlocks.unlockedOutputs(STRICT, index, Set.of()).contains(key("item|create:bar_of_chocolate")));
-    }
-
-    @Test
     void everyOutputIsMadeButNotEveryInput()
     {
         RecipeIndex index = index();

@@ -52,7 +52,7 @@ Adding a version:
 4. `./gradlew buildAll`.
 5. Run `scripts/scenes -v <version> run`. `buildAll` checks that the target of every mixin exists, not that the mixin applies.
 
-Build and publish against released loader versions. Where a dependency lags behind one, add a `_jei_runtime` style property and reach for it with a Gradle flag when running the game, rather than pinning what ships.
+`jei_version` is the oldest JEI the mod accepts and compiles against. `jei_runtime_version` is the newest release, the one players download, and the game, the tests and the scenes run with it. Raise it when JEI releases.
 
 ## Changelog
 - Record player-facing changes in `CHANGELOG.md` under an `## <version>` heading as part of the change itself, not at release time.
