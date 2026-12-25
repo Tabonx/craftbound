@@ -226,8 +226,9 @@ public final class RecipeBookWidget extends LooseWidget
             return;
         var font = Minecraft.getInstance().font;
         String label = (panel.page() + 1) + "/" + panel.pages();
+        boolean browsing = panel == browse;
         graphics.drawString(font, label, getX() + getWidth() / 2 - font.width(label) / 2, geometry.pagerY() + 5,
-                0xFFFFFFFF, true);
+                browsing ? 0xFFFFFFFF : RecipePanel.TEXT_COLOR, browsing);
     }
 
     // Drawn after the whole screen (slots and their placeholder sprites) so the tooltip layers

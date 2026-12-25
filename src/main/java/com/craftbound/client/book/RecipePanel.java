@@ -21,6 +21,7 @@ import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.Rect2i;
@@ -28,8 +29,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 
-// The recipe state: a "‹ items" control back to the grid, the recipe drawn into the body by JEI's own
-// category drawable, the categories on the rail, and a bookmark button for what the recipe makes.
+// The recipe state: an arrow back to the grid, the category's name, the recipe drawn into the body by
+// JEI's own category drawable, the categories on the rail, and a bookmark button for what the recipe
+// makes. Mods draw their recipes for a light background, so the page is light like a container screen.
 final class RecipePanel implements BookPanel
 {
     private static final ResourceLocation BACKGROUND =
@@ -37,7 +39,12 @@ final class RecipePanel implements BookPanel
     private static final WidgetSprites BACK_SPRITES = new WidgetSprites(
             ResourceLocation.withDefaultNamespace("recipe_book/page_backward"),
             ResourceLocation.withDefaultNamespace("recipe_book/page_backward_highlighted"));
-    private static final Component BACK_LABEL = Component.translatable("craftbound.recipebook.back");
+    // The color of vanilla's container titles.
+    static final int TEXT_COLOR = 0xFF404040;
+    // A spot in the light frame of the book's texture.
+    private static final int FRAME_UV = 6;
+    private static final Component TOOLTIP_BACK = Component.translatable("craftbound.recipebook.back");
+    private static final String ELLIPSIS = "...";
     private static final ResourceLocation BOOKMARK_OFF = sprite("bookmark");
     private static final ResourceLocation BOOKMARK_OFF_HL = sprite("bookmark_highlighted");
     private static final ResourceLocation BOOKMARK_ON = sprite("bookmark_on");
@@ -141,9 +148,13 @@ final class RecipePanel implements BookPanel
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
+        tooltip = PendingTooltip.NONE;
+        Rect page = geometry.page();
+        Canvas.texture(graphics, BACKGROUND, page.x(), page.y(), page.width(), page.height(),
+                FRAME_UV, FRAME_UV, 1, 1, 256, 256);
         rail.render(graphics, mouseX, mouseY);
         renderBack(graphics, mouseX, mouseY);
-        tooltip = PendingTooltip.NONE;
+        renderTitle(graphics);
         renderRecipe(graphics, mouseX, mouseY);
 
         // Seeing the recipe that makes an unlock is seeing the unlock, so the grid does not replay
@@ -153,20 +164,23 @@ final class RecipePanel implements BookPanel
         renderBookmark(graphics, outputs, mouseX, mouseY);
     }
 
-    // The search bar and its magnifier are baked into the book texture, so a slice of the book's
-    // plain interior covers that strip and the back control sits on clean parchment.
     private void renderBack(GuiGraphics graphics, int mouseX, int mouseY)
     {
-        Rect cover = geometry.searchCover();
-        Canvas.texture(graphics, BACKGROUND, cover.x(), cover.y(), cover.width(), cover.height(),
-                BookGeometry.BACK_X + 1, BookGeometry.GRID_Y + 1, BookGeometry.WIDTH - 2 * BookGeometry.BACK_X,
-                cover.height(), 256, 256);
-
         Rect back = geometry.back();
-        Canvas.sprite(graphics, BACK_SPRITES.get(true, back.contains(mouseX, mouseY)), back.x(), back.y(),
-                BookGeometry.ARROW_W, BookGeometry.ARROW_H);
-        graphics.drawString(Minecraft.getInstance().font, BACK_LABEL, back.x() + BookGeometry.ARROW_W + 3,
-                back.y() + (BookGeometry.ARROW_H - 8) / 2, 0xFFFFFFFF, true);
+        boolean over = back.contains(mouseX, mouseY);
+        Canvas.sprite(graphics, BACK_SPRITES.get(true, over), back.x(), back.y(), back.width(), back.height());
+        if (over)
+            tooltip = PendingTooltip.of(TOOLTIP_BACK);
+    }
+
+    private void renderTitle(GuiGraphics graphics)
+    {
+        Font font = Minecraft.getInstance().font;
+        Rect area = geometry.title(place.shown());
+        String title = navigator.groups().get(navigator.group()).title().getString();
+        if (font.width(title) > area.width())
+            title = font.plainSubstrByWidth(title, area.width() - font.width(ELLIPSIS)).stripTrailing() + ELLIPSIS;
+        graphics.drawString(font, title, area.x(), area.y() + (area.height() - 8) / 2, TEXT_COLOR, false);
     }
 
     private void renderRecipe(GuiGraphics graphics, int mouseX, int mouseY)

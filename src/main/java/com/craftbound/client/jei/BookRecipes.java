@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.drawable.IScalableDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocus;
@@ -20,6 +21,8 @@ import mezz.jei.api.runtime.IJeiRuntime;
 
 public final class BookRecipes
 {
+    private static final IScalableDrawable NO_CARD = (graphics, x, y, width, height) -> { };
+
     public static List<RecipeGroup> groupsFor(BookIngredient ingredient, RecipeIngredientRole role, RecipeGate gate)
     {
         return JeiSession.runtime().map(runtime -> groupsFor(runtime, ingredient, role, gate)).orElse(List.of());
@@ -116,7 +119,7 @@ public final class BookRecipes
             T recipe, IFocusGroup group, RecipeGate gate)
     {
         IRecipeManager recipes = runtime.getRecipeManager();
-        IRecipeLayoutDrawable<T> layout = recipes.createRecipeLayoutDrawableOrShowError(category, recipe, group);
+        IRecipeLayoutDrawable<T> layout = bareLayout(recipes, category, recipe, group);
         if (!gate.narrowsSlots())
             return layout;
 
@@ -133,7 +136,15 @@ public final class BookRecipes
         IFocusFactory focusFactory = runtime.getJeiHelpers().getFocusFactory();
         List<IFocus<?>> focuses = new ArrayList<>(group.getAllFocuses());
         narrowing.focuses().forEach(typed -> focuses.add(focus(focusFactory, RecipeIngredientRole.INPUT, typed)));
-        return recipes.createRecipeLayoutDrawableOrShowError(category, recipe, focusFactory.createFocusGroup(focuses));
+        return bareLayout(recipes, category, recipe, focusFactory.createFocusGroup(focuses));
+    }
+
+    // Without the card JEI draws around a recipe: the book's page is the background.
+    private static <T> IRecipeLayoutDrawable<T> bareLayout(IRecipeManager recipes, IRecipeCategory<T> category,
+            T recipe, IFocusGroup group)
+    {
+        return recipes.createRecipeLayoutDrawable(category, recipe, group, NO_CARD, 0)
+                .orElseGet(() -> recipes.createRecipeLayoutDrawableOrShowError(category, recipe, group));
     }
 
     private BookRecipes() {}
