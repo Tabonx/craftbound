@@ -6,6 +6,7 @@ import java.io.PrintStream;
 import java.nio.file.Path;
 import java.util.List;
 
+import com.craftbound.client.book.BookProbe;
 import com.craftbound.client.book.Rect;
 import com.craftbound.client.screen.Screens;
 
@@ -19,6 +20,8 @@ record SceneActions(Path folder, PrintStream out)
     static final int WIDTH = 1280;
     static final int HEIGHT = 720;
     static final int SCALE = 3;
+    private static final int SETTLE_TICKS = 5;
+    private static final int APPEAR_SECONDS = 5;
 
     // The game only takes a scale that fits the window, so the window goes first.
     static void resize(int width, int height, int scale)
@@ -53,6 +56,12 @@ record SceneActions(Path folder, PrintStream out)
         park();
     }
 
+    void closeScreen()
+    {
+        GameThread.run(() -> Minecraft.getInstance().player.closeContainer());
+        GameThread.waitUntil("the screen to close", STEP_SECONDS, () -> Screens.current() == null);
+    }
+
     // Opening a screen puts the cursor in the middle, over whatever happens to be there.
     void park()
     {
@@ -65,6 +74,7 @@ record SceneActions(Path folder, PrintStream out)
     {
         if (name.equals("here"))
             return;
+        GameThread.waitUntil("'" + name + "' to show", APPEAR_SECONDS, () -> ScreenProbe.read().has(name));
         GameThread.run(() ->
         {
             Rect area = ScreenProbe.read().find(name).area();
@@ -98,6 +108,9 @@ record SceneActions(Path folder, PrintStream out)
 
     void expectNot(String... words)
     {
+        // A toast goes by itself, so waiting for that would prove nothing.
+        if (words[0].equals("toast") && look().shows(List.of(words)))
+            throw new SceneFailure("'" + String.join(" ", words) + "' is showing");
         GameThread.waitUntil("'" + String.join(" ", words) + "' to go", STEP_SECONDS,
                 () -> !ScreenProbe.read().shows(List.of(words)));
     }
@@ -119,6 +132,17 @@ record SceneActions(Path folder, PrintStream out)
     }
 
     Path capture(String name)
+    {
+        GameThread.waitTicks(SETTLE_TICKS);
+        GameThread.waitUntil("the grid to settle", STEP_SECONDS,
+                () -> ScreenProbe.book() == null || BookProbe.settled(ScreenProbe.book()));
+        GameThread.waitUntil("the world to be drawn", STEP_SECONDS, Stage::drawn);
+        GameThread.run(Stage::pose);
+        return captureAtOnce(name);
+    }
+
+    // Also where nothing settles, which may be what failed.
+    Path captureAtOnce(String name)
     {
         GameThread.waitFrames();
         Path file = folder.resolve(name + ".png");

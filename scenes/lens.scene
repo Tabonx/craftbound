@@ -10,7 +10,7 @@ expect-not entry:minecraft:oak_planks "unlocks more"
 press escape
 press 3
 click here right
-wait 10
+wait 100
 screenshot bound
 clear
 open inventory

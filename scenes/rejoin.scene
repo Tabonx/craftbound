@@ -1,0 +1,24 @@
+# What the player has kept is there after coming back, and is not announced again.
+/give @s craftbound:bookbinders_lens
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+/give @s minecraft:cobblestone
+press 1
+click here right
+expect toast lens bound
+open inventory
+click toggle
+click entry:minecraft:furnace
+click bookmark
+/clear @s
+clear
+rejoin
+wait 40
+expect-not toast lens bound
+expect-not toast recipes unlocked
+open inventory
+click toggle
+expect entry:minecraft:oak_planks "unlocks more"
+click tab:bookmarks
+expect entry:minecraft:furnace
+screenshot kept

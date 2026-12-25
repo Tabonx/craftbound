@@ -49,6 +49,25 @@ record SceneStep(int line, String source, String verb, List<String> arguments)
         return words;
     }
 
+    // What brings the open screen back: the last step that opened one, and the buttons that led on from it.
+    static List<SceneStep> opening(List<SceneStep> played)
+    {
+        List<SceneStep> opening = new ArrayList<>();
+        for (SceneStep step : played)
+        {
+            if (step.opens())
+                opening.clear();
+            if (step.opens() || step.verb().equals("click") && step.argument(0).startsWith("button:"))
+                opening.add(step);
+        }
+        return opening;
+    }
+
+    private boolean opens()
+    {
+        return verb.equals("use") || verb.equals("open");
+    }
+
     String argument(int index)
     {
         if (index >= arguments.size())

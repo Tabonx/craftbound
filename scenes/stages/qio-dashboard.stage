@@ -1,0 +1,7 @@
+# Mekanism's item network viewer. It takes recipes only while one of its crafting windows is open, and
+# without a frequency it crafts from the pockets.
+requires mekanism
+/give @s minecraft:oak_planks 32
+/setblock 0 -60 2 mekanism:qio_dashboard
+use 0 -60 2
+click button:GuiCraftingWindowTab

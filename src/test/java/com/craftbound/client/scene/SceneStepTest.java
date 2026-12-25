@@ -51,6 +51,24 @@ class SceneStepTest
                 .contains("'soon'"));
     }
 
+    @Test
+    void aScreenComesBackByWhatOpenedItNotByWhatWasDoneInIt()
+    {
+        List<SceneStep> played = SceneStep.parse("""
+                open inventory
+                use 0 -60 2
+                /give @s minecraft:stone
+                click button:CraftingTab
+                click toggle
+                tour
+                tour
+                """);
+
+        assertEquals(List.of("use 0 -60 2", "click button:CraftingTab"),
+                SceneStep.opening(played).stream().map(SceneStep::source).toList());
+        assertEquals(List.of(), SceneStep.opening(List.of()));
+    }
+
     private static SceneStep only(String line)
     {
         List<SceneStep> steps = SceneStep.parse(line);

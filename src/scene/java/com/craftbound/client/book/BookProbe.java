@@ -16,6 +16,7 @@ import com.craftbound.progression.UnlockKey;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 
@@ -44,6 +45,12 @@ public final class BookProbe
         if (rail.selected >= 0)
             state.add("tab " + tabName(rail.tabs.get(rail.selected)));
         return state;
+    }
+
+    // Whether nothing on show is still swelling to say it is new.
+    public static boolean settled(RecipeBookWidget book)
+    {
+        return !book.visible || book.panel() != book.browse || book.state.highlights.isEmpty();
     }
 
     public static List<Element> elements(RecipeBookWidget book)
@@ -103,14 +110,16 @@ public final class BookProbe
             found.add(Element.ofBook("entry:" + first.unlockKey().id(),
                     new Rect(book.geometry.gridX() + GridPager.cellX(i), book.geometry.gridY() + GridPager.cellY(i),
                             GridPager.CELL, GridPager.CELL),
-                    first.displayName() + variants + ", " + marks(book.browse.slotFor(entry))));
+                    first.displayName() + variants + marks(book, book.browse.slotFor(entry))));
         }
     }
 
-    // An entry's slot tells it all: vanilla's sprite, or Craftbound's where the item unlocks more.
-    private static String marks(ResourceLocation sprite)
+    // An entry's slot tells it all: vanilla's sprite, or Craftbound's where the item unlocks more. On a
+    // screen that does not say what it can use, nothing is known to be craftable.
+    private static String marks(RecipeBookWidget book, ResourceLocation sprite)
     {
-        return (sprite.getPath().endsWith("uncraftable") ? "uncraftable" : "craftable")
+        String makeable = sprite.getPath().endsWith("uncraftable") ? ", uncraftable" : ", craftable";
+        return (book.browse.craftable.bound() ? makeable : "")
                 + (sprite.getNamespace().equals(Craftbound.MODID) ? ", unlocks more" : "");
     }
 
@@ -123,6 +132,7 @@ public final class BookProbe
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
         RecipeViewport view = book.recipe.viewport(recipe);
         Rect body = book.geometry.body();
+        Set<IRecipeSlotView> missing = book.place.missing(recipe);
         Set<IRecipeSlotDrawable> seen = new LinkedHashSet<>();
         for (int y = body.y(); y < body.bottom(); y += SLOT_SEARCH_STEP)
             for (int x = body.x(); x < body.right(); x += SLOT_SEARCH_STEP)
@@ -132,16 +142,18 @@ public final class BookProbe
                 recipe.getSlotUnderMouse(view.localX(x), view.localY(y))
                         .map(RecipeSlotUnderMouse::slot)
                         .filter(seen::add)
-                        .ifPresent(slot -> found.add(slot(seen.size(), slot, new Rect(hitX, hitY, 1, 1))));
+                        .ifPresent(slot -> found.add(slot(seen.size(), slot, missing.contains(slot),
+                                new Rect(hitX, hitY, 1, 1))));
             }
     }
 
-    private static Element slot(int number, IRecipeSlotDrawable slot, Rect hit)
+    private static Element slot(int number, IRecipeSlotDrawable slot, boolean missing, Rect hit)
     {
         String shown = slot.getDisplayedIngredient().flatMap(BookIngredients::of)
                 .map(ingredient -> ingredient.unlockKey().id())
                 .orElse("empty");
-        return Element.ofBook("ingredient:" + number, hit, slot.getRole().name().toLowerCase(Locale.ROOT) + " " + shown);
+        return Element.ofBook("ingredient:" + number, hit, slot.getRole().name().toLowerCase(Locale.ROOT) + " " + shown
+                + (missing ? ", missing" : ""));
     }
 
     private static void addRail(BookRail rail, List<Element> found)

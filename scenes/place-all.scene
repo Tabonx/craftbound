@@ -1,0 +1,16 @@
+# Shift fills the grid with as many sets as there are, a plain click adds one.
+/give @s minecraft:oak_planks 32
+open inventory
+clear
+click toggle
+click entry:minecraft:crafting_table
+click place
+expect slot:1 1 minecraft:oak_planks
+click place shift
+expect slot:1 8 minecraft:oak_planks
+screenshot from-recipe
+press escape
+open inventory
+click entry:minecraft:crafting_table shift
+expect slot:1 8 minecraft:oak_planks
+expect showing grid

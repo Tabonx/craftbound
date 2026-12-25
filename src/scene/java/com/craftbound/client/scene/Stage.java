@@ -6,6 +6,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
+import org.apache.maven.artifact.versioning.VersionRange;
 import org.lwjgl.glfw.GLFW;
 
 import com.craftbound.client.book.BookSession;
@@ -23,10 +25,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -38,6 +40,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 // Everything a scene asks of the game itself. All of it runs on the client's own thread.
@@ -46,9 +49,21 @@ final class Stage
     private static final Minecraft GAME = Minecraft.getInstance();
     private static final double REACH = 3;
 
-    static boolean modPresent(String mod)
+    static final String ANY_VERSION = "[0,)";
+
+    // The versions are a Maven range.
+    static boolean modPresent(String mod, String versions)
     {
-        return BuiltInRegistries.ITEM.keySet().stream().anyMatch(item -> item.getNamespace().equals(mod));
+        try
+        {
+            VersionRange range = VersionRange.createFromVersionSpec(versions);
+            return ModList.get().getModContainerById(mod)
+                    .filter(container -> range.containsVersion(container.getModInfo().getVersion())).isPresent();
+        }
+        catch (InvalidVersionSpecificationException e)
+        {
+            throw new SceneFailure("'" + versions + "' is not a version range");
+        }
     }
 
     static boolean atTitle()
@@ -57,9 +72,11 @@ final class Stage
     }
 
     // The demo's settings are the one plain survival set every version still offers ready made.
+    // Peaceful from the start, or a slime is there before the first command.
     static void enterWorld(String name)
     {
-        GAME.createWorldOpenFlows().createFreshLevel(name, MinecraftServer.DEMO_SETTINGS,
+        GAME.createWorldOpenFlows().createFreshLevel(name,
+                MinecraftServer.DEMO_SETTINGS.withDifficulty(Difficulty.PEACEFUL),
                 new WorldOptions(0, false, false), Stage::flat, Screens.current());
     }
 
@@ -92,12 +109,18 @@ final class Stage
         GAME.disconnect(new TitleScreen(), false);
     }
 
-    static int ticks()
+    static void reenterWorld(String name)
     {
-        return GAME.player == null ? 0 : GAME.player.tickCount;
+        GAME.createWorldOpenFlows().openWorld(name, () -> {});
     }
 
-    // A command that does nothing counts as failed, the way a command block sees it.
+    static int serverTicks()
+    {
+        return GAME.getSingleplayerServer().getTickCount();
+    }
+
+    // Run as the player with the server's rights. A command that does nothing counts as failed, the way
+    // a command block sees it.
     static CompletableFuture<Void> command(String command)
     {
         MinecraftServer server = GAME.getSingleplayerServer();
@@ -105,9 +128,11 @@ final class Stage
         {
             List<String> said = new ArrayList<>();
             boolean[] succeeded = {false};
-            var source = server.createCommandSourceStack().withSource(new Listener(said))
+            var player = server.getPlayerList().getPlayers().get(0);
+            var source = server.createCommandSourceStack().withEntity(player).withPosition(player.position())
+                    .withRotation(player.getRotationVector()).withSource(new Listener(said))
                     .withCallback((success, result) -> succeeded[0] |= success);
-            server.getCommands().performPrefixedCommand(source, "execute as @p at @s run " + command);
+            server.getCommands().performPrefixedCommand(source, command);
             if (!succeeded[0])
                 throw new SceneFailure("command failed: " + String.join(" ", said));
         }, server);
@@ -176,6 +201,18 @@ final class Stage
     {
         GAME.getToasts().clear();
         GAME.gui.getChat().clearMessages(true);
+    }
+
+    static boolean drawn()
+    {
+        return GAME.level == null || GAME.levelRenderer.hasRenderedAllSections();
+    }
+
+    // Arms sway and heads nod by age, so everyone is newborn for a picture.
+    static void pose()
+    {
+        if (GAME.level != null)
+            GAME.level.entitiesForRendering().forEach(entity -> entity.tickCount = 0);
     }
 
     static CompletableFuture<Void> screenshot(Path file)

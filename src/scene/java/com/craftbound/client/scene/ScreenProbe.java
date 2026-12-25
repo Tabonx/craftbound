@@ -11,14 +11,17 @@ import com.craftbound.client.book.Rect;
 import com.craftbound.client.create.StockKeeperProbe;
 //?}
 import com.craftbound.client.jei.ScreenAreas;
+import com.craftbound.client.progression.RecipeUnlockToast;
 import com.craftbound.client.screen.HostProbe;
 import com.craftbound.client.screen.Screens;
 import com.craftbound.client.screen.mixin.ContainerScreenAccessor;
+import com.craftbound.client.upgrade.BookUpgradeToast;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,7 +45,24 @@ record ScreenProbe(List<String> state, List<Element> elements)
             probe.elements.removeIf(element -> element.owner() == Element.Owner.SCREEN);
         else if (screen instanceof AbstractContainerScreen<?> container)
             probe.addContents(container);
-        return probe;
+        probe.addPopups();
+        return new ScreenProbe(probe.state, Element.numbered(probe.elements));
+    }
+
+    private void addPopups()
+    {
+        var game = Minecraft.getInstance();
+        if (game.getToasts().getToast(RecipeUnlockToast.class, Toast.NO_TOKEN) != null)
+            state.add("toast recipes unlocked");
+        if (game.getToasts().getToast(BookUpgradeToast.class, Toast.NO_TOKEN) != null)
+            state.add("toast lens bound");
+        if (game.player != null && !game.player.containerMenu.getCarried().isEmpty())
+            state.add("carrying " + named(game.player.containerMenu.getCarried()));
+    }
+
+    private static String named(ItemStack stack)
+    {
+        return stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem());
     }
 
     private void addWidgets(ContainerEventHandler parent)
@@ -67,7 +87,14 @@ record ScreenProbe(List<String> state, List<Element> elements)
         String label = widget.active ? "" : "disabled";
         return widget instanceof RecipeBookToggleButton
                 ? Element.ofBook("toggle", area, label)
-                : Element.ofScreen("button:" + Element.slug(widget.getMessage().getString()), area, label);
+                : Element.ofScreen("button:" + buttonName(widget), area, label);
+    }
+
+    // One that shows only a picture goes by its class.
+    private static String buttonName(AbstractWidget widget)
+    {
+        String slug = Element.slug(widget.getMessage().getString());
+        return slug.isEmpty() ? widget.getClass().getSimpleName() : slug;
     }
 
     private void addContents(AbstractContainerScreen<?> screen)
@@ -84,16 +111,19 @@ record ScreenProbe(List<String> state, List<Element> elements)
             if (slot.isActive() && area.right() > 0)
                 elements.add(Element.ofScreen("slot:" + slot.index, area, stack.isEmpty()
                         ? EMPTY
-                        : stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem())));
+                        : named(stack)));
         }
         // The tabs and toolbars a mod draws beside its screen. An area from the window's very edge is
         // more a wish than a thing: the stock keeper claims all the room its keeper stands in.
-        for (var area : ScreenAreas.exclusionAreas(screen))
-            if (area.getX() > 0)
-                elements.add(Element.ofScreen("reserved", new Rect(area.getX(), area.getY(), area.getWidth(),
-                        area.getHeight()), ""));
+        // Mekanism reports every widget that sticks out, the book's included.
+        for (var claimed : ScreenAreas.exclusionAreas(screen))
+        {
+            Rect area = new Rect(claimed.getX(), claimed.getY(), claimed.getWidth(), claimed.getHeight());
+            if (area.x() > 0 && elements.stream().noneMatch(element -> element.area().equals(area)))
+                elements.add(Element.ofScreen("reserved", area, ""));
+        }
         //? if create {
-        if (Stage.modPresent("create"))
+        if (Stage.modPresent("create", Stage.ANY_VERSION))
             elements.addAll(StockKeeperProbe.elements(screen, bounds));
         //?}
     }
@@ -114,12 +144,12 @@ record ScreenProbe(List<String> state, List<Element> elements)
 
     boolean has(String name)
     {
-        return elements.stream().anyMatch(element -> element.name().equals(name));
+        return elements.stream().anyMatch(element -> element.goesBy(name));
     }
 
     Element find(String name)
     {
-        return elements.stream().filter(element -> element.name().equals(name)).findFirst()
+        return elements.stream().filter(element -> element.goesBy(name)).findFirst()
                 .orElseThrow(() -> new SceneFailure("nothing on screen is named '" + name + "'"));
     }
 
@@ -127,8 +157,8 @@ record ScreenProbe(List<String> state, List<Element> elements)
     boolean shows(List<String> words)
     {
         return state.contains(String.join(" ", words))
-                || elements.stream().anyMatch(element -> element.name().equals(words.get(0))
-                        && words.stream().skip(1).allMatch(element.label()::contains));
+                || elements.stream().anyMatch(element -> element.goesBy(words.get(0))
+                        && words.stream().skip(1).allMatch(element::says));
     }
 
     // Empty slots only pad the picture unless asked for.

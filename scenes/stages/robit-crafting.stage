@@ -1,0 +1,12 @@
+# Mekanism's robit with the crafting tab of its screen open. It cannot be summoned, only put on its pad.
+requires mekanism
+/setblock 0 -60 2 mekanism:chargepad
+/give @s mekanism:robit
+/give @s minecraft:oak_planks 32
+/tp @s 0.5 -60 0.5 0 37
+wait 5
+click here right
+wait 5
+use mekanism:robit
+click button:MekanismImageButton#7
+expect screen GuiRobitCrafting

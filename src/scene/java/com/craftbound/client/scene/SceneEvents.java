@@ -5,7 +5,9 @@ import com.craftbound.Craftbound;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 
 @EventBusSubscriber(modid = Craftbound.MODID, value = Dist.CLIENT)
 public final class SceneEvents
@@ -19,6 +21,19 @@ public final class SceneEvents
         if (!started)
             new SceneRunner().start();
         started = true;
+    }
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event)
+    {
+        GameThread.ticked();
+    }
+
+    // A held item bobs, swings and rises on its own clock.
+    @SubscribeEvent
+    public static void onHand(RenderHandEvent event)
+    {
+        event.setCanceled(true);
     }
 
     private SceneEvents() {}

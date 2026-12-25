@@ -41,8 +41,8 @@ jobs:
         if: github.event_name != 'pull_request'
         run: ./gradlew publishAllMods -PpublishDryRun
 
-  # Plays every scene in the real client, which catches what compiling cannot: a mixin that no longer
-  # applies, or a screen that no longer opens.
+  # Plays every scene in the real client, which catches what compiling cannot: a screen that no
+  # longer opens, or a click that no longer does anything.
   scenes:
     runs-on: ubuntu-latest
     timeout-minutes: 45

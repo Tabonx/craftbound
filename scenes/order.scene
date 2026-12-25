@@ -1,0 +1,27 @@
+# Of two ways to make sticks the one the player can use comes first. A hand or a head full of the other
+# material is not a supply.
+/give @s minecraft:oak_planks 4
+/give @s minecraft:bamboo 4
+/clear @s
+/item replace entity @s weapon.offhand with minecraft:oak_planks 4
+/give @s minecraft:bamboo 4
+open inventory
+clear
+click toggle
+click entry:minecraft:stick
+expect ingredient:* input minecraft:bamboo
+expect place enabled
+click back
+/clear @s
+/item replace entity @s armor.head with minecraft:bamboo 4
+click entry:minecraft:stick
+expect place disabled
+click place
+expect ingredient:* missing
+screenshot missing
+click back
+/give @s minecraft:oak_planks 4
+click entry:minecraft:stick
+expect ingredient:* input minecraft:oak_planks
+expect place enabled
+screenshot planks-first

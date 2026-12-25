@@ -1,0 +1,17 @@
+# Shift and right click on the toggle takes the lens back out. A plain right click does not.
+/give @s craftbound:bookbinders_lens
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+press 1
+click here right
+open inventory
+clear
+click toggle
+expect-not slot:36 craftbound:bookbinders_lens
+expect entry:minecraft:oak_planks "unlocks more"
+click toggle right
+expect entry:minecraft:oak_planks "unlocks more"
+click toggle right shift
+expect slot:36 craftbound:bookbinders_lens
+expect-not entry:minecraft:oak_planks "unlocks more"
+expect book open

@@ -12,8 +12,8 @@ import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 
-// Craftbound catches what goes wrong in another mod and plays on without it, and a mixin that is not
-// required fails in silence. Both leave a line in the log, which fails the scene.
+// Craftbound catches what goes wrong in another mod and plays on without it. That leaves
+// a line in the log, which fails the scene.
 final class ErrorLog extends AbstractAppender
 {
     private static final String OURS = "craftbound";

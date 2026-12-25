@@ -36,4 +36,5 @@ screenshot ordered
 click send
 expect-not order:minecraft:iron_ingot
 expect stock:minecraft:iron_ingot 14
+wait 60
 screenshot sent

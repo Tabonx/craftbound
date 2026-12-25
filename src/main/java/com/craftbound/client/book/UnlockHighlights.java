@@ -30,6 +30,11 @@ public final class UnlockHighlights<K>
         return left == null ? 1f : 1f + 0.1f * (float) Math.sin(left / TICKS * Math.PI);
     }
 
+    public boolean isEmpty()
+    {
+        return remaining.isEmpty();
+    }
+
     public boolean active(K key)
     {
         return remaining.containsKey(key);
