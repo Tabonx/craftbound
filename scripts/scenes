@@ -80,9 +80,9 @@ stop_if_broken() {
 }
 
 play() {
-    local names
+    local names scene failed=0 unplayed=()
     names=$(IFS=,; echo "$*")
-    rm -f "$game_log"
+    rm -f "$game_log" "$output/finished"
     ./gradlew ":$version:runScenes" ${names:+"-Pscenes=$names"} "${flags[@]}" &
     gradle=$!
     stop_together $gradle
@@ -90,7 +90,12 @@ play() {
         stop_if_broken $gradle
         sleep 0.3
     done
-    wait $gradle
+    wait $gradle || failed=1
+    for scene in ${@:-$scenes}; do
+        grep -qsxF "$scene" "$output/finished" || unplayed+=("$scene")
+    done
+    [[ ${#unplayed[@]} -eq 0 ]] || { echo "FAILED  the game ended without ${unplayed[*]}"; return 1; }
+    return $failed
 }
 
 baselines=build/scene-baselines
@@ -177,6 +182,7 @@ play_everywhere() {
         echo "$verdict  ${versions[$each]}  $(grep -c '^ok' "$log") scenes ok"
         [[ $command != compare ]] || grep -E '^(changed|new|gone|before:) |pictures changed' "$log" || true
         [[ $verdict == passed ]] || grep -E '^(FAILED|note) |^  FAILED|^          ' "$log" || tail -30 "$log"
+        ! grep -q '^FAILED  the game ended' "$log" || tail -30 "$log"
     done
     rm -r "$logs"
     return $failed

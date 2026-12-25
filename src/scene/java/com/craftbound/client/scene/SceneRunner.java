@@ -6,7 +6,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -57,7 +59,7 @@ final class SceneRunner extends Thread
             List<SceneStep> steps = files.read(scene);
             if (!ScenePlayer.canPlay(steps))
             {
-                OUT.println("skipped " + scene);
+                finish(scene, "skipped " + scene);
                 continue;
             }
             passed &= play(scene, steps);
@@ -79,11 +81,18 @@ final class SceneRunner extends Thread
         player.enter();
         boolean passed = player.play(steps, new PrintStream(said, true, StandardCharsets.UTF_8));
         player.leave();
-        OUT.println((passed ? "ok      " : "FAILED  ") + scene + "  " + Duration.between(start, Instant.now()).toSeconds()
-                + " s  " + output.resolve(scene));
+        finish(scene, (passed ? "ok      " : "FAILED  ") + scene + "  "
+                + Duration.between(start, Instant.now()).toSeconds() + " s  " + output.resolve(scene));
         if (!passed)
             OUT.print(said.toString(StandardCharsets.UTF_8));
         return passed;
+    }
+
+    // scripts/scenes reads the file to tell which scenes a game that died left out.
+    private void finish(String scene, String verdict) throws IOException
+    {
+        OUT.println(verdict);
+        Files.writeString(output.resolve("finished"), scene + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     // `restart` begins a fresh world, playing a scene in it when one is named. The world stays as the
