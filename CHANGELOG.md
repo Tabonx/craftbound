@@ -94,6 +94,8 @@
 - The book's colors and its craftable filter now follow what you put into the crafting grid or take
   out of it by hand, and what you move into or out of a furnace with a number key. Before, they
   stayed as they were until something else changed.
+- Opening a recipe with a slot that a mod leaves blank for part of its cycle no longer crashes the
+  game.
 
 ## 0.1.8
 

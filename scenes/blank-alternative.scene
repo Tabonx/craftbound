@@ -1,0 +1,11 @@
+# A recipe with a slot that JEI leaves blank in turns opens like any other.
+/give @s minecraft:nautilus_shell
+/give @s minecraft:heart_of_the_sea
+open inventory
+clear
+click toggle
+click search
+type "sponge"
+click entry:minecraft:sponge
+expect showing recipe
+screenshot recipe
