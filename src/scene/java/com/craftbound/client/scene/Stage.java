@@ -222,13 +222,6 @@ final class Stage
         return GAME.level == null || GAME.levelRenderer.hasRenderedAllSections();
     }
 
-    // Arms sway and heads nod by age, so everyone is newborn for a picture.
-    static void pose()
-    {
-        if (GAME.level != null)
-            GAME.level.entitiesForRendering().forEach(entity -> entity.tickCount = 0);
-    }
-
     static CompletableFuture<Void> screenshot(Path file)
     {
         var saved = new CompletableFuture<Void>();

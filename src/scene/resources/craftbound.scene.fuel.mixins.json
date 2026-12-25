@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.craftbound.client.scene.fuel",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "StillFuelsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -310,6 +310,7 @@ stonecutter.replacements.string {
 // The mappings rename, one version before the 26.x renumbering.
 stonecutter.replacements.string {
     direction = stonecutter.eval(stonecutter.current.version, '>=1.21.11')
+    replace 'net.minecraft.Util;', 'net.minecraft.util.Util;'
     replace 'net.minecraft.resources.ResourceLocation', 'net.minecraft.resources.Identifier'
     replace 'ResourceLocation', 'Identifier'
     replace 'net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules'
@@ -413,6 +414,11 @@ if (!hasCreate) {
     sourceSets.main.resources.exclude 'craftbound.create.mixins.json'
     sourceSets.scene.java.exclude 'com/craftbound/client/create/**'
     sourceSets.scene.resources.exclude 'craftbound.scene.create.mixins.json'
+}
+// Minecraft keeps its fuels in a class of their own since 1.21.2.
+if (!modern) {
+    sourceSets.scene.java.exclude 'com/craftbound/client/scene/fuel/**'
+    sourceSets.scene.resources.exclude 'craftbound.scene.fuel.mixins.json'
 }
 
 dependencies {
