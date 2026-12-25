@@ -178,6 +178,7 @@ final class BookHost
         Canvas.widget(book, graphics, mouseX, mouseY, partialTick);
         Canvas.widget(toggle, graphics, mouseX, mouseY, partialTick);
         book.renderDeferredTooltip(graphics, mouseX, mouseY);
+        toggle.renderTooltip(graphics, mouseX, mouseY);
         Canvas.drawTooltips(graphics, mouseX, mouseY, partialTick);
         return true;
     }
@@ -188,6 +189,7 @@ final class BookHost
         if (overlay)
             return;
         book.renderDeferredTooltip(graphics, mouseX, mouseY);
+        toggle.renderTooltip(graphics, mouseX, mouseY);
         Canvas.drawTooltips(graphics, mouseX, mouseY, partialTick);
     }
 

@@ -19,6 +19,13 @@
   items, not also what they are used to make.
 - Searching the book by name now works word by word, as in JEI: `planks oak` finds Oak Planks, a
   space at the end no longer hides everything, and quotes search for an exact phrase.
+- The Bookbinder's Lens now says in its tooltip what it does and how to use it. Once it is bound,
+  pointing at the recipe book button says how to take it out again.
+- An item with several variants, such as planks, now says so in its tooltip, as in vanilla's book.
+- Pointing at a recipe's category tab now names the blocks its recipes are made in, such as Furnace
+  or Blast Furnace. Blocks you have not discovered yet are left out.
+- On a furnace, blast furnace or smoker, the filter button now says Showing Smeltable, Blastable or
+  Smokable, as in vanilla's book.
 - Items hidden in JEI no longer show in the book either.
 - Filling the crafting grid from the book no longer teaches the player the recipe in the vanilla
   recipe book. With the `doLimitedCrafting` game rule on, the book only fills the grid with
@@ -46,8 +53,8 @@
 - A recipe now counts as one you can make, for listing it first and for the place button alike,
   from the same items: your main inventory and the crafting grid. Worn armor, the offhand and the
   item on the cursor no longer move a recipe to the front that the place button then refuses.
-- An item whose only recipe comes from a mod the book cannot fully read now shows in the book
-  from the start, instead of staying hidden for good.
+- An item whose only recipe comes from a mod the book cannot fully read now shows up once you have
+  what it is made from, instead of staying hidden for good.
 - The book picks up recipes again after JEI reloads them, such as after `/reload`, instead of
   showing the old ones until the screen is opened anew.
 - Recipes you unlock while the book is open now show up in it at once. Before, the unlock toast

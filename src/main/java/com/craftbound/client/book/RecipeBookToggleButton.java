@@ -1,5 +1,7 @@
 package com.craftbound.client.book;
 
+import java.util.List;
+
 import com.craftbound.Craftbound;
 import com.craftbound.client.session.ClientSession;
 import com.craftbound.client.compat.Canvas;
@@ -7,6 +9,7 @@ import com.craftbound.client.compat.Input;
 import com.craftbound.client.compat.Net;
 import com.craftbound.upgrade.UnbindLensPayload;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -14,13 +17,14 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
 // The recipe-book toggle beside the crafting grid: vanilla's button, with the lens laid over it
 // once the book carries the upgrade, so the upgraded book is visible before it is even opened.
-// Shift + right-click pries the lens back out. Left alone otherwise: no tooltip, so the button
-// behaves exactly as vanilla's does.
+// Shift + right-click pries the lens back out, which its tooltip says while there is a lens to take.
+// Without one the button has no tooltip, as vanilla's.
 public final class RecipeBookToggleButton extends ImageButton
 {
     public static final int WIDTH = 20;
@@ -28,6 +32,9 @@ public final class RecipeBookToggleButton extends ImageButton
 
     private static final ResourceLocation UPGRADE_OVERLAY =
             ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/book_upgrade");
+    private static final PendingTooltip LENS_TOOLTIP = PendingTooltip.lines(() -> List.of(
+            Component.translatable("item.craftbound.bookbinders_lens"),
+            Component.translatable("craftbound.recipebook.lens.remove").withStyle(ChatFormatting.GRAY)));
 
     public RecipeBookToggleButton(int x, int y, Button.OnPress onPress)
     {
@@ -54,6 +61,12 @@ public final class RecipeBookToggleButton extends ImageButton
     {
         if (ClientSession.current().bookUpgrade().hintsActive())
             Canvas.sprite(graphics, UPGRADE_OVERLAY, getX(), getY(), WIDTH, HEIGHT);
+    }
+
+    public void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY)
+    {
+        if (isMouseOver(mouseX, mouseY) && ClientSession.current().bookUpgrade().bound())
+            LENS_TOOLTIP.draw(graphics, Minecraft.getInstance().font, mouseX, mouseY);
     }
 
     // Shift + right-click takes the lens back, which only the server can do; the book is only ever

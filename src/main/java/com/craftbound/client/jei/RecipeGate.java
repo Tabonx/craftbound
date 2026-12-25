@@ -23,6 +23,12 @@ public interface RecipeGate
         }
 
         @Override
+        public boolean isDiscovered(ResourceLocation itemId)
+        {
+            return true;
+        }
+
+        @Override
         public boolean narrowsSlots()
         {
             return false;
@@ -38,6 +44,9 @@ public interface RecipeGate
     boolean isCategoryUnlocked(String categoryUid);
 
     boolean isRecipeUnlocked(String categoryUid, Object recipe);
+
+    // Whether the player may know the item exists.
+    boolean isDiscovered(ResourceLocation itemId);
 
     boolean narrowsSlots();
 

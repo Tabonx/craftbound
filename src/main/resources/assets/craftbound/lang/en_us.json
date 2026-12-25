@@ -13,8 +13,11 @@
   "craftbound.recipebook.bookmark": "Bookmark",
   "craftbound.recipebook.bookmark.remove": "Remove Bookmark",
   "craftbound.recipebook.back": "Back to Items",
+  "craftbound.recipebook.lens.remove": "Shift + Right Click to take out",
   "craftbound.ponder.unknown": "???",
   "item.craftbound.bookbinders_lens": "Bookbinder's Lens",
+  "item.craftbound.bookbinders_lens.use": "Right Click to bind into your recipe book",
+  "item.craftbound.bookbinders_lens.effect": "Marks items that unlock more recipes",
   "craftbound.upgrade.toast.title": "Recipe Book Upgraded",
   "craftbound.upgrade.toast.description": "What is that?"
 }

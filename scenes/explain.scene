@@ -1,0 +1,58 @@
+# The book's tooltips say what a player cannot find out alone: what the lens does and how to take it
+# out, that an entry holds more variants, where a recipe is made, and what the filter shows.
+/give @s craftbound:bookbinders_lens
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+/give @s minecraft:crafting_table
+/give @s minecraft:furnace
+/give @s minecraft:blast_furnace
+/give @s minecraft:raw_iron
+/give @s minecraft:coal
+open inventory
+clear
+click toggle
+hover slot:36
+screenshot lens
+hover toggle
+screenshot toggle
+hover entry:minecraft:oak_planks
+screenshot variants
+click entry:minecraft:oak_planks
+hover variant:minecraft:birch_planks
+screenshot variant
+click variant:minecraft:birch_planks
+hover tab:crafting
+screenshot station
+press escape
+press 1
+click here right
+wait 100
+clear
+open inventory
+expect-not slot:36 craftbound:bookbinders_lens
+hover toggle
+screenshot bound
+click toggle right shift
+expect slot:36 craftbound:bookbinders_lens
+hover toggle
+screenshot unbound
+press escape
+/setblock 0 -60 2 minecraft:furnace
+use 0 -60 2
+click filter
+hover filter
+screenshot filter
+click entry:minecraft:iron_ingot
+hover tab:blasting
+screenshot station-blasting
+press escape
+/setblock 0 -60 2 minecraft:air
+size 640 480 2
+press 1
+click here right
+wait 100
+clear
+open inventory
+expect-not slot:36 craftbound:bookbinders_lens
+hover toggle
+screenshot bound-narrow

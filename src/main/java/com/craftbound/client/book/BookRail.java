@@ -35,6 +35,11 @@ public final class BookRail
         void drawIcon(GuiGraphics graphics, int x, int y);
 
         Component title();
+
+        default List<Component> tooltip()
+        {
+            return List.of(title());
+        }
     }
 
     List<? extends Tab> tabs = List.of();
