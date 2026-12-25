@@ -39,7 +39,7 @@ public final class BookCatalog implements BrowseQuery.Catalog<BookIngredient>
             return revision;
         searchable = BookIngredients.all();
         producible = recipes.get().producible(searchable);
-        categories = ItemCategories.fromClientRecipes();
+        categories = ItemCategories.fromRecipes();
         bookmarked = BookmarkStore.resolve(producible);
         generation = JeiSession.generation();
         return ++revision;

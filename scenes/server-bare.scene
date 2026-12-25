@@ -7,6 +7,7 @@ server bare
 clear
 use 0 -60 2
 click toggle
+expect entry:minecraft:furnace craftable
 click entry:minecraft:furnace
 expect place disabled
 hover place

@@ -22,7 +22,7 @@ public final class ItemCategories
         this.byItem = byItem;
     }
 
-    public static ItemCategories fromClientRecipes()
+    public static ItemCategories fromRecipes()
     {
         Map<Item, BrowseTab> byItem = new HashMap<>();
         RecipeTabs.forEach(byItem::putIfAbsent);

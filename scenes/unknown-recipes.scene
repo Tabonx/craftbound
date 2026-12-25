@@ -1,0 +1,14 @@
+# What the player's items can make shows as craftable even when the vanilla recipe book has not unlocked it.
+/give @s minecraft:oak_log 4
+/give @s minecraft:iron_ingot 4
+/recipe take @s *
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks craftable
+expect entry:minecraft:iron_block uncraftable
+screenshot grid
+click filter
+expect entry:minecraft:oak_planks
+expect-not entry:minecraft:iron_block
+screenshot filtered

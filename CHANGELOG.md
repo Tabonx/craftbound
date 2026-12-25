@@ -9,6 +9,11 @@
 - Machines that act like a player, such as Applied Energistics 2's Molecular Assembler finishing a
   craft or a Create Deployer holding a Bookbinder's Lens, no longer crash the server or the world.
 - Dying as a spectator no longer loses the Bookbinder's Lens bound into your book.
+- On Minecraft 1.21.4 and newer, items sit on their right tab from the start of a new world, and
+  the craftable filter and the red slots no longer miss what your items can make when the vanilla
+  recipe book has not unlocked it yet.
+- With the `doLimitedCrafting` game rule on, a crafting recipe you have not unlocked no longer
+  shows as craftable on Minecraft 1.21.1 either.
 - A recipe now shows on a light page like vanilla's crafting screens, without the gray card around
   it, so wide recipes such as Create's have more room.
 - The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe. The

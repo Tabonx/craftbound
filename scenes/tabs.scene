@@ -1,0 +1,18 @@
+# Every item is on its tab from the start of a world, before the vanilla recipe book has unlocked anything.
+open inventory
+click toggle
+expect book open
+press escape
+/give @s minecraft:oak_log 4
+/give @s minecraft:iron_ingot 4
+open inventory
+clear
+click tab:building-blocks
+expect entry:minecraft:oak_planks
+expect entry:minecraft:iron_block
+expect-not entry:minecraft:iron_door
+screenshot building
+click tab:redstone
+expect entry:minecraft:iron_door
+expect-not entry:minecraft:oak_planks
+screenshot redstone

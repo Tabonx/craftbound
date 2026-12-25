@@ -278,7 +278,6 @@ stonecutter.replacements.string {
     direction = modern
     replace 'net.minecraft.client.gui.components.toasts.ToastComponent', 'net.minecraft.client.gui.components.toasts.ToastManager'
     replace 'ToastComponent', 'ToastManager'
-    replace 'net.minecraft.client.RecipeBookCategories', 'net.minecraft.world.item.crafting.RecipeBookCategories'
     replace '.value().getGroup()', '.value().group()'
     replace '.getToasts()', '.getToastManager()'
 }

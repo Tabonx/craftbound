@@ -145,8 +145,8 @@ public final class GridPlacer implements RecipePlacer
 
     private Optional<String> refusal(LocalPlayer player, RecipeHolder<?> recipe)
     {
-        boolean known = VanillaPlacement.of(player, menu.containerId, recipe, false).isPresent();
-        return refusal(PlacementAccess.of(player.getDoLimitedCrafting(), known), ServerSupport.installed());
+        return refusal(PlacementAccess.of(player.getDoLimitedCrafting(), VanillaPlacement.knows(player, recipe)),
+                ServerSupport.installed());
     }
 
     // Why the server would leave the grid empty, as it answers nothing itself. Only Craftbound's

@@ -1,5 +1,6 @@
 package com.craftbound.placement;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.craftbound.platform.ServerLevels;
@@ -9,13 +10,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.Level;
 
 // The menu places a recipe without asking the player's recipe book; only vanilla's own placement
 // packet checks it.
@@ -31,6 +36,14 @@ public final class Recipes
         return level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id));
     }
 
+    public static List<ItemStack> results(Recipe<?> recipe, Level level)
+    {
+        ContextMap context = SlotDisplayContext.fromLevel(level);
+        return recipe.display().stream()
+                .flatMap(display -> display.result().resolveForStacks(context).stream())
+                .toList();
+    }
+
     public static boolean fitsMenu(RecipeBookMenu menu, Recipe<?> recipe)
     {
         return !recipe.placementInfo().isImpossibleToPlace()
@@ -39,7 +52,7 @@ public final class Recipes
 
     // Read off the display, as vanilla's book does. The menu does not check this when placing: a
     // 3x3 recipe sent to the 2x2 grid is laid out cut off, taking its ingredients along.
-    public static boolean fits(RecipeBookMenu menu, RecipeDisplay display)
+    private static boolean fits(RecipeBookMenu menu, RecipeDisplay display)
     {
         if (!(menu instanceof AbstractCraftingMenu crafting))
             return true;
