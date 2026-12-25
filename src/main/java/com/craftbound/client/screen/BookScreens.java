@@ -14,11 +14,12 @@ import com.craftbound.client.screen.mixin.ImageButtonAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 
 // Puts the book on every screen that takes recipes. A recipe-book screen (player inventory,
 // crafting table, furnace, smoker, blast furnace) has its vanilla toggle swapped for the book's, and
@@ -40,7 +41,7 @@ public final class BookScreens
 
     private static boolean hosted(AbstractContainerScreen<?> screen)
     {
-        return screen.getMenu() instanceof RecipeBookMenu;
+        return screen instanceof RecipeUpdateListener;
     }
 
     private static boolean docksBeside(AbstractContainerScreen<?> screen)
@@ -91,16 +92,22 @@ public final class BookScreens
         return BookHost.attach(screen, widgets, SIDES, vanillaToggle);
     }
 
-    // Known by its sprites, which no other button on these screens wears.
     private static ImageButton findRecipeButton(BookHost.Widgets widgets)
     {
         for (GuiEventListener listener : widgets.listeners())
         {
-            if (listener instanceof ImageButton button && RecipeBookComponent.RECIPE_BUTTON_SPRITES
-                    .equals(((ImageButtonAccessor) button).craftbound$getSprites()))
+            if (listener instanceof ImageButton button
+                    && isRecipeButton(((ImageButtonAccessor) button).craftbound$getSprites()))
                 return button;
         }
         return null;
+    }
+
+    // Known by its icon, which no other button on these screens wears. A mod's own book may pair it
+    // with another highlighted sprite, and a button that draws itself may have none at all.
+    static boolean isRecipeButton(WidgetSprites sprites)
+    {
+        return sprites != null && RecipeBookComponent.RECIPE_BUTTON_SPRITES.enabled().equals(sprites.enabled());
     }
 
     public static void closing(Screen screen)

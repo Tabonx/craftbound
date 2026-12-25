@@ -61,6 +61,10 @@
   panel is open.
 - On Minecraft 1.21.10 and newer, the book's search keeps characters outside the basic plane, such
   as emoji, instead of mangling them.
+- The book now opens on machines whose mod gave them a recipe book of their own, such as Farmer's
+  Delight's cooking pot. The button there did nothing before.
+- The book now also opens beside modded crafting grids that never had a recipe book button, such as
+  the crafting tab of Mekanism's robit.
 
 ## 0.1.8
 

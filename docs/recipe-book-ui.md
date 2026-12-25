@@ -309,6 +309,10 @@ Under `doLimitedCrafting` an unlearned recipe is not placed at all. A server wit
 vanilla's own placement packet instead, which only covers recipes the vanilla book holds, and the
 button greys out for the rest.
 
+All of this is for vanilla's four recipe book types. A menu with a book type a mod added, such as
+Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen
+without a recipe book.
+
 ## Bookmarks (already implemented)
 The left rail carries recipe categories while a recipe is open and **bookmarks while browsing**,
 where the rail would otherwise be empty; `BookRail` owns the geometry, paging and hit-testing for
@@ -339,7 +343,9 @@ JEI.
 The screen is placed while it lays itself out, never moved afterwards, so every widget it and
 other mods add follows it. A recipe-book screen asks its vanilla book (`updateScreenPosition`)
 and `RecipeBookComponentMixin` answers; any other screen centers itself on the width it is told,
-which `ContainerScreenLayoutMixin` sets. Opening and closing the book lays the screen out again.
+which `ContainerScreenLayoutMixin` sets. Which of the two it is goes by the screen
+(`RecipeUpdateListener`), not the menu: Mekanism's robit has vanilla's crafting menu on a screen
+without a recipe book. Opening and closing the book lays the screen out again.
 
 When the window is too narrow for the book, its rail and the screen side by side,
 `RecipeBookLayout` stops docking and does what vanilla does below 379 px: the screen stays

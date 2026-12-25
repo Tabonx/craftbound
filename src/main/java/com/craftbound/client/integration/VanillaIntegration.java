@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.craftbound.client.placement.CraftableItems;
 import com.craftbound.client.placement.GridPlacer;
 import com.craftbound.client.placement.RecipePlacer;
+import com.craftbound.placement.RecipePlacement;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -16,6 +17,7 @@ final class VanillaIntegration implements BookIntegration
     public Optional<MenuBinding> bind(AbstractContainerMenu menu, RecipePlacer transfer)
     {
         return menu instanceof RecipeBookMenu recipeBook
+                && RecipePlacement.recipeTypeFor(recipeBook.getRecipeBookType()) != null
                 ? Optional.of(new MenuBinding(new GridPlacer(recipeBook), () -> CraftableItems.craftableIn(recipeBook),
                         VanillaIntegration::inventoryVersion))
                 : Optional.empty();
