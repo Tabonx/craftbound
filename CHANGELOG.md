@@ -91,6 +91,9 @@
 - On a server without Craftbound, the greyed place button now says when it is because you have not
   unlocked the recipe. On Minecraft 1.21.4 and newer, the button now works on such a server for the
   recipes you have unlocked. Before, it was always grey.
+- The book's colors and its craftable filter now follow what you put into the crafting grid or take
+  out of it by hand, and what you move into or out of a furnace with a number key. Before, they
+  stayed as they were until something else changed.
 
 ## 0.1.8
 
