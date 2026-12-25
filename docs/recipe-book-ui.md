@@ -24,7 +24,8 @@ split.
 ## Settled model
 
 ### Entry & framing
-- A **single book button** replaces the vanilla recipe-book toggle.
+- A **single book button** replaces the vanilla recipe-book toggle. `RecipeBookComponentMixin` keeps
+  vanilla's own book hidden everywhere.
 - The book opens as a panel to the **left of the inventory**; the inventory stays fully visible
   and usable.
 - **Height follows the screen beside it.** The book is never shorter than vanilla's (166) and
@@ -59,7 +60,8 @@ one screen shows and lives in the client session through `ScreenScoped`; `BookSe
 and writes those settings.
 
 There is **one predictable behavior**: click → show the recipe. Nothing is ever filled into the
-open screen unless the player asks for it with the place button (see below).
+open screen unless the player asks for it, with the place button (see below) or a shift-click on an
+item.
 
 ### Recipe methods = left rail
 When an item has more than one recipe, each method is a **tab on a left rail** that protrudes
@@ -106,7 +108,7 @@ It takes three pieces, ordered by how well each survives a JEI update:
 - `JeiOverlayHider` registers a global gui handler claiming the whole screen. JEI shows a list only
   where it has room, so this hides the ingredient list and the bookmark list through the api alone,
   without touching the player's JEI settings.
-- `JeiScreenBlocker` cancels JEI's recipe screen as it opens, on vanilla's `ScreenEvent.Opening`.
+- `JeiScreenBlocker` cancels JEI's recipe screen as it opens, on NeoForge's `ScreenEvent.Opening`.
   The show-recipe and show-uses keys work off whatever the cursor is over, inventory slots
   included, and JEI's key mappings are read-only in the api. The screen is matched by class name,
   so JEI stays off the compile classpath.
@@ -137,7 +139,7 @@ One internal is still unavoidable. JEI's shapeless marker has no api to suppress
 and hides it only while `BookRecipeRender` says the book is the one drawing, leaving JEI's own
 screens as JEI drew them.
 
-## Obtained items (already implemented)
+## Obtained items
 `ObtainedItemsTracker` records every item the player has ever held into the synced
 `OBTAINED_ITEMS` attachment (`ObtainedItems` / `CraftboundAttachments`). An item counts as obtained
 however it was acquired, whether mined, looted or traded, not just crafted. This one set backs both the
@@ -151,7 +153,7 @@ Once the book carries the Bookbinder's Lens, the browse grid marks an item when 
 unlock recipes the book still hides. The mark is the slot sprite: `craftbound:recipe_book/slot_*`,
 a tinted copy of vanilla's. Vanilla's own recipe book is never shown, so its slots stay as they are.
 
-## Progressive unlocking (already implemented)
+## Progressive unlocking
 The book starts nearly empty and grows as the player plays, instead of showing every recipe in the
 pack on day one. A recipe is **unlocked once everything it is made from has been obtained**. Logs
 reveal planks, planks reveal sticks, and the chain carries across mechanisms: no Mechanical Mixer
@@ -161,7 +163,7 @@ in hand means no mixing tab and no mixing recipes anywhere.
   locked recipes are absent from an item's rail, and a category with nothing left drops off entirely.
 - **Unlock state is derived, never stored.** The obtained set only ever grows, so anything unlocked
   stays unlocked without a second thing to persist and keep in sync. Everything is computed
-  client-side from the already-synced attachment, with no new packets.
+  client-side from the obtained set, which the server sends whenever it grows.
 - **A slot's alternatives are one requirement.** "Any planks" is satisfied by any one of them, which
   is why the index keeps slots apart instead of flattening a recipe to a list of ingredients the way
   JEI's own `IngredientSupplierBuilder` does. A slot with no item alternatives (a fluid) cannot be
@@ -299,7 +301,7 @@ which is how the index, the search cache and the book know to rebuild after a JE
 `enabled`, `rule` (`ALL_INPUTS` / `ANY_INPUT`), `gateCategories`, `exemptCategories` and
 `gateHintsBehindLens`. Until it loads, every value is the default its spec declares.
 
-## Place button (already implemented)
+## Place button
 The recipe state carries a place button in the top strip, where the craftable filter sits while
 browsing. It appears only on the tab matching the **open menu**, the plain crafting category, or the
 smelting family for a furnace/smoker/blast furnace, for a recipe that fits the menu's grid, and is
@@ -324,7 +326,7 @@ All of this is for vanilla's four recipe book types. A menu with a book type a m
 Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen
 without a recipe book.
 
-## Bookmarks (already implemented)
+## Bookmarks
 The left rail carries recipe categories while a recipe is open and **bookmarks while browsing**,
 where the rail would otherwise be empty; `BookRail` owns the geometry, paging and hit-testing for
 both, and `RailLayout` is the pure paging math behind it. A bookmark stores JEI's own ingredient
@@ -381,22 +383,9 @@ outside itself and throw the carried item out.
 ## Trade-offs & open questions
 - **Placement learns from JEI only.** A mod that draws past its edge without reporting it (Iron
   Furnaces' settings tab, Waystones' side buttons) gets covered by the book.
-- **The book is open or closed everywhere at once.** Vanilla keeps one state per book type.
 - **Only screens that take recipes get the book.** JEI's overlays are hidden on every screen, so a
   chest has no recipe lookup at all.
 - **Recipes wider than the clamped panel** still scale down to fit, which is readable for most
   Create categories but tight for long sequenced assembly chains.
 - **Category gating leans on the workstation being an item.** A category whose "machine" is not
   a held item cannot be gated, and falls back to being always unlocked.
-
-## Status
-Implemented and in use:
-- Vanilla recipe book **suppressed** globally via `client/screen/mixin/RecipeBookComponentMixin`
-  (forces `RecipeBookComponent.isVisible()` false). The Craftbound book replaces it everywhere
-  the vanilla one appeared, including crafting tables and the furnace family.
-- Recipes render through JEI's own category drawables inside the docked panel, via
-  `IRecipeManager.createRecipeLayoutDrawableOrShowError` + `IRecipeLayoutDrawable`.
-- Browse grid with search, item category ribbons, bookmarks, the craftable-only filter and the
-  place button, all described above.
-- Progression, unlock toasts and the Create heat requirement, all described above.
-- Ponder scenes hide items the player has not discovered (`client/create`).
