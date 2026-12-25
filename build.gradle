@@ -219,6 +219,8 @@ configurations {
 // ordering between the two spelled out rather than inferred.
 tasks.matching { it.name == 'createMinecraftArtifacts' }.configureEach {
     dependsOn tasks.matching { it.name == 'stonecutterGenerate' }
+    // Decompiling a new Minecraft takes about 5 GB, so the versions built in parallel take turns.
+    mustRunAfter rootProject.subprojects.takeWhile { it != project }.collect { "${it.path}:${name}" }
 }
 
 // Create has no release above 1.21.1. Versions it does not cover build without it, the same way a
