@@ -34,11 +34,12 @@ public record SideAreas(int reach, int floor, int right)
         for (Rect area : areas)
         {
             boolean besideScreen = area.y() < screen.bottom() && area.bottom() > screen.y();
-            if (!besideScreen || book.contains(area))
+            boolean toast = area.right() == windowWidth;
+            if (!besideScreen || toast || book.contains(area))
                 continue;
             if (area.x() >= screen.x())
             {
-                if (area.x() <= screen.right() && area.right() != windowWidth)
+                if (area.x() <= screen.right())
                     right = Math.max(right, area.right() - screen.right());
             }
             else if (area.right() >= screen.x() - ATTACHED)

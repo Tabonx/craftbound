@@ -71,6 +71,8 @@
   hiding behind it.
 - Tabs a mod draws on the right of its screen, such as Mekanism's, now stay in the window while the
   book is open.
+- A wide toast on show while you open a screen, such as the warning about chat after joining some
+  servers, no longer pushes the book to the left and narrows it.
 - With Applied Energistics 2, a new player's book no longer starts out listing certus quartz buds.
   A recipe that uses nothing up now unlocks with what it works on, budding quartz in this case.
 - With the `doLimitedCrafting` game rule on, the place button is now greyed out for a recipe you
