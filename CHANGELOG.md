@@ -41,6 +41,8 @@
 - On a furnace, blast furnace or smoker, the filter button now says Showing Smeltable, Blastable or
   Smokable, as in vanilla's book.
 - The chat key (T) puts the cursor into the book's search, as in vanilla's recipe book.
+- The book's pages now go round, for the arrows and the mouse wheel alike: past the last page comes
+  the first, as in JEI.
 - Items hidden in JEI no longer show in the book either.
 - Filling the crafting grid from the book no longer teaches the player the recipe in the vanilla
   recipe book. With the `doLimitedCrafting` game rule on, the book only fills the grid with

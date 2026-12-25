@@ -36,15 +36,23 @@ class GridPagerTest
     }
 
     @Test
-    void stepsStayWithinThePages()
+    void stepsGoRoundThePages()
     {
         GridPager pager = pager(RecipeBookLayout.BOOK_HEIGHT, 41);
         pager.step(-1);
-        assertEquals(0, pager.page());
-        pager.step(5);
         assertEquals(2, pager.page());
         assertEquals(40, pager.first());
         assertEquals(1, pager.shown());
+        pager.step(1);
+        assertEquals(0, pager.page());
+    }
+
+    @Test
+    void theOnlyPageStaysPut()
+    {
+        GridPager pager = pager(RecipeBookLayout.BOOK_HEIGHT, 0);
+        pager.step(1);
+        assertEquals(0, pager.page());
     }
 
     @Test

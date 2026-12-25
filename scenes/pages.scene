@@ -1,0 +1,15 @@
+# The pages go round for the arrows and for the wheel: before the first page comes the last.
+config enabled false
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_stairs
+click previous
+expect-not entry:minecraft:oak_stairs
+screenshot last
+click next
+expect entry:minecraft:oak_stairs
+scroll book up
+expect-not entry:minecraft:oak_stairs
+scroll book down
+expect entry:minecraft:oak_stairs

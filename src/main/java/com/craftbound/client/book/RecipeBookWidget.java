@@ -149,10 +149,7 @@ public final class RecipeBookWidget extends LooseWidget
         closeStaleRecipe();
         browse.refresh();
         place.show(state.recipes.isOpen() ? state.recipes.current() : null);
-        BookPanel panel = panel();
-        boolean paged = panel.pages() > 1;
-        backButton.visible = paged && panel.page() > 0;
-        forwardButton.visible = paged && panel.page() < panel.pages() - 1;
+        backButton.visible = forwardButton.visible = panel().pages() > 1;
     }
 
     // A recipe built in a JEI run that has since ended is not shown or ticked on.
@@ -316,16 +313,17 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (!visible)
             return false;
+        int step = (int) -Math.signum(scrollY);
         BookRail rail = panel().rail();
         if (rail.isOver(mouseX, mouseY))
         {
-            rail.scroll(scrollY < 0 ? 1 : -1);
+            rail.scroll(step);
             return true;
         }
         if (!isMouseOverBook(mouseX, mouseY))
             return false;
         browse.closeVariants();
-        panel().step(scrollY < 0 ? 1 : -1);
+        panel().step(step);
         return true;
     }
 

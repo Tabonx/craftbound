@@ -49,13 +49,13 @@ class RecipeNavigatorTest
     }
 
     @Test
-    void groupsAndRecipesStayInRange()
+    void groupsStayInRangeAndRecipesGoRound()
     {
         RecipeNavigator<String, String> navigator = opened(7);
         assertEquals(1, navigator.group());
-        navigator.step(5);
+        navigator.step(-1);
         assertEquals("glass", navigator.current());
-        navigator.step(-9);
+        navigator.step(1);
         assertEquals("charcoal", navigator.current());
         navigator.selectGroup(-3);
         assertEquals("planks", navigator.current());

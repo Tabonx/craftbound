@@ -15,6 +15,10 @@ click ingredient:1 right
 expect ingredient:* input minecraft:oak_planks
 expect-not page 1/1
 screenshot used-for
+click previous
+expect page 11/11
+scroll book down
+expect page 1/11
 click next
 expect page 2/11
 click ingredient:7

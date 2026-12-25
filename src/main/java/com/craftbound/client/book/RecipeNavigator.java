@@ -88,9 +88,10 @@ public final class RecipeNavigator<G, R>
         show(all);
     }
 
+    // Past the last recipe comes the first, as in JEI.
     public void step(int delta)
     {
-        index = Math.max(0, Math.min(body.size() - 1, index + delta));
+        index = Math.floorMod(index + delta, body.size());
     }
 
     public R current()
