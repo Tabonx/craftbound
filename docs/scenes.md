@@ -7,7 +7,7 @@ clicks through the book and saves screenshots. Use it to see your own UI changes
 scripts/scenes run                    # everything, exits 1 when a scene fails
 scripts/scenes run recipe tour/anvil  # just these
 scripts/scenes -v 26.1.2 run          # on another Minecraft version, 1.21.1 by default
-scripts/scenes -v all run             # on every version at once
+scripts/scenes -v all run             # on every version
 scripts/scenes -m run                 # with other mods in the game, those in scene_mods
 scripts/scenes compare                # and show what looks different from before your changes
 ```
@@ -15,6 +15,9 @@ scripts/scenes compare                # and show what looks different from befor
 Screenshots land in `versions/<version>/build/scenes/<scene>/`. A failed step leaves `failed.png` and
 `failed.txt`, everything that was on screen. The game's log is
 `versions/<version>/build/scene-game/logs/latest.log`.
+
+Where `build-slot` is installed, every game waits for a slot of its own, so agents do not slow each other
+down. Do not put `build-slot` in front of `-v all`: its games would then take turns in that one slot.
 
 ## Comparing
 

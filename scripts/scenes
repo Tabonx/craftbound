@@ -7,7 +7,7 @@ usage() {
     cat <<'USAGE'
 Usage: scripts/scenes [-v <minecraft version>] [-m] [-b <commit>] <command>
 
-  -v   play on this Minecraft version, 1.21.1 by default, or on `all` of them at once
+  -v   play on this Minecraft version, 1.21.1 by default, or on `all` of them
   -m   with the other mods the version names in scene_mods
   -b   compare with this commit instead of the one the branch left main at
 
@@ -44,6 +44,19 @@ log=versions/$version/build/scenes-live.log
 game_log=versions/$version/build/scene-game/logs/latest.log
 broken='mandatory dependencies|installed optional dependencies|pre-loading phase|broken mod state'
 
+# Heavy work takes turns on a Mac that has build-slot. This script holds its slot through a process that
+# ends with it, as a build-slot around the script would not pass a signal on. So it lowers its own priority.
+take_slot() {
+    [[ -z ${BUILD_SLOT_HELD:-} ]] && command -v build-slot >/dev/null || return 0
+    coproc build-slot sh -c 'echo; cat' 2>/dev/null
+    read -r -t 5 -u "${COPROC[0]}" || { echo "Waiting for a build slot."; read -r -u "${COPROC[0]}"; }
+    renice -n 5 -p $$ >/dev/null
+    export BUILD_SLOT_HELD=1
+}
+
+# Whoever stops this script stops its games too.
+stop_together() { trap "kill $* 2>/dev/null; wait $*; exit 143" INT TERM; }
+
 # With a mod that does not load, the game loads none, the scene kit that hides the window included.
 # It says so seconds before the window opens, which is when it has to go.
 stop_if_broken() {
@@ -61,7 +74,7 @@ play() {
     rm -f "$game_log"
     ./gradlew ":$version:runScenes" ${names:+"-Pscenes=$names"} "${flags[@]}" &
     gradle=$!
-    trap 'kill $gradle 2>/dev/null' INT TERM
+    stop_together $gradle
     while kill -0 $gradle 2>/dev/null; do
         stop_if_broken $gradle
         sleep 0.3
@@ -104,8 +117,10 @@ play_base() {
         verdict_of "$scene" "$log" >/dev/null || missing+=("$scene")
     done
     if [[ ${#missing[@]} -gt 0 ]]; then
-        (cd "$source" && scripts/scenes -v "$version" ${options[@]+"${options[@]}"} run "${missing[@]}") \
-            >"$log.part" 2>&1 || true
+        (cd "$source" && exec scripts/scenes -v "$version" ${options[@]+"${options[@]}"} run "${missing[@]}") \
+            >"$log.part" 2>&1 &
+        stop_together $!
+        wait $! || true
         for scene in "${missing[@]}"; do
             verdict_of "$scene" "$log.part" >/dev/null || {
                 tail -30 "$log.part" >&2
@@ -121,7 +136,8 @@ play_base() {
     done
 }
 
-# One game for each version. What went well is only counted.
+# One game for each version, each in a slot of its own. Given a single slot from outside, they take turns
+# in it. What went well is only counted.
 play_everywhere() {
     local each log logs verdict failed=0 pids=() versions=()
     logs=$(mktemp -d)
@@ -130,8 +146,9 @@ play_everywhere() {
         versions+=("$each")
         scripts/scenes -v "$each" ${options[@]+"${options[@]}"} ${base:+-b "$base"} "$@" >"$logs/$each" 2>&1 &
         pids+=($!)
+        stop_together "${pids[@]}"
+        while [[ -n ${BUILD_SLOT_HELD:-} ]] && kill -0 $! 2>/dev/null; do sleep 1; done
     done
-    trap 'kill "${pids[@]}" 2>/dev/null' INT TERM
     for each in "${!pids[@]}"; do
         verdict=passed
         wait "${pids[$each]}" || { verdict=FAILED; failed=1; }
@@ -156,10 +173,12 @@ fi
 case $command in
     run)
         ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        take_slot
         play "$@"
         ;;
     compare)
         ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        take_slot
         check_out_base
         before=$baselines/$base/$version${options[*]:-}
         play_base "$before" "$@"
@@ -170,6 +189,8 @@ case $command in
         ;;
     start)
         ! running || { echo "Already running."; exit 0; }
+        # Only until the game is up. It may then wait half an hour for its next step.
+        take_slot
         mkdir -p "$(dirname "$log")"
         rm -f "$live/ready" "$game_log"
         nohup ./gradlew ":$version:runScenes" -PliveScenes "${flags[@]}" >"$log" 2>&1 </dev/null &
