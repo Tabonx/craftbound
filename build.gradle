@@ -209,6 +209,9 @@ neoForge {
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    // The full jars of the mods Craftbound mixes into, for MixinTargetsTest to read as files. They
+    // are on no classpath, so naming an internal stays a compile error in tests too.
+    mixinTargets { transitive = false }
 }
 
 // A version that is not the active one has its sources preprocessed into the build directory, and
@@ -368,6 +371,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    mixinTargets "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     // Create and its dependencies, only on versions Create has a release for. A version whose
     // properties declare no create_version simply builds without the Create integration.
@@ -379,6 +383,8 @@ dependencies {
         compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
         compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
         compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+        mixinTargets "com.simibubi.create:create-${minecraft_version}:${create_version}:slim"
+        mixinTargets "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
 
         // The same mods for the dev client to actually load. They have to sit on the project's runtime
         // classpath: FML is only offered that as mod files, so a jar added to a run's own
@@ -543,6 +549,10 @@ tasks.named('test', Test).configure {
     useJUnitPlatform()
     // ClientBoundaryTest reads the compiled classes of the version being built.
     systemProperty 'craftbound.mainClasses', sourceSets.main.output.classesDirs.asPath
+    systemProperty 'craftbound.mixinClasses', (sourceSets.main.output.classesDirs + sourceSets.scene.output.classesDirs).asPath
+    def mixinTargets = configurations.mixinTargets
+    inputs.files(mixinTargets).withPropertyName('mixinTargets').withNormalizer(ClasspathNormalizer)
+    doFirst { systemProperty 'craftbound.mixinTargets', mixinTargets.asPath }
 }
 
 idea {

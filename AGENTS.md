@@ -46,7 +46,7 @@ Adding a version:
 2. `./gradlew "Set active project to <version>"` and compile, resolving errors in the order above.
 3. Add it to `publish_minecraft_versions` for the jar that should claim it.
 4. `./gradlew buildAll`, then `Reset active project` before committing.
-5. Run `scripts/scenes -v <version> run`. `buildAll` catches compile drift, not a mixin whose injection point stopped matching.
+5. Run `scripts/scenes -v <version> run`. `buildAll` checks that the target of every mixin exists, not that the mixin applies.
 
 Build and publish against released loader versions. Where a dependency lags behind one, add a `_jei_runtime` style property and reach for it with a Gradle flag when running the game, rather than pinning what ships.
 
