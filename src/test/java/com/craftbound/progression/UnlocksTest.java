@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -415,6 +416,23 @@ class UnlocksTest
 
         assertTrue(index.makes(key("item|minecraft:stick")));
         assertFalse(index.makes(key("item|minecraft:oak_log")));
+    }
+
+    // Listed last to first, so every pass over the recipes opens only the next one.
+    @Test
+    void aChainUnlocksToItsEndInWhateverOrderItIsListed()
+    {
+        Map<Object, RecipeNode> chain = new LinkedHashMap<>();
+        chain.put("dead end", node(CRAFTING, List.of(items("minecraft:diamond")), key("item|minecraft:diamond_block")));
+        for (int step = 4; step > 0; step--)
+            chain.put(step, node(CRAFTING, List.of(new InputSlot(Set.of(), Set.of(key("fluid|test:" + (step - 1))))),
+                    key("fluid|test:" + step)));
+        chain.put(0, node(CRAFTING, List.of(items("minecraft:sugar")), key("fluid|test:0")));
+        RecipeIndex index = RecipeIndex.of(Map.of(CRAFTING, chain), Map.of());
+
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
+        assertEquals(Set.of(key("fluid|test:0"), key("fluid|test:1"), key("fluid|test:2"), key("fluid|test:3"),
+                key("fluid|test:4")), Unlocks.unlockedOutputs(STRICT, index, obtained("minecraft:sugar")));
     }
 
     private static InputSlot fluidSlot(String fluidId, String bucketId)

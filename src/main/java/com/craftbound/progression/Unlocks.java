@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -176,21 +175,14 @@ public final class Unlocks
 
         boolean grew = true;
         while (grew)
-        {
-            grew = false;
-            Iterator<RecipeNode> remaining = pending.iterator();
-            while (remaining.hasNext())
+            grew = pending.removeIf(node ->
             {
-                RecipeNode node = remaining.next();
                 if (!recipeUnlocked(rules, index, node, obtained, available))
-                    continue;
-
+                    return false;
                 unlocked.addAll(node.outputKeys());
                 available.addAll(node.outputKeys());
-                remaining.remove();
-                grew = true;
-            }
-        }
+                return true;
+            });
         return unlocked;
     }
 

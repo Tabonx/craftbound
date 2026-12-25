@@ -96,6 +96,8 @@
   stayed as they were until something else changed.
 - Opening a recipe with a slot that a mod leaves blank for part of its cycle no longer crashes the
   game.
+- Picking up a new item in a large modpack no longer makes the game stutter as much while the book
+  works out what it unlocks.
 
 ## 0.1.8
 
