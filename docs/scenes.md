@@ -4,14 +4,37 @@ A scene plays the real client without a visible window: it enters a fresh flat w
 clicks through the book and saves screenshots. Use it to see your own UI changes.
 
 ```
-scripts/scenes run                    # every scene in scenes/, exits 1 when one fails
-scripts/scenes run recipe narrow      # just these
+scripts/scenes run                    # everything, exits 1 when a scene fails
+scripts/scenes run recipe tour/anvil  # just these
 scripts/scenes -v 26.1.2 run          # on another Minecraft version, 1.21.1 by default
+scripts/scenes -m run                 # with other mods in the game, those in scene_mods
 ```
 
 Screenshots land in `versions/<version>/build/scenes/<scene>/`. A failed step leaves `failed.png` and
 `failed.txt`, everything that was on screen. The game's log is
 `versions/<version>/build/scene-game/logs/latest.log`.
+
+## What is checked by itself
+
+- Every screenshot first checks the layout: the book is inside the window, no two parts of it overlap
+  and none covers a slot, a button or a side tab of the screen.
+- An error in the log that involves Craftbound fails the step it came from. This catches an integration
+  that switched itself off and a mixin that no longer applies.
+- A full run fails when some screen takes recipes but has no stage. With `-m` it only names them.
+
+What looks wrong is still yours to see. Look at the pictures.
+
+## Stages and tours
+
+`scenes/stages/<name>.stage` holds the steps that build one screen and open it: a crafting table, or a
+stock keeper with its whole network. A scene starts from it with `stage <name>`.
+
+Every stage is also played as the scene `tour/<name>`. It takes the screen through the closed book, the
+grid and a recipe in a wide, roomy and narrow window, hovers everything, and places a recipe. All of it
+is on one picture, `overview.png`. For another screen, write a stage, and give the player what one of its
+recipes needs.
+
+The `gallery` scene shows a recipe of every category in the game on `overview-<n>.png`.
 
 ## Exploring
 
@@ -36,7 +59,10 @@ One per line. `#` starts a comment, quotes hold words together.
 | --- | --- |
 | `/<command>` | Runs a server command as the player, and fails when the command does. |
 | `open inventory` | Opens the inventory. |
+| `stage <name>` | Plays the steps of that stage. |
+| `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
+| `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |
 | `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. |
 | `hover <element>` | Moves the cursor there. |
 | `scroll <element> up\|down` | Turns the wheel over it. |
@@ -48,12 +74,15 @@ One per line. `#` starts a comment, quotes hold words together.
 | `expect <element> [words...]` | Waits until the element shows, with every word in its label. |
 | `expect <state>` | Waits until the state has exactly this line, such as `page 1/2`. |
 | `expect-not ...` | Waits until it does not. |
+| `check` | Checks the layout, as `screenshot` does. |
 | `screenshot <name>` | Saves the screen. |
+| `tour` | Takes the open screen through every state of the book. |
+| `gallery` | Shows a recipe of every category. |
 | `dump [all]` | Prints the state and every element. `all` includes empty slots. |
 | `requires <mod>` | Skips the scene in a game without that mod. |
 
 `dump` is where element names come from: `toggle`, `search`, `entry:minecraft:piston`, `tab:redstone`,
-`ingredient:1`, `slot:36`. Read it before writing a click, it is cheaper than a screenshot and exact.
+`ingredient:1`, `slot:36`, and on a stock keeper `stock:`, `order:`, `craft:` and `send`. Read it before writing a click, it is cheaper than a screenshot and exact.
 
 Giving an item unlocks what it unlocks in a real game, so progression is set up with `/give`.
 
@@ -61,4 +90,5 @@ Giving an item unlocks what it unlocks in a real game, so progression is set up 
 
 The kit lives in `src/scene`, runs as part of the mod in development and is never in the jar. Input goes
 through the game's own GLFW callbacks, so mixins and screen events see what a player would cause. New
-things in the book become clickable in `BookProbe`.
+things in the book become clickable in `BookProbe`. A mod's screen that paints its contents without slots
+or widgets gets a probe of its own, like `StockKeeperProbe`.

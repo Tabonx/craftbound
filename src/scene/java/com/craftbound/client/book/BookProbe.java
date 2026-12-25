@@ -9,11 +9,15 @@ import java.util.Set;
 import com.craftbound.Craftbound;
 import com.craftbound.client.jei.BookIngredient;
 import com.craftbound.client.jei.BookIngredients;
+import com.craftbound.client.jei.JeiProbe;
+import com.craftbound.client.progression.Progression;
 import com.craftbound.client.scene.Element;
+import com.craftbound.progression.UnlockKey;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.resources.ResourceLocation;
@@ -47,6 +51,7 @@ public final class BookProbe
         if (!book.visible)
             return List.of();
         List<Element> found = new ArrayList<>();
+        found.add(new Element("book", book.geometry.bounds(), "", Element.Owner.PAGE));
         if (book.browse.variantsOpen() && book.panel() == book.browse)
         {
             addVariants(book.browse.variants, found);
@@ -62,21 +67,32 @@ public final class BookProbe
         return found;
     }
 
+    // Shows how something is made in one category, as clicking it and then the category's tab would.
+    public static boolean show(RecipeBookWidget book, UnlockKey product, String category)
+    {
+        boolean shown = Progression.displayFor(product)
+                .filter(item -> book.showRecipes(item, RecipeIngredientRole.OUTPUT)).isPresent();
+        int tab = shown ? JeiProbe.categoriesOf(book.state.recipes.groups()).indexOf(category) : -1;
+        if (tab >= 0)
+            book.recipe.selectTab(tab, 0);
+        return tab >= 0;
+    }
+
     private static void addVariants(VariantsOverlay overlay, List<Element> found)
     {
         for (int i = 0; i < overlay.variants.size(); i++)
         {
             BookIngredient variant = overlay.variants.get(i);
-            found.add(new Element("variant:" + variant.unlockKey().id(), new Rect(overlay.slotX(i), overlay.slotY(i),
+            found.add(Element.ofBook("variant:" + variant.unlockKey().id(), new Rect(overlay.slotX(i), overlay.slotY(i),
                     VariantsOverlay.SLOT, VariantsOverlay.SLOT), variant.displayName()));
         }
     }
 
     private static void addGrid(RecipeBookWidget book, List<Element> found)
     {
-        found.add(new Element("search", book.geometry.search(), book.browse.search().getValue()));
+        found.add(Element.ofBook("search", book.geometry.search(), book.browse.search().getValue()));
         if (book.browse.craftable.bound())
-            found.add(new Element("filter", book.geometry.filter(), book.browse.filtering() ? "on" : "off"));
+            found.add(Element.ofBook("filter", book.geometry.filter(), book.browse.filtering() ? "on" : "off"));
 
         GridPager pager = book.state.pager;
         for (int i = 0; i < pager.shown(); i++)
@@ -84,7 +100,7 @@ public final class BookProbe
             List<BookIngredient> entry = book.state.entries.get(pager.first() + i);
             BookIngredient first = entry.get(0);
             String variants = entry.size() > 1 ? ", " + entry.size() + " variants" : "";
-            found.add(new Element("entry:" + first.unlockKey().id(),
+            found.add(Element.ofBook("entry:" + first.unlockKey().id(),
                     new Rect(book.geometry.gridX() + GridPager.cellX(i), book.geometry.gridY() + GridPager.cellY(i),
                             GridPager.CELL, GridPager.CELL),
                     first.displayName() + variants + ", " + marks(book.browse.slotFor(entry))));
@@ -100,8 +116,8 @@ public final class BookProbe
 
     private static void addRecipe(RecipeBookWidget book, List<Element> found)
     {
-        found.add(new Element("back", book.geometry.back(), ""));
-        found.add(new Element("bookmark", book.geometry.bookmark(book.place.shown()), ""));
+        found.add(Element.ofBook("back", book.geometry.back(), ""));
+        found.add(Element.ofBook("bookmark", book.geometry.bookmark(book.place.shown()), ""));
         addButton("place", book.place.button, book.place.button.active ? "enabled" : "disabled", found);
 
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
@@ -125,7 +141,7 @@ public final class BookProbe
         String shown = slot.getDisplayedIngredient().flatMap(BookIngredients::of)
                 .map(ingredient -> ingredient.unlockKey().id())
                 .orElse("empty");
-        return new Element("ingredient:" + number, hit, slot.getRole().name().toLowerCase(Locale.ROOT) + " " + shown);
+        return Element.ofBook("ingredient:" + number, hit, slot.getRole().name().toLowerCase(Locale.ROOT) + " " + shown);
     }
 
     private static void addRail(BookRail rail, List<Element> found)
@@ -134,14 +150,14 @@ public final class BookProbe
         {
             int index = rail.offset + row;
             int left = rail.tabX(index);
-            found.add(new Element("tab:" + tabName(rail.tabs.get(index)),
+            found.add(Element.ofBook("tab:" + tabName(rail.tabs.get(index)),
                     new Rect(left, rail.tabY(row), -BookRail.TAB_X, BookRail.TAB_H),
                     index == rail.selected ? "selected" : ""));
         }
         if (rail.layout.paged(rail.tabs.size()))
         {
-            found.add(new Element("tabs-up", rail.upArrow(), ""));
-            found.add(new Element("tabs-down", rail.downArrow(), ""));
+            found.add(Element.ofBook("tabs-up", rail.upArrow(), ""));
+            found.add(Element.ofBook("tabs-down", rail.downArrow(), ""));
         }
     }
 
@@ -153,7 +169,7 @@ public final class BookProbe
     private static void addButton(String name, AbstractWidget button, String label, List<Element> found)
     {
         if (button.visible)
-            found.add(new Element(name, new Rect(button.getX(), button.getY(), button.getWidth(), button.getHeight()),
+            found.add(Element.ofBook(name, new Rect(button.getX(), button.getY(), button.getWidth(), button.getHeight()),
                     label));
     }
 

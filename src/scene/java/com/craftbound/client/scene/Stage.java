@@ -2,6 +2,7 @@ package com.craftbound.client.scene;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -11,6 +12,7 @@ import com.craftbound.client.book.BookSession;
 import com.craftbound.client.jei.JeiSession;
 import com.craftbound.client.jei.RecipeIndexBuilder;
 import com.craftbound.client.screen.Screens;
+import com.craftbound.platform.CraftboundConfig;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
@@ -26,16 +28,23 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 // Everything a scene asks of the game itself. All of it runs on the client's own thread.
 final class Stage
 {
     private static final Minecraft GAME = Minecraft.getInstance();
+    private static final double REACH = 3;
 
     static boolean modPresent(String mod)
     {
@@ -104,10 +113,42 @@ final class Stage
         }, server);
     }
 
+    // The config belongs to the world, so it ends with the scene.
+    static void config(String key, String value)
+    {
+        ModConfigSpec.ConfigValue<Object> setting = CraftboundConfig.SPEC.getValues().get(key);
+        if (setting == null)
+            throw new SceneFailure("there is no config " + key);
+        setting.set(setting.get() instanceof Enum<?> now
+                ? Enum.valueOf(now.getDeclaringClass(), value)
+                : Boolean.valueOf(value));
+    }
+
+    // Hits the side the player would see, as a block can hold several things to click.
     static void use(BlockPos block)
     {
-        GAME.gameMode.useItemOn(GAME.player, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(block), Direction.UP, block, false));
+        Vec3 eyes = GAME.player.getEyePosition();
+        Vec3 middle = Vec3.atCenterOf(block);
+        BlockHitResult seen = GAME.level.clip(new ClipContext(eyes, middle, ClipContext.Block.OUTLINE,
+                ClipContext.Fluid.NONE, GAME.player));
+        GAME.gameMode.useItemOn(GAME.player, InteractionHand.MAIN_HAND, seen.getBlockPos().equals(block)
+                ? seen
+                : new BlockHitResult(middle, Direction.UP, block, false));
+    }
+
+    static void use(String entityType)
+    {
+        Entity target = GAME.level.getEntities(GAME.player, GAME.player.getBoundingBox().inflate(REACH)).stream()
+                .filter(entity -> EntityType.getKey(entity.getType()).toString().equals(entityType))
+                .min(Comparator.comparingDouble(GAME.player::distanceToSqr))
+                .orElseThrow(() -> new SceneFailure("no " + entityType + " is in reach"));
+        var hit = new EntityHitResult(target);
+        //? if >=26.1 {
+        /*GAME.gameMode.interact(GAME.player, target, hit, InteractionHand.MAIN_HAND);
+        *///?} else {
+        if (!GAME.gameMode.interactAt(GAME.player, target, hit, InteractionHand.MAIN_HAND).consumesAction())
+            GAME.gameMode.interact(GAME.player, target, InteractionHand.MAIN_HAND);
+        //?}
     }
 
     static void resize(int width, int height)
@@ -124,6 +165,11 @@ final class Stage
     {
         GAME.options.guiScale().set(scale);
         GAME.resizeDisplay();
+    }
+
+    static int scale()
+    {
+        return (int) GAME.getWindow().getGuiScale();
     }
 
     static void clearMessages()

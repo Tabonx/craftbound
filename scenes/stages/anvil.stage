@@ -1,0 +1,6 @@
+/give @s minecraft:anvil
+/give @s minecraft:iron_pickaxe[damage=200] 1
+/give @s minecraft:iron_pickaxe[damage=200] 1
+/give @s minecraft:iron_ingot 8
+/setblock 0 -60 2 minecraft:anvil
+use 0 -60 2

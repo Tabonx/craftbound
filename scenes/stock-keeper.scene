@@ -1,0 +1,39 @@
+# The book orders from the keeper's stock, not from the player's pockets.
+stage stock-keeper
+/give @s minecraft:diamond 9
+clear
+expect stock:minecraft:oak_log 64
+click toggle
+
+# The filter counts what the keeper has. The player holds the diamonds, the keeper none.
+click search
+type "block of"
+expect entry:minecraft:iron_block craftable
+expect entry:minecraft:diamond_block uncraftable
+click filter
+expect entry:minecraft:iron_block
+expect-not entry:minecraft:diamond_block
+click filter
+
+# What is not in stock cannot be ordered, and the click marks what is missing.
+click entry:minecraft:diamond_block
+expect place disabled
+click place
+screenshot missing
+expect-not craft:minecraft:diamond_block
+click back
+
+# Ordering again raises the amount instead of being refused.
+click entry:minecraft:iron_block
+expect place enabled
+click place
+expect craft:minecraft:iron_block 1
+expect order:minecraft:iron_ingot 9
+click place
+expect craft:minecraft:iron_block 2
+expect order:minecraft:iron_ingot 18
+screenshot ordered
+click send
+expect-not order:minecraft:iron_ingot
+expect stock:minecraft:iron_ingot 14
+screenshot sent

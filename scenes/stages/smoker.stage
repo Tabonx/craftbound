@@ -1,0 +1,5 @@
+/give @s minecraft:smoker
+/give @s minecraft:beef 8
+/give @s minecraft:coal 8
+/setblock 0 -60 2 minecraft:smoker
+use 0 -60 2

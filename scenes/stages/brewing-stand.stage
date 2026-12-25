@@ -1,0 +1,5 @@
+/give @s minecraft:brewing_stand
+/give @s minecraft:potion[potion_contents="minecraft:water"] 3
+/give @s minecraft:nether_wart 8
+/setblock 0 -60 2 minecraft:brewing_stand{Fuel:20b}
+use 0 -60 2

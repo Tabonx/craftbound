@@ -1,12 +1,14 @@
 package com.craftbound.client.scene;
 
+import java.io.ByteArrayOutputStream;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 // Runs from a thread of its own, so a scene reads top to bottom while the game goes on. Plays the
@@ -17,7 +19,9 @@ final class SceneRunner extends Thread
     private static final PrintStream OUT =
             new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
 
-    private final Path scenes = Path.of(System.getProperty("craftbound.scenes.source"));
+    private final SceneFiles files = new SceneFiles(Path.of(System.getProperty("craftbound.scenes.source")));
+    private final ErrorLog errors = ErrorLog.listen();
+    private final Coverage coverage = new Coverage();
     private final Path output = Path.of(System.getProperty("craftbound.scenes.output"));
 
     SceneRunner()
@@ -42,50 +46,62 @@ final class SceneRunner extends Thread
         Runtime.getRuntime().halt(passed ? 0 : 1);
     }
 
+    // Every screen that takes recipes has to have been toured, except those of mods that only join in
+    // with -PsceneMods.
     private boolean playAll() throws IOException
     {
         boolean passed = true;
-        for (String scene : System.getProperty("craftbound.scenes").split(","))
+        String named = System.getProperty("craftbound.scenes");
+        for (String scene : named.isEmpty() ? files.all() : List.of(named.split(",")))
         {
-            List<SceneStep> steps = read(scene);
+            List<SceneStep> steps = files.read(scene);
             if (!ScenePlayer.canPlay(steps))
             {
                 OUT.println("skipped " + scene);
                 continue;
             }
-            OUT.println("scene " + scene);
-            ScenePlayer player = new ScenePlayer(output.resolve(scene));
-            player.enter();
-            passed &= player.play(steps, OUT);
-            player.leave();
+            passed &= play(scene, steps);
         }
-        return passed;
+        List<String> missing = named.isEmpty() ? coverage.missing() : List.of();
+        boolean excused = Boolean.getBoolean("craftbound.scenes.mods");
+        if (!missing.isEmpty())
+            OUT.println((excused ? "note    " : "FAILED  ")
+                    + "these take recipes but have no stage in scenes/stages: " + String.join(", ", missing));
+        return passed && (excused || missing.isEmpty());
     }
 
-    private List<SceneStep> read(String scene) throws IOException
+    // What a scene did is worth reading only where it failed.
+    private boolean play(String scene, List<SceneStep> steps) throws IOException
     {
-        Path file = scenes.resolve(scene + ".scene");
-        if (!Files.exists(file))
-            throw new SceneFailure("there is no scene " + file);
-        return SceneStep.parse(Files.readString(file));
+        Instant start = Instant.now();
+        var said = new ByteArrayOutputStream();
+        ScenePlayer player = new ScenePlayer(output.resolve(scene), errors, coverage);
+        player.enter();
+        boolean passed = player.play(steps, new PrintStream(said, true, StandardCharsets.UTF_8));
+        player.leave();
+        OUT.println((passed ? "ok      " : "FAILED  ") + scene + "  " + Duration.between(start, Instant.now()).toSeconds()
+                + " s  " + output.resolve(scene));
+        if (!passed)
+            OUT.print(said.toString(StandardCharsets.UTF_8));
+        return passed;
     }
 
     // `restart` begins a fresh world, playing a scene in it when one is named. The world stays as the
     // last request left it.
     private boolean serve() throws IOException
     {
-        ScenePlayer player = new ScenePlayer(output.resolve("live"));
+        ScenePlayer player = new ScenePlayer(output.resolve("live"), errors, coverage);
         player.enter();
         try (LiveRequests requests = new LiveRequests(output.resolve("live")))
         {
             requests.answerEach((request, out) ->
             {
-                for (SceneStep step : SceneStep.parse(request))
+                for (SceneStep step : files.parse(request))
                 {
                     List<SceneStep> steps = List.of(step);
                     if (step.verb().equals("restart"))
                     {
-                        steps = step.arguments().isEmpty() ? List.of() : read(step.argument(0));
+                        steps = step.arguments().isEmpty() ? List.of() : files.read(step.argument(0));
                         player.leave();
                         player.enter();
                     }

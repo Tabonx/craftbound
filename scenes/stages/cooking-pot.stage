@@ -1,0 +1,10 @@
+# Farmer's Delight's pot, which has a recipe book of its own.
+requires farmersdelight
+/give @s farmersdelight:cooking_pot
+/give @s minecraft:bowl 8
+/give @s minecraft:beef 8
+/give @s minecraft:carrot 8
+/give @s minecraft:potato 8
+/give @s farmersdelight:onion 8
+/setblock 0 -60 2 farmersdelight:cooking_pot
+use 0 -60 2

@@ -33,6 +33,15 @@ repositories {
     maven { url = 'https://maven.blamejared.com' }         // JEI
     maven { url = 'https://maven.createmod.net' }         // Create, Ponder, Flywheel
     maven { url = 'https://maven.ithundxr.dev/snapshots' } // Registrate
+    // Other mods, for scenes only.
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
 }
 
 // Sets options in the game's own file, leaving whatever else is in it alone.
@@ -83,8 +92,6 @@ tasks.named('processSceneResources', ProcessResources) {
 
 def sceneOutput = layout.buildDirectory.dir('scenes')
 def sceneGame = layout.buildDirectory.dir('scene-game')
-def sceneNames = providers.gradleProperty('scenes').orElse(
-        rootProject.file('scenes').list().findAll { it.endsWith('.scene') }.collect { it - '.scene' }.sort().join(','))
 
 def prepareScenes = tasks.register('prepareScenes') {
     def game = sceneGame.get().asFile
@@ -190,8 +197,9 @@ neoForge {
             loadedMods = [mods."${mod_id}WithScenes"]
             gameDirectory = sceneGame
             loggingConfigFile = rootProject.file('src/scene/log4j2.xml')
-            systemProperty 'craftbound.scenes', sceneNames.get()
+            systemProperty 'craftbound.scenes', project.findProperty('scenes') ?: ''
             systemProperty 'craftbound.scenes.live', project.hasProperty('liveScenes').toString()
+            systemProperty 'craftbound.scenes.mods', project.hasProperty('sceneMods').toString()
             systemProperty 'craftbound.scenes.source', rootProject.file('scenes').path
             systemProperty 'craftbound.scenes.output', sceneOutput.get().asFile.path
         }
@@ -349,6 +357,7 @@ sourceSets.main.java.srcDir stageVersionedSources
 if (!hasCreate) {
     sourceSets.main.java.exclude 'com/craftbound/client/create/**'
     sourceSets.main.resources.exclude 'craftbound.create.mixins.json'
+    sourceSets.scene.java.exclude 'com/craftbound/client/create/**'
 }
 
 dependencies {
@@ -384,6 +393,10 @@ dependencies {
         }
     }
 
+    // Mods whose screens the book has to get along with. Craftbound knows none of them, so they join
+    // the game only when -PsceneMods asks for the scenes about them.
+    if (project.hasProperty('sceneMods') && project.hasProperty('scene_mods'))
+        scene_mods.split(',').each { localRuntime(it.trim()) { transitive = false } }
 
     // Unit testing. JEI's api is on the test compile classpath so tests can reach the pure logic in
     // classes that mention a JEI type, without those tests needing a JEI runtime.
