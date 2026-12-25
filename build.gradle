@@ -118,6 +118,19 @@ def prepareScenes = tasks.register('prepareScenes') {
     }
 }
 
+// One folder to search instead of guessing what a dependency does. No other task needs it.
+tasks.register('unpackSources', Sync) {
+    group = 'project'
+    description = 'Unpacks the sources of Minecraft, NeoForge, JEI, Create and Ponder into build/sources.'
+    def minecraft = tasks.named('createMinecraftArtifacts').flatMap { it.gameSourcesArtifact }
+    from { zipTree(minecraft) }
+    from { configurations.dependencySources.collect { zipTree(it) } }
+    into layout.buildDirectory.dir('sources')
+    include '**/*.java'
+    includeEmptyDirs = false
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 // Every supported Minecraft version produces its own jar, so the version is part of the name.
 base {
     archivesName = "${mod_id}-${minecraft_version}"
@@ -212,6 +225,7 @@ configurations {
     // The full jars of the mods Craftbound mixes into, for MixinTargetsTest to read as files. They
     // are on no classpath, so naming an internal stays a compile error in tests too.
     mixinTargets { transitive = false }
+    dependencySources { transitive = false }
 }
 
 // A version that is not the active one has its sources preprocessed into the build directory, and
@@ -374,6 +388,8 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     mixinTargets "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    dependencySources "net.neoforged:neoforge:${neo_version}:sources"
+    dependencySources "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}:sources"
 
     // Create and its dependencies, only on versions Create has a release for. A version whose
     // properties declare no create_version simply builds without the Create integration.
@@ -387,6 +403,8 @@ dependencies {
         compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
         mixinTargets "com.simibubi.create:create-${minecraft_version}:${create_version}:slim"
         mixinTargets "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
+        dependencySources "com.simibubi.create:create-${minecraft_version}:${create_version}:sources"
+        dependencySources "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}:sources"
 
         // The same mods for the dev client to actually load. They have to sit on the project's runtime
         // classpath: FML is only offered that as mod files, so a jar added to a run's own

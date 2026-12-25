@@ -29,6 +29,8 @@ Use fewer comments. Only add a comment when the code would be genuinely unclear 
 ## Multiple Minecraft versions
 Stonecutter builds one source tree for every supported version. `versions/<version>/gradle.properties` holds what differs; `./gradlew buildAll` builds them all.
 
+Do not guess what Minecraft, NeoForge, JEI, Create or Ponder does. `./gradlew :<version>:unpackSources` puts their sources in `versions/<version>/build/sources`, search there.
+
 Every version difference has one home. Take the first that fits:
 1. A rename → a replacement in `build.gradle`, never a conditional. Source is written in the oldest supported version's names.
 2. A changed call shape, same intent → a facade in `client/`, never the call site.
