@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Plays scenes in a hidden Minecraft client. See docs/scenes.md.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd -P "$(dirname "$0")/.."
 
 usage() {
     cat <<'USAGE'
@@ -19,6 +19,11 @@ Usage: scripts/scenes [-v <minecraft version>] [-m] [-b <commit>] <command>
 USAGE
     exit 2
 }
+
+# What is printed gets pasted into public pull requests, so no path in it says whose Mac this is.
+exec > >(exec sed -u "s|$PWD/||g; s|$HOME|~|g") 2>&1
+printer=$!
+trap 'exec >&- 2>&-; wait $printer || true' EXIT
 
 version=1.21.1
 base=
@@ -132,7 +137,7 @@ play_base() {
         cat "$log.part" >>"$log"
     fi
     for scene in ${wanted[@]+"${wanted[@]}"}; do
-        verdict_of "$scene" "$log" | sed -n 's/^FAILED/before: FAILED/p'
+        ! verdict_of "$scene" "$log" | grep -q ^FAILED || echo "before: FAILED  $scene  $before/$scene"
     done
 }
 
