@@ -549,6 +549,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    testLogging.exceptionFormat = 'full'
     // ClientBoundaryTest reads the compiled classes of the version being built.
     systemProperty 'craftbound.mainClasses', sourceSets.main.output.classesDirs.asPath
     systemProperty 'craftbound.mixinClasses', (sourceSets.main.output.classesDirs + sourceSets.scene.output.classesDirs).asPath
