@@ -60,8 +60,8 @@ Prerequisite: IntelliJ IDEA. Gradle provisions Java 21 for Minecraft 1.21.x and 
 
 Useful Gradle commands:
 
-- `./gradlew build` builds only the active Minecraft version.
-- `./gradlew runClient` launches the active version's dev client.
+- `./gradlew :1.21.1:build` builds one Minecraft version. Without the version it builds all of them.
+- `./gradlew :1.21.1:runClient` launches that version's dev client.
 - `./gradlew publishAllMods -PpublishDryRun` validates every release without uploading it.
 - `./gradlew --refresh-dependencies` refreshes the local dependency cache.
 - `./gradlew clean` clears build outputs (does not touch your source).

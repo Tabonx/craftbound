@@ -217,7 +217,7 @@ how to place recipes into and count stock from a screen the mod owns.
   config, and `Integrations` loses its one `//? if create` block.
 
 Create is `compileOnly` for compiling and `localRuntime` for the dev client to load, so it never
-reaches the published jar. `./gradlew runClient -PnoCreate` drops Create, Ponder, Flywheel and
+reaches the published jar. `./gradlew :1.21.1:runClient -PnoCreate` drops Create, Ponder, Flywheel and
 Registrate from that runtime classpath and starts a client without them, to exercise these paths.
 
 Anything else a mod hides from its own layout stays invisible to progression, which errs towards

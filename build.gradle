@@ -118,6 +118,19 @@ def prepareScenes = tasks.register('prepareScenes') {
     }
 }
 
+// One folder to search instead of guessing what a dependency does. No other task needs it.
+tasks.register('unpackSources', Sync) {
+    group = 'project'
+    description = 'Unpacks the sources of Minecraft, NeoForge, JEI, Create and Ponder into build/sources.'
+    def minecraft = tasks.named('createMinecraftArtifacts').flatMap { it.gameSourcesArtifact }
+    from { zipTree(minecraft) }
+    from { configurations.dependencySources.collect { zipTree(it) } }
+    into layout.buildDirectory.dir('sources')
+    include '**/*.java'
+    includeEmptyDirs = false
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 // Every supported Minecraft version produces its own jar, so the version is part of the name.
 base {
     archivesName = "${mod_id}-${minecraft_version}"
@@ -209,6 +222,10 @@ neoForge {
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    // The full jars of the mods Craftbound mixes into, for MixinTargetsTest to read as files. They
+    // are on no classpath, so naming an internal stays a compile error in tests too.
+    mixinTargets { transitive = false }
+    dependencySources { transitive = false }
 }
 
 // A version that is not the active one has its sources preprocessed into the build directory, and
@@ -216,6 +233,8 @@ configurations {
 // ordering between the two spelled out rather than inferred.
 tasks.matching { it.name == 'createMinecraftArtifacts' }.configureEach {
     dependsOn tasks.matching { it.name == 'stonecutterGenerate' }
+    // Decompiling a new Minecraft takes about 5 GB, so the versions built in parallel take turns.
+    mustRunAfter rootProject.subprojects.takeWhile { it != project }.collect { "${it.path}:${name}" }
 }
 
 // Create has no release above 1.21.1. Versions it does not cover build without it, the same way a
@@ -368,6 +387,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    mixinTargets "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    dependencySources "net.neoforged:neoforge:${neo_version}:sources"
+    dependencySources "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}:sources"
 
     // Create and its dependencies, only on versions Create has a release for. A version whose
     // properties declare no create_version simply builds without the Create integration.
@@ -379,6 +401,10 @@ dependencies {
         compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
         compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
         compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+        mixinTargets "com.simibubi.create:create-${minecraft_version}:${create_version}:slim"
+        mixinTargets "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
+        dependencySources "com.simibubi.create:create-${minecraft_version}:${create_version}:sources"
+        dependencySources "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}:sources"
 
         // The same mods for the dev client to actually load. They have to sit on the project's runtime
         // classpath: FML is only offered that as mod files, so a jar added to a run's own
@@ -541,8 +567,13 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    testLogging.exceptionFormat = 'full'
     // ClientBoundaryTest reads the compiled classes of the version being built.
     systemProperty 'craftbound.mainClasses', sourceSets.main.output.classesDirs.asPath
+    systemProperty 'craftbound.mixinClasses', (sourceSets.main.output.classesDirs + sourceSets.scene.output.classesDirs).asPath
+    def mixinTargets = configurations.mixinTargets
+    inputs.files(mixinTargets).withPropertyName('mixinTargets').withNormalizer(ClasspathNormalizer)
+    doFirst { systemProperty 'craftbound.mixinTargets', mixinTargets.asPath }
 }
 
 idea {

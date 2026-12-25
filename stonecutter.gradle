@@ -6,9 +6,14 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-// The version the IDE and plain `./gradlew build` work against. Switch with
+// The version the IDE works against. Switch with
 // `./gradlew "Set active project to <version>"`.
 stonecutter.active '1.21.1'
+
+// Switching rewrites the sources, and the result compiles just as well.
+if (System.getenv('GITHUB_ACTIONS') && stonecutter.current != stonecutter.vcsVersion)
+    throw new GradleException("The sources are committed switched to ${stonecutter.current.version}. " +
+            "Run `./gradlew \"Reset active project\"` and commit the result.")
 
 // Builds every supported version, which is what CI runs: a change that breaks one target has to
 // fail here rather than in a bug report.
