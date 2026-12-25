@@ -7,6 +7,11 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# Called from a release, github.workflow is Release, so no push or dispatch can cancel that build.
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
