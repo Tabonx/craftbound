@@ -17,6 +17,7 @@ Use fewer comments. Only add a comment when the code would be genuinely unclear 
 - Write code to be testable where possible: keep pure logic separate from Minecraft/engine code so it can be unit-tested without launching the game.
 - Prefer extracting core logic into plain methods/classes and keeping engine-touching code (Mixins, event handlers, rendering) as thin shells over it.
 - Add tests where they carry signal (logic, serialization/persistence); don't try to test rendering.
+- `./gradlew :1.21.1:test` tests one version. A task named without its version runs on all of them, `runClient` included.
 - After a change a player can see, play a scene that shows it with `scripts/scenes`, look at the screenshots and include them in your answer. `docs/scenes.md` has the steps. Add or extend a scene in `scenes/` when none covers the change, and a stage in `scenes/stages/` for a new screen.
 - After a change to the layout, the screens or an integration, run every scene. `overview.png` of each tour shows all states at once.
 

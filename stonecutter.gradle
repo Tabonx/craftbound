@@ -6,7 +6,7 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-// The version the IDE and plain `./gradlew build` work against. Switch with
+// The version the IDE works against. Switch with
 // `./gradlew "Set active project to <version>"`.
 stonecutter.active '1.21.1'
 
