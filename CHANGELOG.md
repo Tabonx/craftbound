@@ -8,6 +8,9 @@
 - JEI's shapeless marker no longer appears on recipes in the book with current JEI on 1.21.1.
 - Machines that act like a player, such as Applied Energistics 2's Molecular Assembler finishing a
   craft or a Create Deployer holding a Bookbinder's Lens, no longer crash the server or the world.
+- On Minecraft 1.21.4 to 1.21.10, and on 1.21.1 with an older JEI, the place button on a smithing
+  table stays after it fills the table, instead of vanishing under the cursor and filling the log
+  with errors. It also counts what you hold in the last hotbar slot.
 - Dying as a spectator no longer loses the Bookbinder's Lens bound into your book.
 - On Minecraft 1.21.4 and newer, items sit on their right tab from the start of a new world, and
   the craftable filter and the red slots no longer miss what your items can make when the vanilla
