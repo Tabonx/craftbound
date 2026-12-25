@@ -73,6 +73,11 @@
   book is open.
 - With Applied Energistics 2, a new player's book no longer starts out listing certus quartz buds.
   A recipe that uses nothing up now unlocks with what it works on, budding quartz in this case.
+- With the `doLimitedCrafting` game rule on, the place button is now greyed out for a recipe you
+  have not unlocked and says so, instead of doing nothing.
+- On a server without Craftbound, the greyed place button now says when it is because you have not
+  unlocked the recipe. On Minecraft 1.21.4 and newer, the button now works on such a server for the
+  recipes you have unlocked. Before, it was always grey.
 
 ## 0.1.8
 

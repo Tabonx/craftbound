@@ -311,8 +311,10 @@ Clicking sends `PlaceRecipePayload`, and `PlaceRecipeHandler` hands the recipe t
 vanilla recipe book is left as it was: on 1.21.1, where the menu checks that book, a recipe the
 player has not learned is added for the placement alone and removed after it (`PlacementAccess`).
 Under `doLimitedCrafting` an unlearned recipe is not placed at all. A server without Craftbound gets
-vanilla's own placement packet instead, which only covers recipes the vanilla book holds, and the
-button greys out for the rest.
+vanilla's own placement packet instead, which only covers recipes the vanilla book holds. In both
+cases the client knows the answer beforehand, so the button greys out for the rest and its tooltip
+says why. From 1.21.4 the vanilla book holds displays instead of recipes, and `VanillaPlacement` finds
+a recipe's by comparing them.
 
 All of this is for vanilla's four recipe book types. A menu with a book type a mod added, such as
 Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen

@@ -2,12 +2,9 @@ package com.craftbound.placement;
 
 import java.util.Optional;
 
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -48,17 +45,6 @@ public final class Recipes
         {
             player.getRecipeBook().remove(recipe);
         }
-    }
-
-    // A server without Craftbound places only what the player's vanilla recipe book holds.
-    public static boolean vanillaPlaces(RecipeBook book, RecipeHolder<?> recipe)
-    {
-        return book.contains(recipe);
-    }
-
-    public static Optional<Packet<?>> vanillaPlacement(int containerId, RecipeHolder<?> recipe, boolean placeAll)
-    {
-        return Optional.of(new ServerboundPlaceRecipePacket(containerId, recipe, placeAll));
     }
 
     private Recipes() {}
