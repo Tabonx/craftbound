@@ -39,6 +39,7 @@ A file outside `client/` growing a third conditional wants a facade. A class tha
 
 - A build takes every `-since-` directory up to its own version, newest last, so the newest copy of each file wins. `resources-since-<version>/` works the same way.
 - Boundaries are per file: a directory holds only the files that changed at that version, and opening one is just creating it.
+- Compile errors point into `build/generated`, which every build overwrites. Edit the same file in `src/`; under `generated/versioned` that is its newest `java-since-` copy.
 - These directories are preprocessed too, so they are still written in 1.21.1's names and may still hold a conditional for a later boundary.
 - Never let a conditional branch hold only a comment. Switching versions rewrites the block in place and the branch comes back as bare text that will not compile.
 
