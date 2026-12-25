@@ -51,7 +51,7 @@ public final class Input
     static void press(String name, boolean shift)
     {
         int key = keyNamed(name);
-        whileShifted(shift, () -> tap(key));
+        whileShifted(shift, () -> tap(key, name.length() == 1 && !shift ? name : ""));
     }
 
     static void type(String text)
@@ -85,11 +85,13 @@ public final class Input
         }
     }
 
-    private static void tap(int key)
+    // A key with a character on it types it before it is let go.
+    private static void tap(int key, String character)
     {
         var keyboard = registered(GLFW::glfwSetKeyCallback);
         int scanCode = GLFW.glfwGetKeyScancode(key);
         keyboard.invoke(window(), key, scanCode, GLFW.GLFW_PRESS, modifiers());
+        type(character);
         keyboard.invoke(window(), key, scanCode, GLFW.GLFW_RELEASE, modifiers());
     }
 

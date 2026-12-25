@@ -152,7 +152,16 @@ final class BookHost
 
     boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
-        return searching() && Input.keyPressed(book, keyCode, scanCode, modifiers);
+        if (searching())
+            return Input.keyPressed(book, keyCode, scanCode, modifiers);
+        return overlay && keyUnused(keyCode, scanCode, modifiers);
+    }
+
+    // The chat key goes to the search, as in vanilla's book, unless the screen had a use for it, such
+    // as typing it into a field of its own.
+    boolean keyUnused(int keyCode, int scanCode, int modifiers)
+    {
+        return Input.isChatKey(keyCode, scanCode, modifiers) && book.focusSearch();
     }
 
     boolean charTyped(int codePoint)

@@ -178,6 +178,11 @@ public final class BookScreens
         return on(screen).filter(attached -> attached.keyPressed(keyCode, scanCode, modifiers)).isPresent();
     }
 
+    public static boolean keyUnused(Screen screen, int keyCode, int scanCode, int modifiers)
+    {
+        return on(screen).filter(attached -> attached.keyUnused(keyCode, scanCode, modifiers)).isPresent();
+    }
+
     public static boolean charTyped(Screen screen, int codePoint)
     {
         return on(screen).filter(attached -> attached.charTyped(codePoint)).isPresent();

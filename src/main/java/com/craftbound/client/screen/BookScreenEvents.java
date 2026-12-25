@@ -103,6 +103,13 @@ public final class BookScreenEvents
             event.setCanceled(true);
     }
 
+    @SubscribeEvent
+    public static void onKeyUnused(ScreenEvent.KeyPressed.Post event)
+    {
+        if (BookScreens.keyUnused(event.getScreen(), event.getKeyCode(), event.getScanCode(), event.getModifiers()))
+            event.setCanceled(true);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onCharTyped(ScreenEvent.CharacterTyped.Pre event)
     {

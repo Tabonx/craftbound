@@ -54,6 +54,8 @@ public final class RecipeBookWidget extends LooseWidget
     private int top;
     // The toggle, when the screen has no place for it.
     private AbstractWidget carried = null;
+    // The key that focused the search also types its letter, which does not belong in it.
+    private boolean skipsLetter = false;
 
     public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog)
     {
@@ -71,6 +73,16 @@ public final class RecipeBookWidget extends LooseWidget
     public boolean isSearchFocused()
     {
         return visible && browse.search().isFocused();
+    }
+
+    // Only the grid has a search.
+    public boolean focusSearch()
+    {
+        if (!visible || panel() != browse)
+            return false;
+        browse.search().setFocused(true);
+        skipsLetter = true;
+        return true;
     }
 
     public void blurSearch()
@@ -313,12 +325,18 @@ public final class RecipeBookWidget extends LooseWidget
     @Override
     protected boolean typed(int codePoint, int modifiers)
     {
+        if (skipsLetter)
+        {
+            skipsLetter = false;
+            return true;
+        }
         return visible && Input.charTyped(browse.search(), codePoint, modifiers);
     }
 
     @Override
     protected boolean keyDown(int keyCode, int scanCode, int modifiers)
     {
+        skipsLetter = false;
         if (!visible)
             return false;
         if (keyCode == 256) // let escape close the screen rather than being swallowed
