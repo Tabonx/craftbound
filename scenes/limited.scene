@@ -8,6 +8,12 @@ requires minecraft (,1.21.11)
 use 0 -60 2
 clear
 click toggle
+expect entry:minecraft:furnace uncraftable
+/recipe give @s minecraft:furnace
+expect entry:minecraft:furnace craftable
+/recipe take @s minecraft:furnace
+expect entry:minecraft:furnace uncraftable
+clear
 click entry:minecraft:furnace
 expect place disabled
 hover place
@@ -16,3 +22,5 @@ screenshot refused
 expect place enabled
 click place
 expect slot:1 minecraft:cobblestone
+# Minecraft 1.21.4 and 1.21.5 carry a game rule over into the next world.
+/gamerule doLimitedCrafting false

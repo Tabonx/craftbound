@@ -11,6 +11,11 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 // recipe book holds. The server keeps the client's copy of that book in step with its own.
 final class VanillaPlacement
 {
+    static boolean knows(LocalPlayer player, RecipeHolder<?> recipe)
+    {
+        return of(player, player.containerMenu.containerId, recipe, false).isPresent();
+    }
+
     static Optional<Packet<?>> of(LocalPlayer player, int containerId, RecipeHolder<?> recipe, boolean placeAll)
     {
         //? if >=1.21.4 {

@@ -3,8 +3,10 @@ package com.craftbound.client.screen.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.craftbound.client.placement.CraftableItems;
 import com.craftbound.client.screen.BookScreens;
 
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -27,5 +29,11 @@ public abstract class RecipeBookComponentMixin
     private void craftbound$placeScreen(int width, int imageWidth, CallbackInfoReturnable<Integer> cir)
     {
         cir.setReturnValue(BookScreens.hostedLeftPos(width, imageWidth));
+    }
+
+    @Inject(method = "recipesUpdated", at = @At("HEAD"))
+    private void craftbound$unlocksChanged(CallbackInfo ci)
+    {
+        CraftableItems.unlocksChanged();
     }
 }

@@ -109,6 +109,7 @@ final class BrowsePanel implements BookPanel
         {
             state.catalogRevision = revision;
             syncTabs();
+            craftable.reload();
         }
         state.unlocksVersion = Progression.version();
         if (!variants.isOpen() && craftable.refresh() && filtering())

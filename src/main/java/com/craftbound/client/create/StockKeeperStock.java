@@ -10,6 +10,8 @@ import com.simibubi.create.content.logistics.stockTicker.StockKeeperRequestMenu;
 
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
 
 // The keeper orders crafts from its stock, not the player's inventory. The client replaces the stock
 // whole on every update, so a new one is a new version.
@@ -29,7 +31,15 @@ final class StockKeeperStock
     Set<Item> craftable()
     {
         StackedContents contents = guard.call(this::contents, () -> null);
-        return contents == null ? Set.of() : CraftableItems.craftableFrom(contents);
+        return contents == null ? Set.of() : CraftableItems.madeBy(recipe -> canCraft(contents, recipe.value()));
+    }
+
+    private static boolean canCraft(StackedContents contents, Recipe<?> recipe)
+    {
+        return recipe.getType() == RecipeType.CRAFTING
+                && !recipe.isSpecial()
+                && recipe.canCraftInDimensions(3, 3)
+                && contents.canCraft(recipe, null);
     }
 
     int version()

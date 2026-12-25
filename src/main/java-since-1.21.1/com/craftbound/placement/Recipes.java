@@ -1,13 +1,16 @@
 package com.craftbound.placement;
 
+import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
 
 // The menu places a recipe only when the player's recipe book holds it.
 public final class Recipes
@@ -20,6 +23,11 @@ public final class Recipes
     public static Optional<RecipeHolder<?>> byId(ServerLevel level, ResourceLocation id)
     {
         return level.getRecipeManager().byKey(id);
+    }
+
+    public static List<ItemStack> results(Recipe<?> recipe, Level level)
+    {
+        return List.of(recipe.getResultItem(level.registryAccess()));
     }
 
     public static boolean fitsMenu(RecipeBookMenu menu, Recipe<?> recipe)
