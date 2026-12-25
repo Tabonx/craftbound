@@ -1,5 +1,6 @@
 package com.craftbound.client.scene;
 
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.net.Socket;
@@ -8,6 +9,7 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -27,7 +29,10 @@ final class DedicatedServer
     private static final int RCON_PORT = PORT + 1;
     private static final int LOGIN = 3;
     private static final int COMMAND = 2;
+    private static final int UNKNOWN = 0;
+    private static final String TO_UNKNOWN = "Unknown request 0";
     private static final int ENVELOPE = 10;
+    private static final int LONGEST_PART = 4096;
     private static final String SUCCEEDED = "storage craftbound:scene succeeded";
     private static final Pattern OUR_ERROR =
             Pattern.compile("/(WARN|ERROR|FATAL)].*craftbound\\.|^\\s+at .*craftbound\\.");
@@ -43,6 +48,7 @@ final class DedicatedServer
     private final Process process;
     private final Path log;
     private final Socket rcon;
+    private int errorsTaken = 0;
 
     // The kinds are the runs in build.gradle.
     static DedicatedServer start(String kind, Path log)
@@ -118,16 +124,23 @@ final class DedicatedServer
         return Integer.parseInt(send(COMMAND, "time query gametime").replaceAll("\\D", ""));
     }
 
+    // A long answer comes in parts and none says it is the last, so the answer to a second request ends it.
     private String send(int type, String text)
     {
-        byte[] body = text.getBytes(StandardCharsets.UTF_8);
         try
         {
-            rcon.getOutputStream().write(ByteBuffer.allocate(Integer.BYTES + ENVELOPE + body.length)
-                    .order(ByteOrder.LITTLE_ENDIAN).putInt(ENVELOPE + body.length).putInt(0).putInt(type).put(body).array());
+            write(type, text);
             var in = new DataInputStream(rcon.getInputStream());
-            byte[] answer = in.readNBytes(Integer.reverseBytes(in.readInt()));
-            return new String(answer, 8, answer.length - ENVELOPE, StandardCharsets.UTF_8).strip();
+            byte[] part = read(in);
+            var answer = new ByteArrayOutputStream();
+            answer.write(part);
+            if (part.length >= LONGEST_PART)
+            {
+                write(UNKNOWN, "");
+                for (part = read(in); !asText(part).equals(TO_UNKNOWN); part = read(in))
+                    answer.write(part);
+            }
+            return asText(answer.toByteArray()).strip();
         }
         catch (IOException e)
         {
@@ -135,12 +148,33 @@ final class DedicatedServer
         }
     }
 
+    private void write(int type, String text) throws IOException
+    {
+        byte[] body = text.getBytes(StandardCharsets.UTF_8);
+        rcon.getOutputStream().write(ByteBuffer.allocate(Integer.BYTES + ENVELOPE + body.length)
+                .order(ByteOrder.LITTLE_ENDIAN).putInt(ENVELOPE + body.length).putInt(0).putInt(type).put(body).array());
+    }
+
+    private static byte[] read(DataInputStream in) throws IOException
+    {
+        byte[] packet = in.readNBytes(Integer.reverseBytes(in.readInt()));
+        return Arrays.copyOfRange(packet, 8, packet.length - 2);
+    }
+
+    private static String asText(byte[] bytes)
+    {
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
     // The game's own log does not have what went wrong here.
-    List<String> errors()
+    List<String> takeErrors()
     {
         try
         {
-            return Files.readAllLines(log).stream().filter(OUR_ERROR.asPredicate()).toList();
+            List<String> errors = Files.readAllLines(log).stream().filter(OUR_ERROR.asPredicate()).toList();
+            List<String> taken = errors.subList(errorsTaken, errors.size());
+            errorsTaken = errors.size();
+            return taken;
         }
         catch (IOException e)
         {

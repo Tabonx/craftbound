@@ -148,7 +148,7 @@ final class ScenePlayer
                 perform(step, actions);
                 List<String> logged = errors.take();
                 if (server != null)
-                    logged.addAll(server.errors());
+                    logged.addAll(server.takeErrors());
                 if (!logged.isEmpty())
                     throw new SceneFailure("the log says: " + String.join("; ", logged));
                 out.println("  ok      " + step.source());
