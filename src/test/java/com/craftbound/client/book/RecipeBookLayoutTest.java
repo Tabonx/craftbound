@@ -21,13 +21,13 @@ class RecipeBookLayoutTest
     @Test
     void closedBookCentersTheScreen()
     {
-        assertEquals((640 - INVENTORY_WIDTH) / 2, RecipeBookLayout.leftPos(640, INVENTORY_WIDTH, GAP, false));
+        assertEquals((640 - INVENTORY_WIDTH) / 2, RecipeBookLayout.leftPos(640, INVENTORY_WIDTH, GAP, 0, false));
     }
 
     @Test
     void openBookCentersTheBrowsingBookAndInventoryAsAPair()
     {
-        int leftPos = RecipeBookLayout.leftPos(800, INVENTORY_WIDTH, GAP, true);
+        int leftPos = RecipeBookLayout.leftPos(800, INVENTORY_WIDTH, GAP, 0, true);
         Placement placement = place(800, 400, leftPos, INVENTORY_WIDTH, 166, GAP);
         int bookLeft = placement.bookRight() - RecipeBookLayout.BOOK_WIDTH;
         int rightMargin = 800 - (leftPos + INVENTORY_WIDTH);
@@ -37,7 +37,7 @@ class RecipeBookLayoutTest
     @Test
     void fullRecipePanelAndRailFitWhereThereIsRoom()
     {
-        int leftPos = RecipeBookLayout.leftPos(480, INVENTORY_WIDTH, GAP, true);
+        int leftPos = RecipeBookLayout.leftPos(480, INVENTORY_WIDTH, GAP, 0, true);
         int bookRight = place(480, 300, leftPos, INVENTORY_WIDTH, 166, GAP).bookRight();
         assertEquals(RecipeBookLayout.RECIPE_WIDTH, RecipeBookLayout.recipeWidth(bookRight));
         assertTrue(bookRight - RecipeBookLayout.RECIPE_WIDTH - RAIL_WIDTH >= EDGE);
@@ -48,7 +48,7 @@ class RecipeBookLayoutTest
     {
         for (int width : new int[] {430, 450})
         {
-            int leftPos = RecipeBookLayout.leftPos(width, STOCK_KEEPER_WIDTH, GAP, true);
+            int leftPos = RecipeBookLayout.leftPos(width, STOCK_KEEPER_WIDTH, GAP, 0, true);
             int bookRight = place(width, 300, leftPos, STOCK_KEEPER_WIDTH, 245, GAP).bookRight();
             int recipeLeft = bookRight - RecipeBookLayout.recipeWidth(bookRight);
             assertEquals(width - EDGE, leftPos + STOCK_KEEPER_WIDTH);
@@ -56,12 +56,42 @@ class RecipeBookLayoutTest
         }
     }
 
+    // Mekanism's tabs reach 26 px past its machines on both sides, and a 1280 px window at gui scale 3
+    // is 427 wide.
+    @Test
+    void whatTheScreenDrawsRightOfItselfStaysInTheWindow()
+    {
+        int gap = GAP + 26;
+        int leftPos = RecipeBookLayout.leftPos(427, INVENTORY_WIDTH, gap, 26, true);
+
+        assertEquals(427 - EDGE, leftPos + INVENTORY_WIDTH + 26);
+        int bookRight = place(427, 240, leftPos, INVENTORY_WIDTH, 230, gap).bookRight();
+        assertTrue(RecipeBookLayout.recipeWidth(bookRight) < RecipeBookLayout.RECIPE_WIDTH);
+    }
+
+    @Test
+    void whatTheScreenDrawsRightOfItselfMovesNothingWhereItHasRoom()
+    {
+        assertEquals(RecipeBookLayout.leftPos(640, INVENTORY_WIDTH, GAP, 0, true),
+                RecipeBookLayout.leftPos(640, INVENTORY_WIDTH, GAP, 26, true));
+        assertEquals(RecipeBookLayout.leftPos(427, INVENTORY_WIDTH, GAP, 0, false),
+                RecipeBookLayout.leftPos(427, INVENTORY_WIDTH, GAP, 26, false));
+    }
+
+    @Test
+    void theBrowsingBookNeverLeavesTheWindowForWhatTheScreenDrawsRightOfItself()
+    {
+        int leftPos = RecipeBookLayout.leftPos(400, INVENTORY_WIDTH, GAP, 100, true);
+
+        assertEquals(EDGE + RAIL_WIDTH + RecipeBookLayout.BOOK_WIDTH + GAP, leftPos);
+    }
+
     // A 2880 px window at gui scale 7 is 411 wide, which the stock keeper and the book do not share.
     @Test
     void windowTooNarrowForBothPutsTheBookOverTheCenteredScreen()
     {
         assertFalse(RecipeBookLayout.fits(411, STOCK_KEEPER_WIDTH, GAP));
-        assertEquals((411 - STOCK_KEEPER_WIDTH) / 2, RecipeBookLayout.leftPos(411, STOCK_KEEPER_WIDTH, GAP, true));
+        assertEquals((411 - STOCK_KEEPER_WIDTH) / 2, RecipeBookLayout.leftPos(411, STOCK_KEEPER_WIDTH, GAP, 0, true));
 
         Placement placement = place(411, 255, (411 - STOCK_KEEPER_WIDTH) / 2, STOCK_KEEPER_WIDTH, 245, GAP);
         assertTrue(placement.overlay());
@@ -81,8 +111,8 @@ class RecipeBookLayoutTest
     {
         for (int width : new int[] {411, 425, 480, 640})
             for (boolean open : new boolean[] {false, true})
-                assertEquals(RecipeBookLayout.leftPos(width, INVENTORY_WIDTH, GAP, open),
-                        (RecipeBookLayout.screenWidthFor(width, INVENTORY_WIDTH, GAP, open) - INVENTORY_WIDTH) / 2);
+                assertEquals(RecipeBookLayout.leftPos(width, INVENTORY_WIDTH, GAP, 0, open),
+                        (RecipeBookLayout.screenWidthFor(width, INVENTORY_WIDTH, GAP, 0, open) - INVENTORY_WIDTH) / 2);
     }
 
     @Test

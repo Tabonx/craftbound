@@ -10,6 +10,7 @@ import com.craftbound.client.compat.Net;
 import com.craftbound.client.jei.RecipeGroup;
 import com.craftbound.obtained.PlayerItems;
 import com.craftbound.placement.PlaceRecipePayload;
+import com.craftbound.placement.PlacementAccess;
 import com.craftbound.placement.RecipePlacement;
 import com.craftbound.placement.Recipes;
 
@@ -21,8 +22,8 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.item.Item;
@@ -124,24 +125,45 @@ public final class GridPlacer implements RecipePlacer
         };
     }
 
-    // Whether asking would actually do something: the ingredients are there, and on a server
-    // without Craftbound the vanilla recipe book has learned the recipe, since that server places
-    // nothing else. The book is synced to the client, so this is the server's own answer rather
-    // than a guess, and the button greys out instead of silently doing nothing.
     private boolean canPlace(RecipeHolder<?> recipe)
     {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null)
-            return false;
-
-        if (!ServerSupport.installed() && !Recipes.vanillaPlaces(player.getRecipeBook(), recipe))
-            return false;
-        return RecipePlacement.available(player, menu).canCraft(recipe.value(), null);
+        return player != null && refusal(player, recipe).isEmpty()
+                && RecipePlacement.available(player, menu).canCraft(recipe.value(), null);
     }
 
-    // A server without Craftbound cannot take our packet, so ask with vanilla's. That one only
-    // places recipes the player's vanilla recipe book already holds, which is as far as the client
-    // can get on its own.
+    @Override
+    public List<Component> refusal(IRecipeLayoutDrawable<?> layout)
+    {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null)
+            return List.of();
+        return placeable(layout).flatMap(recipe -> refusal(player, recipe)).stream()
+                .<Component>map(Component::translatable)
+                .toList();
+    }
+
+    private Optional<String> refusal(LocalPlayer player, RecipeHolder<?> recipe)
+    {
+        boolean known = VanillaPlacement.of(player, menu.containerId, recipe, false).isPresent();
+        return refusal(PlacementAccess.of(player.getDoLimitedCrafting(), known), ServerSupport.installed());
+    }
+
+    // Why the server would leave the grid empty, as it answers nothing itself. Only Craftbound's
+    // lends a recipe.
+    static Optional<String> refusal(PlacementAccess access, boolean craftboundOnServer)
+    {
+        return switch (access)
+        {
+            case PLACE -> Optional.empty();
+            case REFUSE -> Optional.of("craftbound.recipebook.place.limited");
+            case PLACE_WITH_TEMPORARY_GRANT -> craftboundOnServer
+                    ? Optional.empty()
+                    : Optional.of("craftbound.recipebook.place.server");
+        };
+    }
+
+    // A server without Craftbound cannot take our packet, so it is asked with vanilla's.
     private void place(RecipeHolder<?> recipe, boolean placeAll)
     {
         if (ServerSupport.installed())
@@ -150,8 +172,8 @@ public final class GridPlacer implements RecipePlacer
             return;
         }
 
-        ClientPacketListener connection = Minecraft.getInstance().getConnection();
-        if (connection != null)
-            Recipes.vanillaPlacement(menu.containerId, recipe, placeAll).ifPresent(connection::send);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null)
+            VanillaPlacement.of(player, menu.containerId, recipe, placeAll).ifPresent(player.connection::send);
     }
 }

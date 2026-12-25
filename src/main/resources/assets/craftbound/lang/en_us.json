@@ -2,6 +2,8 @@
   "craftbound.recipebook.title": "Craftbound Recipe Book",
   "craftbound.recipebook.place": "Place Ingredients",
   "craftbound.recipebook.place.all": "Hold Shift for as many as possible",
+  "craftbound.recipebook.place.limited": "You can only craft recipes you have unlocked",
+  "craftbound.recipebook.place.server": "This server only places recipes you have unlocked",
   "craftbound.recipebook.tab.all": "All",
   "craftbound.recipebook.tab.equipment": "Equipment",
   "craftbound.recipebook.tab.building": "Building Blocks",

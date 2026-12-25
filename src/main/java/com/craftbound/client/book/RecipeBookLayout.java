@@ -35,24 +35,20 @@ public final class RecipeBookLayout
         return EDGE + RAIL_WIDTH + BOOK_WIDTH + gap + imageWidth + EDGE <= screenWidth;
     }
 
-    public static boolean overlays(int screenWidth, int imageWidth, int gap, boolean open)
-    {
-        return open && !fits(screenWidth, imageWidth, gap);
-    }
-
-    public static int leftPos(int screenWidth, int imageWidth, int gap, boolean open)
+    // `right` is how far the screen draws past its own right edge.
+    public static int leftPos(int screenWidth, int imageWidth, int gap, int right, boolean open)
     {
         return open && fits(screenWidth, imageWidth, gap)
-                ? docked(screenWidth, imageWidth, gap)
+                ? docked(screenWidth, imageWidth, gap, right)
                 : centered(screenWidth, imageWidth);
     }
 
     // The width to tell a screen that centers itself, so that centering puts it at leftPos. Screens
     // center themselves from their width more often than from leftPos: vanilla's brewing stand draws
     // its background that way. Moving the center moves both.
-    public static int screenWidthFor(int screenWidth, int imageWidth, int gap, boolean open)
+    public static int screenWidthFor(int screenWidth, int imageWidth, int gap, int right, boolean open)
     {
-        return screenWidth + 2 * (leftPos(screenWidth, imageWidth, gap, open) - centered(screenWidth, imageWidth));
+        return screenWidth + 2 * (leftPos(screenWidth, imageWidth, gap, right, open) - centered(screenWidth, imageWidth));
     }
 
     // `floor` is how far below topPos the left side is taken by the screen, or MAX_VALUE.
@@ -90,13 +86,15 @@ public final class RecipeBookLayout
     }
 
     // The browsing book and the screen sit centered as a pair, as vanilla does, and the screen moves
-    // right as far as the full recipe panel and its rail need. The screen itself never leaves the
-    // right edge: on a narrow window the recipe panel gives way instead.
-    private static int docked(int screenWidth, int imageWidth, int gap)
+    // right as far as the full recipe panel and its rail need. Neither the screen nor what it draws
+    // on its right leaves the window: where it is narrow the recipe panel gives way instead, down to
+    // the width of the browsing book.
+    private static int docked(int screenWidth, int imageWidth, int gap, int right)
     {
         int browsing = BOOK_WIDTH + gap;
         int pair = centered(screenWidth, browsing + imageWidth) + browsing;
         int recipe = EDGE + RAIL_WIDTH + RECIPE_WIDTH + gap;
-        return Math.min(screenWidth - EDGE - imageWidth, Math.max(recipe, pair));
+        int narrowest = EDGE + RAIL_WIDTH + BOOK_WIDTH + gap;
+        return Math.max(narrowest, Math.min(screenWidth - EDGE - right - imageWidth, Math.max(recipe, pair)));
     }
 }

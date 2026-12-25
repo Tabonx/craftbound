@@ -169,6 +169,11 @@ in hand means no mixing tab and no mixing recipes anywhere.
   unlocked. Showing a recipe early is recoverable; hiding one forever is not. What such a recipe
   makes is read from JEI's own layout of it instead and kept as the index's `unjudgedOutputs`,
   which are always unlocked, so an item whose only recipe is unreadable still reaches the grid.
+- **A recipe that lists no inputs is judged on its catalysts.** AE2's quartz buds grow on budding
+  quartz, which it lists only as a catalyst, and counted as unlocked from the start. A catalyst no
+  recipe makes is left unjudged: it is often a block that cannot be picked up, such as budding
+  amethyst, and would hide the recipe forever. Beside inputs a catalyst never counts, since the
+  category is gated on its machines already.
 
 ### Requirements a category hides
 Create's basin recipes need a heat source under the basin, but `BasinCategory` paints that in
@@ -306,8 +311,14 @@ Clicking sends `PlaceRecipePayload`, and `PlaceRecipeHandler` hands the recipe t
 vanilla recipe book is left as it was: on 1.21.1, where the menu checks that book, a recipe the
 player has not learned is added for the placement alone and removed after it (`PlacementAccess`).
 Under `doLimitedCrafting` an unlearned recipe is not placed at all. A server without Craftbound gets
-vanilla's own placement packet instead, which only covers recipes the vanilla book holds, and the
-button greys out for the rest.
+vanilla's own placement packet instead, which only covers recipes the vanilla book holds. In both
+cases the client knows the answer beforehand, so the button greys out for the rest and its tooltip
+says why. From 1.21.4 the vanilla book holds displays instead of recipes, and `VanillaPlacement` finds
+a recipe's by comparing them.
+
+All of this is for vanilla's four recipe book types. A menu with a book type a mod added, such as
+Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen
+without a recipe book.
 
 ## Bookmarks (already implemented)
 The left rail carries recipe categories while a recipe is open and **bookmarks while browsing**,
@@ -330,16 +341,23 @@ Mods draw past their screen's left edge all the time: AE2's toolbar, Refined Sto
 buttons, Sophisticated Backpacks' upgrade column, Mekanism's tabs, Curios' slot panel. A book
 docked against `leftPos` would cover them. Craftbound reads the areas mods already report to JEI
 (`IScreenHelper.getGuiExclusionAreas`, with its own whole-window claim lifted) and keeps the book
-left of them. `SideAreas` turns those areas into two numbers relative to the screen: how far its
-elements reach left, and how far down the left side belongs to it (Create's stock keeper claims
-the rows of its keeper). They are learned the first time a kind of screen is drawn, so that first
-sighting lays the screen out once more. A mod that reports nothing is invisible here, as it is to
-JEI.
+left of them. `SideAreas` turns those areas into three numbers relative to the screen: how far its
+elements reach left and right, and how far down the left side belongs to it (Create's stock keeper
+claims the rows of its keeper). They are learned the first time a kind of screen is drawn, so that
+first sighting lays the screen out once more, with the book closed too, since the toggle keeps clear
+of them as well. The book's own widgets are taken out first: Mekanism reports every widget it finds
+past its edge. A mod that reports nothing is invisible here, as it is to JEI.
+
+What reaches right only narrows the recipe panel, down to the browsing width. It never puts the book
+over the screen, which would hide the whole screen for the sake of its tabs. Status effects and
+toasts are not counted: effects adapt to the room there is, and toasts pass.
 
 The screen is placed while it lays itself out, never moved afterwards, so every widget it and
 other mods add follows it. A recipe-book screen asks its vanilla book (`updateScreenPosition`)
 and `RecipeBookComponentMixin` answers; any other screen centers itself on the width it is told,
-which `ContainerScreenLayoutMixin` sets. Opening and closing the book lays the screen out again.
+which `ContainerScreenLayoutMixin` sets. Which of the two it is goes by the screen
+(`RecipeUpdateListener`), not the menu: Mekanism's robit has vanilla's crafting menu on a screen
+without a recipe book. Opening and closing the book lays the screen out again.
 
 When the window is too narrow for the book, its rail and the screen side by side,
 `RecipeBookLayout` stops docking and does what vanilla does below 379 px: the screen stays

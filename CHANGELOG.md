@@ -61,6 +61,23 @@
   panel is open.
 - On Minecraft 1.21.10 and newer, the book's search keeps characters outside the basic plane, such
   as emoji, instead of mangling them.
+- The book now opens on machines whose mod gave them a recipe book of their own, such as Farmer's
+  Delight's cooking pot. The button there did nothing before.
+- The book now also opens beside modded crafting grids that never had a recipe book button, such as
+  the crafting tab of Mekanism's robit.
+- The book's button no longer hides under a mod's toolbar or tabs the first time you open that
+  mod's screen.
+- The first Mekanism screen opened with the book already open now shows beside the book instead of
+  hiding behind it.
+- Tabs a mod draws on the right of its screen, such as Mekanism's, now stay in the window while the
+  book is open.
+- With Applied Energistics 2, a new player's book no longer starts out listing certus quartz buds.
+  A recipe that uses nothing up now unlocks with what it works on, budding quartz in this case.
+- With the `doLimitedCrafting` game rule on, the place button is now greyed out for a recipe you
+  have not unlocked and says so, instead of doing nothing.
+- On a server without Craftbound, the greyed place button now says when it is because you have not
+  unlocked the recipe. On Minecraft 1.21.4 and newer, the button now works on such a server for the
+  recipes you have unlocked. Before, it was always grey.
 
 ## 0.1.8
 

@@ -19,6 +19,7 @@ import com.craftbound.client.screen.mixin.ContainerScreenAccessor;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -197,10 +198,15 @@ final class BookHost
         if (measured || !JeiSession.running())
             return;
         measured = true;
-        Rect bounds = bounds(screen);
-        List<SideAreas.Area> areas = ScreenAreas.exclusionAreas(screen).stream()
-                .map(area -> new SideAreas.Area(area.getX(), area.getY(), area.getWidth(), area.getHeight()))
+        List<Rect> areas = ScreenAreas.exclusionAreas(screen).stream()
+                .map(area -> new Rect(area.getX(), area.getY(), area.getWidth(), area.getHeight()))
                 .toList();
-        sides.learn(screen, SideAreas.of(areas, bounds.x(), bounds.y(), bounds.height()), BookSession.get().isOpen());
+        sides.learn(screen, SideAreas.of(areas, List.of(area(book), area(toggle)), bounds(screen),
+                Minecraft.getInstance().getWindow().getGuiScaledWidth()));
+    }
+
+    private static Rect area(AbstractWidget widget)
+    {
+        return new Rect(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight());
     }
 }

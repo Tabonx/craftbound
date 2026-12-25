@@ -1,6 +1,7 @@
 package com.craftbound.progression;
 
 import java.util.Set;
+import java.util.stream.Stream;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -17,8 +18,15 @@ import net.minecraft.resources.ResourceLocation;
 // `variants` are items asked for down to their JEI subtype, such as one potion: a slot wanting a
 // Potion of Strength is not satisfied by a water bottle, though both are `minecraft:potion`. They
 // are keys like the outputs', satisfied by holding that variant or by a recipe making it.
-public record InputSlot(Set<ResourceLocation> items, Set<UnlockKey> fluids, Set<UnlockKey> variants)
+//
+// `catalyst` marks what a recipe needs beside it without using it up.
+public record InputSlot(Set<ResourceLocation> items, Set<UnlockKey> fluids, Set<UnlockKey> variants, boolean catalyst)
 {
+    public InputSlot(Set<ResourceLocation> items, Set<UnlockKey> fluids, Set<UnlockKey> variants)
+    {
+        this(items, fluids, variants, false);
+    }
+
     public InputSlot(Set<ResourceLocation> items, Set<UnlockKey> fluids)
     {
         this(items, fluids, Set.of());
@@ -27,5 +35,16 @@ public record InputSlot(Set<ResourceLocation> items, Set<UnlockKey> fluids, Set<
     public static InputSlot ofItems(Set<ResourceLocation> items)
     {
         return new InputSlot(items, Set.of());
+    }
+
+    public InputSlot asCatalyst()
+    {
+        return new InputSlot(items, fluids, variants, true);
+    }
+
+    public Stream<UnlockKey> keys()
+    {
+        return Stream.of(items.stream().map(UnlockKey::ofItem), fluids.stream(), variants.stream())
+                .flatMap(keys -> keys);
     }
 }

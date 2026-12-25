@@ -5,12 +5,10 @@ import java.util.Optional;
 import com.craftbound.platform.ServerLevels;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.crafting.Recipe;
@@ -64,18 +62,6 @@ public final class Recipes
     public static void placeLent(ServerPlayer player, RecipeBookMenu menu, RecipeHolder<?> recipe, boolean placeAll)
     {
         place(player, menu, recipe, placeAll);
-    }
-
-    // Vanilla's placement packet names a display rather than a recipe, and the client is never told
-    // which display a recipe has, so there is nothing to ask a server without Craftbound for.
-    public static boolean vanillaPlaces(RecipeBook book, RecipeHolder<?> recipe)
-    {
-        return false;
-    }
-
-    public static Optional<Packet<?>> vanillaPlacement(int containerId, RecipeHolder<?> recipe, boolean placeAll)
-    {
-        return Optional.empty();
     }
 
     private Recipes() {}

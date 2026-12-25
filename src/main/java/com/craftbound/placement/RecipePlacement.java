@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 // to offer the place button; the server uses it to reject anything the menu could not handle.
 public final class RecipePlacement
 {
+    // Null for a book type a mod added.
     public static RecipeType<?> recipeTypeFor(RecipeBookType bookType)
     {
         return switch (bookType)
@@ -22,6 +23,7 @@ public final class RecipePlacement
             case FURNACE -> RecipeType.SMELTING;
             case BLAST_FURNACE -> RecipeType.BLASTING;
             case SMOKER -> RecipeType.SMOKING;
+            default -> null;
         };
     }
 
