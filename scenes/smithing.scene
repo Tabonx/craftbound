@@ -1,0 +1,21 @@
+# A smithing table that shows a result still takes the recipe, and what the player holds in the last
+# hotbar slot counts as theirs, worn or not.
+/give @s minecraft:smithing_table
+/setblock 0 -60 2 minecraft:smithing_table
+/give @s minecraft:netherite_upgrade_smithing_template 2
+/give @s minecraft:netherite_ingot 2
+/item replace entity @s hotbar.8 with minecraft:diamond_leggings[damage=10]
+use 0 -60 2
+clear
+click toggle
+click entry:minecraft:netherite_leggings
+expect showing recipe
+expect place enabled
+click place
+expect slot:3 minecraft:netherite_leggings
+hover place
+screenshot placed
+expect place enabled
+click here
+expect showing recipe
+expect place enabled

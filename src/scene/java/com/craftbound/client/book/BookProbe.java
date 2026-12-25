@@ -21,6 +21,7 @@ import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
 
 // Reads what the book shows from the same geometry its clicks are answered from.
@@ -127,7 +128,8 @@ public final class BookProbe
     {
         found.add(Element.ofBook("back", book.geometry.back(), ""));
         found.add(Element.ofBook("bookmark", book.geometry.bookmark(book.place.shown()), ""));
-        addButton("place", book.place.button, book.place.button.active ? "enabled" : "disabled", found);
+        addButton("place", book.place.button, book.place.button.active ? "enabled" : "disabled: "
+                + CommonComponents.joinLines(book.place.refusal).getString().replace("\n", ", "), found);
 
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
         RecipeViewport view = book.recipe.viewport(recipe);

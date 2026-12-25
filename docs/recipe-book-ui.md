@@ -299,12 +299,14 @@ which is how the index, the search cache and the book know to rebuild after a JE
 
 ## Place button (already implemented)
 The recipe state carries a place button in the top strip, where the craftable filter sits while
-browsing. It appears only on the tab matching the **open menu**, the plain crafting category, or
-the smelting family for a furnace/smoker/blast furnace, for a recipe that fits the menu's grid,
-and is greyed out while the ingredients are missing. Gating on the *category* and not just on the
-recipe matters: Create lists ordinary shaped recipes again under its own "Automatic Shaped
-Crafting" tab, where the recipe is meant for a mechanical crafter, so that tab offers no button
-even though the same recipe does under Crafting.
+browsing. It appears only on the tab matching the **open menu**, the plain crafting category, or the
+smelting family for a furnace/smoker/blast furnace, for a recipe that fits the menu's grid, and is
+greyed out while the ingredients are missing. `PlaceRefusal` picks the reason its tooltip gives, in
+JEI's words where JEI has them, and hovering the button marks the missing slots. A recipe too large
+for the inventory's 2x2 grid gets the greyed button as well, to say so. Gating on the *category* and
+not just on the recipe matters: Create lists ordinary shaped recipes again under its own "Automatic
+Shaped Crafting" tab, where the recipe is meant for a mechanical crafter, so that tab offers no
+button even though the same recipe does under Crafting.
 
 Clicking sends `PlaceRecipePayload`, and `PlaceRecipeHandler` hands the recipe to
 `RecipeBookMenu.handlePlacement`, the vanilla fill (shift places as many as possible). The player's
@@ -312,9 +314,9 @@ vanilla recipe book is left as it was: on 1.21.1, where the menu checks that boo
 player has not learned is added for the placement alone and removed after it (`PlacementAccess`).
 Under `doLimitedCrafting` an unlearned recipe is not placed at all. A server without Craftbound gets
 vanilla's own placement packet instead, which only covers recipes the vanilla book holds. In both
-cases the client knows the answer beforehand, so the button greys out for the rest and its tooltip
-says why. From 1.21.4 the vanilla book holds displays instead of recipes, and `VanillaPlacement` finds
-a recipe's by comparing them.
+cases the client knows the answer beforehand, so the button greys out for the rest. From 1.21.4 the
+vanilla book holds displays instead of recipes, and `VanillaPlacement` finds a recipe's by comparing
+them.
 
 All of this is for vanilla's four recipe book types. A menu with a book type a mod added, such as
 Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen

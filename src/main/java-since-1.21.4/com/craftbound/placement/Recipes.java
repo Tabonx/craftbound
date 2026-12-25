@@ -44,10 +44,15 @@ public final class Recipes
                 .toList();
     }
 
+    // Special recipes (firework variants, leather dyeing) declare none, so there is nothing to place.
+    public static boolean hasIngredients(Recipe<?> recipe)
+    {
+        return !recipe.isSpecial() && !recipe.placementInfo().isImpossibleToPlace();
+    }
+
     public static boolean fitsMenu(RecipeBookMenu menu, Recipe<?> recipe)
     {
-        return !recipe.placementInfo().isImpossibleToPlace()
-                && recipe.display().stream().allMatch(display -> fits(menu, display));
+        return recipe.display().stream().allMatch(display -> fits(menu, display));
     }
 
     // Read off the display, as vanilla's book does. The menu does not check this when placing: a

@@ -37,14 +37,17 @@ public final class RecipePlacement
         return contents;
     }
 
-    // Special recipes (firework variants, leather dyeing) declare no ingredients, so there is
-    // nothing to place; the recipe type must match or the menu would cast it to the wrong type.
     public static boolean canPlace(RecipeBookMenu menu, RecipeHolder<?> recipe)
     {
+        return takes(menu, recipe) && Recipes.fitsMenu(menu, recipe.value());
+    }
+
+    // Whether a menu of this kind takes the recipe, whatever the size of its grid. The recipe type must
+    // match or the menu would cast it to the wrong type.
+    public static boolean takes(RecipeBookMenu menu, RecipeHolder<?> recipe)
+    {
         Recipe<?> value = recipe.value();
-        return !value.isSpecial()
-                && value.getType() == recipeTypeFor(menu.getRecipeBookType())
-                && Recipes.fitsMenu(menu, value);
+        return Recipes.hasIngredients(value) && value.getType() == recipeTypeFor(menu.getRecipeBookType());
     }
 
     private RecipePlacement() {}
