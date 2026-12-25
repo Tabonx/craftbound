@@ -1,0 +1,35 @@
+# The greyed place button says why, and hovering it marks what is missing.
+/give @s minecraft:cobblestone 7
+/give @s minecraft:redstone
+/give @s minecraft:bow[damage=100]
+/setblock 0 -60 2 minecraft:crafting_table
+use 0 -60 2
+clear
+click toggle
+click entry:minecraft:furnace
+expect place disabled Missing Items
+expect-not ingredient:10 missing
+hover place
+expect ingredient:10 missing
+expect-not ingredient:1 missing
+screenshot missing
+hover back
+expect-not ingredient:10 missing
+click back
+# A damaged bow is no ingredient.
+click search
+type "dispenser"
+click entry:minecraft:dispenser
+hover place
+expect ingredient:5 bow, missing
+expect-not ingredient:1 missing
+screenshot damaged
+press escape
+open inventory
+clear
+click search right
+click entry:minecraft:furnace
+expect place disabled too large 2x2
+hover place
+expect-not ingredient:10 missing
+screenshot too-large

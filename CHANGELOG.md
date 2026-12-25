@@ -8,6 +8,11 @@
 - JEI's shapeless marker no longer appears on recipes in the book with current JEI on 1.21.1.
 - Machines that act like a player, such as Applied Energistics 2's Molecular Assembler finishing a
   craft or a Create Deployer holding a Bookbinder's Lens, no longer crash the server or the world.
+- The greyed place button now says why it will not place a recipe, as JEI's does, and pointing at it
+  marks the missing items in the recipe. In the inventory, a recipe too large for the 2x2 grid now
+  shows the greyed button too, instead of none.
+- Crafting grids and furnaces are never filled with damaged, enchanted or renamed items, so the book
+  now marks an ingredient you have only like that as missing.
 - On Minecraft 1.21.4 to 1.21.10, and on 1.21.1 with an older JEI, the place button on a smithing
   table stays after it fills the table, instead of vanishing under the cursor and filling the log
   with errors. It also counts what you hold in the last hotbar slot.

@@ -27,8 +27,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 // The place button, drawn where the craftable filter sits while browsing. It shows only for recipes
-// the open screen can take, and greys out while placing would not work. What it shows is asked of
-// the placer once a tick and whenever the shown recipe changes, never more than that.
+// the open screen can take, and greys out and says why while placing would not work. What it shows is
+// asked of the placer once a tick and whenever the shown recipe changes, never more than that.
 final class PlaceControl
 {
     private static final WidgetSprites SPRITES = new WidgetSprites(
@@ -46,7 +46,8 @@ final class PlaceControl
     private RecipePlacer placer = null;
     private IRecipeLayoutDrawable<?> shown = null;
     private boolean stale = true;
-    private List<Component> refusal = List.of();
+    List<Component> refusal = List.of();
+    private Set<IRecipeSlotView> missing = Set.of();
     // The recipe whose greyed button was clicked, to mark what it is missing.
     private IRecipeLayoutDrawable<?> marked = null;
 
@@ -86,6 +87,7 @@ final class PlaceControl
         if (!button.visible)
             return;
         button.active = placer.canPlace(recipe);
+        missing = button.active ? Set.of() : placer.missing(recipe);
         List<Component> why = button.active ? List.of() : placer.refusal(recipe);
         if (!why.equals(refusal))
         {
@@ -121,12 +123,13 @@ final class PlaceControl
 
     boolean marks(IRecipeLayoutDrawable<?> recipe)
     {
-        return recipe == marked && recipe == shown && button.visible;
+        return recipe == shown && button.visible
+                && (recipe == marked || button.isHovered() && !button.active);
     }
 
     Set<IRecipeSlotView> missing(IRecipeLayoutDrawable<?> recipe)
     {
-        return marks(recipe) ? placer.missing(recipe) : Set.of();
+        return marks(recipe) ? missing : Set.of();
     }
 
     void showMissing(GuiGraphics graphics, IRecipeLayoutDrawable<?> recipe, int mouseX, int mouseY)

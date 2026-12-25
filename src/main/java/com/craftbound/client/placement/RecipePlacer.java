@@ -24,7 +24,7 @@ public interface RecipePlacer
 
     void place(IRecipeLayoutDrawable<?> layout, boolean placeAll);
 
-    // The inputs to mark after a click on the greyed button.
+    // The inputs to mark while the greyed button is hovered, and after a click on it.
     default Set<IRecipeSlotView> missing(IRecipeLayoutDrawable<?> layout)
     {
         return Set.of();
@@ -36,7 +36,7 @@ public interface RecipePlacer
         return List.of();
     }
 
-    // Drawn over the shown recipe, in its own coordinates, after a click on the greyed button.
+    // Drawn over the shown recipe, in its own coordinates, while its missing inputs are marked.
     default void showMissing(GuiGraphics graphics, IRecipeLayoutDrawable<?> layout, int mouseX, int mouseY)
     {
     }

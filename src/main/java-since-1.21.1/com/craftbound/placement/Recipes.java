@@ -30,6 +30,12 @@ public final class Recipes
         return List.of(recipe.getResultItem(level.registryAccess()));
     }
 
+    // Special recipes (firework variants, leather dyeing) declare none, so there is nothing to place.
+    public static boolean hasIngredients(Recipe<?> recipe)
+    {
+        return !recipe.isSpecial();
+    }
+
     public static boolean fitsMenu(RecipeBookMenu menu, Recipe<?> recipe)
     {
         return recipe.canCraftInDimensions(menu.getGridWidth(), menu.getGridHeight());

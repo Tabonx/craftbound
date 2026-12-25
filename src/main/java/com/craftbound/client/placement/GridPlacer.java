@@ -21,9 +21,12 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.item.Item;
@@ -50,7 +53,7 @@ public final class GridPlacer implements RecipePlacer
     @Override
     public boolean canPlace(IRecipeLayoutDrawable<?> layout)
     {
-        return placeable(layout).filter(this::canPlace).isPresent();
+        return placeable(layout).filter(recipe -> refusal(recipe).isEmpty()).isPresent();
     }
 
     @Override
@@ -65,8 +68,7 @@ public final class GridPlacer implements RecipePlacer
     @Override
     public Set<IRecipeSlotView> missing(IRecipeLayoutDrawable<?> layout)
     {
-        var player = Minecraft.getInstance().player;
-        if (player == null)
+        if (placeable(layout).flatMap(this::refusal).filter(PlaceRefusal.MISSING_ITEMS::equals).isEmpty())
             return Set.of();
 
         List<IRecipeSlotView> inputs = layout.getRecipeSlotsView().getSlotViews(RecipeIngredientRole.INPUT).stream()
@@ -77,21 +79,34 @@ public final class GridPlacer implements RecipePlacer
                         view.getItemStacks().map(ItemStack::getItem).distinct().toList(),
                         view.getItemStacks().findFirst().map(ItemStack::getCount).orElse(1)))
                 .toList();
-        return MissingInputs.of(slots, PlayerItems.counts(PlayerItems.craftingPool(player, menu))).stream()
+        List<ItemStack> pool = PlayerItems.craftingPool(Minecraft.getInstance().player, menu).stream()
+                .filter(GridPlacer::usable)
+                .toList();
+        return MissingInputs.of(slots, PlayerItems.counts(pool)).stream()
                 .map(inputs::get)
                 .collect(Collectors.toSet());
     }
 
-    // The vanilla recipe behind a shown layout, if this menu can place it. Gated on the layout's
-    // own category, so only the plain crafting or furnace-family tab offers placement: Create shows
-    // ordinary crafting recipes under its own "Automatic Shaped Crafting" tab as well, and there
-    // the recipe is meant for a mechanical crafter, not for the grid.
+    // Vanilla's placement passes over the others.
+    private static boolean usable(ItemStack stack)
+    {
+        return !stack.isDamaged() && !stack.isEnchanted() && !stack.has(DataComponents.CUSTOM_NAME);
+    }
+
+    // The vanilla recipe behind a shown layout, if this menu can place it. The inventory also answers for
+    // one too large for its grid, to say so. Gated on the layout's own category, so only the plain
+    // crafting or furnace-family tab offers placement: Create shows ordinary crafting recipes under its
+    // own "Automatic Shaped Crafting" tab as well, and there the recipe is meant for a mechanical
+    // crafter, not for the grid.
     private Optional<RecipeHolder<?>> placeable(IRecipeLayoutDrawable<?> layout)
     {
         if (!isMenuCategory(layout.getRecipeCategory()))
             return Optional.empty();
 
-        return layout.getRecipe() instanceof RecipeHolder<?> recipe && RecipePlacement.canPlace(menu, recipe)
+        return layout.getRecipe() instanceof RecipeHolder<?> recipe
+                && (menu instanceof InventoryMenu
+                        ? RecipePlacement.takes(menu, recipe)
+                        : RecipePlacement.canPlace(menu, recipe))
                 ? Optional.of(recipe)
                 : Optional.empty();
     }
@@ -125,42 +140,21 @@ public final class GridPlacer implements RecipePlacer
         };
     }
 
-    private boolean canPlace(RecipeHolder<?> recipe)
-    {
-        LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && refusal(player, recipe).isEmpty()
-                && RecipePlacement.available(player, menu).canCraft(recipe.value(), null);
-    }
-
     @Override
     public List<Component> refusal(IRecipeLayoutDrawable<?> layout)
     {
+        return placeable(layout).flatMap(this::refusal)
+                .map(refusal -> List.<Component>of(Component.translatable("craftbound.recipebook.place"),
+                        Component.translatable(refusal.key).withStyle(ChatFormatting.RED)))
+                .orElse(List.of());
+    }
+
+    private Optional<PlaceRefusal> refusal(RecipeHolder<?> recipe)
+    {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null)
-            return List.of();
-        return placeable(layout).flatMap(recipe -> refusal(player, recipe)).stream()
-                .<Component>map(Component::translatable)
-                .toList();
-    }
-
-    private Optional<String> refusal(LocalPlayer player, RecipeHolder<?> recipe)
-    {
-        return refusal(PlacementAccess.of(player.getDoLimitedCrafting(), VanillaPlacement.knows(player, recipe)),
-                ServerSupport.installed());
-    }
-
-    // Why the server would leave the grid empty, as it answers nothing itself. Only Craftbound's
-    // lends a recipe.
-    static Optional<String> refusal(PlacementAccess access, boolean craftboundOnServer)
-    {
-        return switch (access)
-        {
-            case PLACE -> Optional.empty();
-            case REFUSE -> Optional.of("craftbound.recipebook.place.limited");
-            case PLACE_WITH_TEMPORARY_GRANT -> craftboundOnServer
-                    ? Optional.empty()
-                    : Optional.of("craftbound.recipebook.place.server");
-        };
+        return PlaceRefusal.of(RecipePlacement.canPlace(menu, recipe),
+                PlacementAccess.of(player.getDoLimitedCrafting(), VanillaPlacement.knows(player, recipe)),
+                ServerSupport.installed(), RecipePlacement.available(player, menu).canCraft(recipe.value(), null));
     }
 
     // A server without Craftbound cannot take our packet, so it is asked with vanilla's.
