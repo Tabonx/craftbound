@@ -11,13 +11,14 @@ public final class CraftableTracker<T>
     private Supplier<Set<T>> source = null;
     private IntSupplier version = () -> 0;
     private Set<T> craftable = Set.of();
-    private int seen = -1;
+    // Null until the first read of what is bound.
+    private Integer seen = null;
 
     public void bind(Supplier<Set<T>> source, IntSupplier version)
     {
         this.source = source;
         this.version = version;
-        seen = -1;
+        seen = null;
     }
 
     public boolean bound()
@@ -26,17 +27,19 @@ public final class CraftableTracker<T>
     }
 
     // Whether what can be made changed. A stock keeper is sent its stock every second, mostly
-    // unchanged, and refiltering on each would shuffle the grid for nothing.
+    // unchanged, and refiltering on each would shuffle the grid for nothing. The first read after a
+    // bind always counts: the grid may still list what the binding before it could make.
     public boolean refresh()
     {
         if (source == null)
             return false;
+        boolean first = seen == null;
         int current = version.getAsInt();
-        if (current == seen)
+        if (!first && current == seen)
             return false;
         seen = current;
         Set<T> fresh = source.get();
-        if (fresh.equals(craftable))
+        if (!first && fresh.equals(craftable))
             return false;
         craftable = fresh;
         return true;
