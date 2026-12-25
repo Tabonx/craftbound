@@ -43,6 +43,8 @@
 - The chat key (T) puts the cursor into the book's search, as in vanilla's recipe book.
 - The book's pages now go round, for the arrows and the mouse wheel alike: past the last page comes
   the first, as in JEI.
+- In a window too narrow for both, where the book covers the screen, placing a recipe now closes the
+  book to show the filled grid, and Esc closes only the book, as in vanilla.
 - Items hidden in JEI no longer show in the book either.
 - Filling the crafting grid from the book no longer teaches the player the recipe in the vanilla
   recipe book. With the `doLimitedCrafting` game rule on, the book only fills the grid with

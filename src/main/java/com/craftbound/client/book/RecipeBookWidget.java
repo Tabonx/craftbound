@@ -43,6 +43,7 @@ public final class RecipeBookWidget extends LooseWidget
     private static final int STRETCH_Y = 80;
 
     final BookState state;
+    private final Runnable placed;
     private final CraftableTracker<Item> craftable = new CraftableTracker<>();
     final PlaceControl place = new PlaceControl();
     final BrowsePanel browse;
@@ -57,10 +58,12 @@ public final class RecipeBookWidget extends LooseWidget
     // The key that focused the search also types its letter, which does not belong in it.
     private boolean skipsLetter = false;
 
-    public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog)
+    // `placed` runs once a recipe went into the screen.
+    public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog, Runnable placed)
     {
         super(0, 0, BookGeometry.WIDTH, BookGeometry.HEIGHT, Component.translatable("craftbound.recipebook.title"));
         this.state = state;
+        this.placed = placed;
         browse = new BrowsePanel(session, state, craftable, catalog, this::open);
         recipe = new RecipePanel(state.recipes, catalog, place, this::showRecipes, this::back);
         backButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, BACKWARD_SPRITES,
@@ -193,6 +196,8 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (button == 1 || !Input.shiftDown() || !place.quickPlace(item))
             showRecipes(item, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT);
+        else
+            placed.run();
     }
 
     @Override
@@ -277,7 +282,11 @@ public final class RecipeBookWidget extends LooseWidget
         if (browse.clickVariants(mouseX, mouseY, button))
             return true;
         if (place.click(mouseX, mouseY, button))
+        {
+            if (place.button.active)
+                placed.run();
             return true;
+        }
 
         BookPanel panel = panel();
         if (railClicked(panel, mouseX, mouseY, button))

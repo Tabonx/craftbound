@@ -1,4 +1,5 @@
-# Too narrow for both, the book covers the inventory and carries the toggle that uncovers it.
+# Too narrow for both, the book covers the inventory and carries the toggle that uncovers it. So do
+# Escape and placing a recipe, as in vanilla.
 size 640 480 2
 /give @s minecraft:oak_log 4
 open inventory
@@ -11,3 +12,22 @@ hover search
 screenshot open
 click toggle
 expect book closed
+
+click toggle
+click search
+press escape
+expect book closed
+expect screen InventoryScreen
+click toggle
+click entry:minecraft:oak_planks
+click place
+expect book closed
+expect slot:1 minecraft:oak_log
+screenshot placed
+click toggle
+click back
+click entry:minecraft:oak_planks shift
+expect book closed
+expect slot:1 4 minecraft:oak_log
+press escape
+expect screen none
