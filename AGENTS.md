@@ -44,9 +44,9 @@ A file outside `client/` growing a third conditional wants a facade. A class tha
 
 Adding a version:
 1. Add it to `versions(...)` in `settings.gradle`, and copy the nearest `versions/<version>/gradle.properties`, updating every dependency it names.
-2. `./gradlew "Set active project to <version>"` and compile, resolving errors in the order above.
-3. Add it to `publish_minecraft_versions` for the jar that should claim it.
-4. `./gradlew buildAll`, then `Reset active project` before committing.
+2. Name it in its own `publish_minecraft_versions`, without which nothing builds.
+3. `./gradlew :<version>:compileJava`, resolving errors in the order above. It needs no switching of the active project.
+4. `./gradlew buildAll`.
 5. Run `scripts/scenes -v <version> run`. `buildAll` checks that the target of every mixin exists, not that the mixin applies.
 
 Build and publish against released loader versions. Where a dependency lags behind one, add a `_jei_runtime` style property and reach for it with a Gradle flag when running the game, rather than pinning what ships.
