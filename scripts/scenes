@@ -5,12 +5,13 @@ cd -P "$(dirname "$0")/.."
 
 usage() {
     cat <<'USAGE'
-Usage: scripts/scenes [-v <minecraft version>] [-m] [-x <scene>] [-b <commit>] <command>
+Usage: scripts/scenes [-v <minecraft version>] [-m] [-x <scene>] [-b <commit>] [-n] <command>
 
   -v   play on this Minecraft version, 1.21.1 by default, or on `all` of them
   -m   with the other mods the version names in scene_mods
   -x   without this scene, can be given more than once
   -b   compare with this commit instead of the one the branch left main at
+  -n   play scenes that commit does not have on it too
 
   run [scene...]       play the named scenes, or all of them, each in a fresh world
   compare [scene...]   play them before and after your changes and show the pictures that differ
@@ -28,15 +29,17 @@ trap 'exec >&- 2>&-; wait $printer || true' EXIT
 
 version=1.21.1
 base=
+new_too=
 options=()
 excluded=()
 flags=(--console=plain --quiet)
-while getopts v:mx:b: option; do
+while getopts v:mx:b:n option; do
     case $option in
         v) version=$OPTARG ;;
         m) options+=(-m); flags+=(-PsceneMods) ;;
         x) excluded+=("$OPTARG") ;;
         b) base=$OPTARG ;;
+        n) new_too=1 ;;
         *) usage ;;
     esac
 done
@@ -107,21 +110,31 @@ check_out_base() {
 # The scenes among the files given to it.
 scene_names() { sed -nE 's|^scenes/([^/]+)\.scene$|\1|p; s|^scenes/stages/([^/]+)\.stage$|tour/\1|p'; }
 
-# The log says how each scene of the commit went, so one it has a verdict for is not played again.
-verdict_of() { [[ -f $2 ]] && grep -E "^(ok|FAILED|skipped) +$1( |$)" "$2"; }
+# How a scene went the last time, by the log.
+verdict_of() { [[ -f $2 ]] && grep -E "^(ok|FAILED|skipped) +$1( |$)" "$2" | tail -1; }
 
-# The pictures from before. A scene that commit does not have yet has nothing to compare with.
+listed() { grep -qxF -- "$1" <<<"$2"; }
+
+# The pictures from before, made once for each scene unless it failed. A scene that commit does not have
+# has nothing to compare with, or with -n is played there as it is now.
 play_base() {
-    local before=$1 source=$baselines/$base/source scene known wanted=() missing=()
+    local before=$1 source=$baselines/$base/source scene file known wanted=() missing=()
     local log=$before.log
     shift
     mkdir -p "$before"
     known=$(git ls-tree -r --name-only "$base" scenes/ | scene_names)
-    for scene in ${@:-$known}; do
-        ! grep -qxF "$scene" <<<"$known" || wanted+=("$scene")
+    for scene in ${@:-$scenes}; do
+        if ! listed "$scene" "$known"; then
+            [[ -n $new_too ]] || { rm -rf "${before:?}/$scene"; continue; }
+            missing+=("$scene")
+        elif ! verdict_of "$scene" "$log" | grep -qE '^(ok|skipped)'; then
+            missing+=("$scene")
+        fi
+        wanted+=("$scene")
     done
-    for scene in ${wanted[@]+"${wanted[@]}"}; do
-        verdict_of "$scene" "$log" >/dev/null || missing+=("$scene")
+    # All of them, as a new scene may start from a new stage.
+    [[ -z $new_too ]] || for file in scenes/*.scene scenes/stages/*.stage; do
+        listed "$(scene_names <<<"$file")" "$known" || cmp -s "$file" "$source/$file" || cp "$file" "$source/$file"
     done
     if [[ ${#missing[@]} -gt 0 ]]; then
         (cd "$source" && exec scripts/scenes -v "$version" ${options[@]+"${options[@]}"} run "${missing[@]}") \
@@ -135,6 +148,7 @@ play_base() {
                 exit 1
             }
         done
+        (cd "$before" && rm -rf "${missing[@]}")
         cp -R "$source/$output/." "$before"
         cat "$log.part" >>"$log"
     fi
@@ -151,7 +165,7 @@ play_everywhere() {
     for each in versions/*/; do
         each=$(basename "$each")
         versions+=("$each")
-        scripts/scenes -v "$each" ${options[@]+"${options[@]}"} ${base:+-b "$base"} "$@" >"$logs/$each" 2>&1 &
+        scripts/scenes -v "$each" ${options[@]+"${options[@]}"} ${base:+-b "$base"} ${new_too:+-n} "$@" >"$logs/$each" 2>&1 &
         pids+=($!)
         stop_together "${pids[@]}"
         while [[ -n ${BUILD_SLOT_HELD:-} ]] && kill -0 $! 2>/dev/null; do sleep 1; done
@@ -173,7 +187,7 @@ running() { [[ -f $live/ready ]] && kill -0 "$(<"$live/ready")" 2>/dev/null; }
 if [[ $command == run || $command == compare ]]; then
     scenes=$(ls scenes/*.scene scenes/stages/*.stage | scene_names)
     for scene in "$@" ${excluded[@]+"${excluded[@]}"}; do
-        grep -qxF -- "$scene" <<<"$scenes" || { echo "There is no scene '$scene'." >&2; exit 2; }
+        listed "$scene" "$scenes" || { echo "There is no scene '$scene'." >&2; exit 2; }
     done
     if [[ ${#excluded[@]} -gt 0 ]]; then
         set -- $(printf '%s\n' "${@:-$scenes}" | grep -vxF "$(printf '%s\n' "${excluded[@]}")")

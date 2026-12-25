@@ -25,7 +25,7 @@ down. Do not put `build-slot` in front of `-v all`: its games would then take tu
 each picture that differs as a before and after pair in `versions/<version>/build/scene-changes/`. Look
 at every pair: one you did not expect is a bug. `-b <commit>` picks another commit to compare with, and
 its pictures are kept for the next time. Name scenes to compare just those, or leave one out with
-`-x <scene>`.
+`-x <scene>`. `-n` plays your new scenes with the code from before too, for a picture of what they change.
 
 Pictures of the same code are the same. Animations, icons that take turns and the player's hand are held
 still, and the client ticks five times as fast as it should. A new clock in the book needs a mixin beside
