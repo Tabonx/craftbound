@@ -1,0 +1,16 @@
+# What the player puts into the grid by hand is still theirs, what is on the cursor is not.
+/give @s minecraft:oak_log 2
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks craftable
+click slot:36
+expect entry:minecraft:oak_planks uncraftable
+click slot:1
+expect entry:minecraft:oak_planks craftable
+screenshot in-grid
+click filter
+expect entry:minecraft:oak_planks
+click slot:1
+expect-not entry:*
+screenshot on-cursor

@@ -1,0 +1,12 @@
+# A filtered book opened again lists what can be made now, not what could be when it was closed.
+/give @s minecraft:oak_log
+open inventory
+clear
+click toggle
+click filter
+expect entry:minecraft:oak_planks
+click toggle
+/clear @s
+click toggle
+expect-not entry:*
+screenshot nothing-left

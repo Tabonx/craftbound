@@ -58,6 +58,18 @@ class CraftableTrackerTest
     }
 
     @Test
+    void theFirstReadAfterABindIsAChangeEvenWithNothingToMake()
+    {
+        craftable = Set.of();
+        CraftableTracker<String> tracker = bound();
+        assertTrue(tracker.refresh());
+        assertFalse(tracker.refresh());
+
+        tracker.bind(() -> craftable, () -> version);
+        assertTrue(tracker.refresh());
+    }
+
+    @Test
     void reloadReadsAtOnceAndCatchesUpWithTheVersion()
     {
         CraftableTracker<String> tracker = bound();

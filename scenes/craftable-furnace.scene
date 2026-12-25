@@ -1,0 +1,15 @@
+# A number key moves an item between the hotbar and a furnace, which keeps what it holds.
+/give @s minecraft:raw_iron 2
+/give @s minecraft:furnace
+/setblock 0 -60 2 minecraft:furnace
+use 0 -60 2
+clear
+click toggle
+expect entry:minecraft:iron_ingot craftable
+hover slot:0
+press 1
+expect slot:0 minecraft:raw_iron
+expect entry:minecraft:iron_ingot uncraftable
+screenshot in-furnace
+press 1
+expect entry:minecraft:iron_ingot craftable

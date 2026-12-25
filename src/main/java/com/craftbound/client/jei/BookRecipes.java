@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IScalableDrawable;
-import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.IFocusFactory;
@@ -126,7 +125,7 @@ public final class BookRecipes
         IIngredientManager manager = runtime.getIngredientManager();
         List<List<ITypedIngredient<?>>> slots = layout.getRecipeSlotsView()
                 .getSlotViews(RecipeIngredientRole.INPUT).stream()
-                .map(IRecipeSlotView::getAllIngredientsList)
+                .map(slot -> slot.getAllIngredients().toList())
                 .toList();
         HeldFocus.Narrowing<ITypedIngredient<?>> narrowing = HeldFocus.of(slots,
                 typed -> gate.hasInput(BookIngredient.unlockKey(manager, typed), BookIngredient.itemIdOf(typed)));
