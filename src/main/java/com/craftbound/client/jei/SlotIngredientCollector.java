@@ -33,6 +33,7 @@ final class SlotIngredientCollector implements IRecipeLayoutBuilder
     private final IIngredientManager manager;
     private final IPlatformFluidHelper<?> fluids;
     private final List<IngredientSlot> inputs = new ArrayList<>();
+    private final List<IngredientSlot> catalysts = new ArrayList<>();
     private final List<IngredientSlot> outputs = new ArrayList<>();
     private final List<IngredientSlot> invisibleOutputs = new ArrayList<>();
 
@@ -42,9 +43,13 @@ final class SlotIngredientCollector implements IRecipeLayoutBuilder
         this.fluids = fluids;
     }
 
+    // A recipe that lists no inputs, such as buds growing on Budding Quartz, comes from its catalysts.
+    // Beside inputs they are left out: a category is gated on its machines already.
     List<InputSlot> inputSlots()
     {
-        return inputs.stream().map(this::toInputSlot).toList();
+        return inputs.isEmpty()
+                ? catalysts.stream().map(this::toInputSlot).map(InputSlot::asCatalyst).toList()
+                : inputs.stream().map(this::toInputSlot).toList();
     }
 
     // A fluid's bucket is folded in with the items, so having one in hand also satisfies the slot.
@@ -99,7 +104,8 @@ final class SlotIngredientCollector implements IRecipeLayoutBuilder
         {
             case INPUT -> inputs.add(slot);
             case OUTPUT -> outputs.add(slot);
-            default -> { } // catalysts are gated per category, render-only slots are decoration
+            case CATALYST -> catalysts.add(slot);
+            case RENDER_ONLY -> { }
         }
         return slot;
     }

@@ -169,6 +169,11 @@ in hand means no mixing tab and no mixing recipes anywhere.
   unlocked. Showing a recipe early is recoverable; hiding one forever is not. What such a recipe
   makes is read from JEI's own layout of it instead and kept as the index's `unjudgedOutputs`,
   which are always unlocked, so an item whose only recipe is unreadable still reaches the grid.
+- **A recipe that lists no inputs is judged on its catalysts.** AE2's quartz buds grow on budding
+  quartz, which it lists only as a catalyst, and counted as unlocked from the start. A catalyst no
+  recipe makes is left unjudged: it is often a block that cannot be picked up, such as budding
+  amethyst, and would hide the recipe forever. Beside inputs a catalyst never counts, since the
+  category is gated on its machines already.
 
 ### Requirements a category hides
 Create's basin recipes need a heat source under the basin, but `BasinCategory` paints that in

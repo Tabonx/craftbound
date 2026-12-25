@@ -60,12 +60,7 @@ public record RecipeIndex(Map<String, Map<Object, RecipeNode>> byCategory,
         byCategory.values().forEach(nodes -> nodes.values().forEach(node ->
         {
             Set<UnlockKey> keys = new HashSet<>();
-            for (InputSlot slot : node.inputSlots())
-            {
-                slot.items().forEach(item -> keys.add(UnlockKey.ofItem(item)));
-                keys.addAll(slot.fluids());
-                keys.addAll(slot.variants());
-            }
+            node.inputSlots().forEach(slot -> slot.keys().forEach(keys::add));
             keys.forEach(key -> usedBy.computeIfAbsent(key, unused -> new ArrayList<>()).add(node));
         }));
         return usedBy;

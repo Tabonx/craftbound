@@ -96,6 +96,23 @@ class UnlocksTest
 
     // A water bottle is a minecraft:potion too, yet a slot asking for a Potion of Strength wants
     // that potion and nothing else.
+    // AE2's quartz buds grow on Budding Quartz, which it lists as nothing but a catalyst.
+    @Test
+    void aCatalystSomeRecipeMakesIsAGate()
+    {
+        List<InputSlot> budding = List.of(items("ae2:flawless_budding_quartz", "ae2:damaged_budding_quartz").asCatalyst());
+        Set<UnlockKey> produced = Set.of(key("item|ae2:damaged_budding_quartz"));
+
+        assertFalse(Unlocks.inputsSatisfied(STRICT, budding, Set.of(), Set.of(), produced));
+        assertTrue(Unlocks.inputsSatisfied(STRICT, budding, obtained("ae2:flawless_budding_quartz"), Set.of(), produced));
+    }
+
+    @Test
+    void aCatalystNothingMakesIsNotAGate()
+    {
+        assertTrue(satisfied(STRICT, List.of(items("minecraft:budding_amethyst").asCatalyst()), Set.of()));
+    }
+
     @Test
     void aVariantSlotWantsThatVariant()
     {

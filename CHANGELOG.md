@@ -71,6 +71,8 @@
   hiding behind it.
 - Tabs a mod draws on the right of its screen, such as Mekanism's, now stay in the window while the
   book is open.
+- With Applied Energistics 2, a new player's book no longer starts out listing certus quartz buds.
+  A recipe that uses nothing up now unlocks with what it works on, budding quartz in this case.
 
 ## 0.1.8
 

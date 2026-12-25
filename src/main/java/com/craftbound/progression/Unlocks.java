@@ -66,8 +66,13 @@ public final class Unlocks
     // satisfy the slot without turning an ungateable one (water) into a gate. A fluid nothing makes
     // and no bucket carries cannot be had at all, a Potion of Luck's for one, so its slot is judged
     // and never satisfied. Everything else is judged on its items.
+    //
+    // A catalyst is often a block that stands in the world and cannot be picked up, a Budding Amethyst
+    // for one, so it is judged only where some recipe makes it.
     private static boolean judgeable(InputSlot slot, Set<UnlockKey> producedKeys)
     {
+        if (slot.catalyst() && slot.keys().noneMatch(producedKeys::contains))
+            return false;
         if (slot.fluids().isEmpty())
             return !slot.items().isEmpty() || !slot.variants().isEmpty();
         return slot.items().isEmpty() || slot.fluids().stream().anyMatch(producedKeys::contains);
