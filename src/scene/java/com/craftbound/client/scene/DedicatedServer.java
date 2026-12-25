@@ -76,7 +76,8 @@ final class DedicatedServer
         Files.writeString(FOLDER.resolve("eula.txt"), "eula=true");
         Files.write(FOLDER.resolve("server.properties"), List.of(
                 "server-ip=" + HOST, "server-port=" + PORT, "online-mode=false",
-                "level-type=minecraft\\:flat", "generate-structures=false", "view-distance=2", "simulation-distance=5",
+                "level-type=minecraft\\:flat", "generate-structures=false", "difficulty=peaceful",
+                "view-distance=2", "simulation-distance=5",
                 "enable-rcon=true", "rcon.port=" + RCON_PORT, "rcon.password=" + password));
         process = new ProcessBuilder("bash", "-c", UNTIL_INPUT_ENDS, script.toString())
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start();
