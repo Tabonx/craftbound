@@ -71,6 +71,13 @@ class SideAreasTest
         assertEquals(SideAreas.NONE, of(new Rect(WINDOW - 160, 0, 160, 96)));
     }
 
+    // Vanilla's warning about chat on an unsecured server is wider than the screen is from its left edge.
+    @Test
+    void aToastWiderThanTheScreenIsNotTheScreens()
+    {
+        assertEquals(SideAreas.NONE, of(new Rect(LEFT - 20, 0, WINDOW - LEFT + 20, 64)));
+    }
+
     @Test
     void theBooksOwnWidgetsAreNotTheScreens()
     {
