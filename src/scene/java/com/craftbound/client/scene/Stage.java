@@ -35,7 +35,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -78,8 +81,14 @@ final class Stage
     // Peaceful from the start, or a slime is there before the first command.
     static void enterWorld(String name)
     {
-        GAME.createWorldOpenFlows().createFreshLevel(name,
-                MinecraftServer.DEMO_SETTINGS.withDifficulty(Difficulty.PEACEFUL),
+        LevelSettings settings = MinecraftServer.DEMO_SETTINGS.withDifficulty(Difficulty.PEACEFUL);
+        // These versions copy settings without copying their game rules, so a rule would outlive its world.
+        //? if >=1.21.4 <1.21.8 {
+        /*settings = new LevelSettings(settings.levelName(), settings.gameType(), settings.hardcore(),
+                settings.difficulty(), settings.allowCommands(), new GameRules(FeatureFlags.DEFAULT_FLAGS),
+                settings.getDataConfiguration());
+        *///?}
+        GAME.createWorldOpenFlows().createFreshLevel(name, settings,
                 new WorldOptions(0, false, false), Stage::flat, Screens.current());
     }
 
