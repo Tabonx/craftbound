@@ -31,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 record ScreenProbe(List<String> state, List<Element> elements)
 {
     private static final String EMPTY = "empty";
+    private static final String TOOLTIP = "tooltip";
 
     static ScreenProbe read()
     {
@@ -52,6 +53,8 @@ record ScreenProbe(List<String> state, List<Element> elements)
     private void addPopups()
     {
         var game = Minecraft.getInstance();
+        if (!TooltipProbe.shown().isEmpty())
+            state.add(TOOLTIP + " " + TooltipProbe.shown());
         if (game.getToasts().getToast(RecipeUnlockToast.class, Toast.NO_TOKEN) != null)
             state.add("toast recipes unlocked");
         if (game.getToasts().getToast(BookUpgradeToast.class, Toast.NO_TOKEN) != null)
@@ -153,10 +156,12 @@ record ScreenProbe(List<String> state, List<Element> elements)
                 .orElseThrow(() -> new SceneFailure("nothing on screen is named '" + name + "'"));
     }
 
-    // An element by name whose label holds every further word, or a whole line of the state.
+    // An element by name whose label holds every further word, the tooltip likewise, or a whole line of the state.
     boolean shows(List<String> words)
     {
         return state.contains(String.join(" ", words))
+                || words.get(0).equals(TOOLTIP) && state.stream().anyMatch(line -> line.startsWith(TOOLTIP)
+                        && words.stream().skip(1).allMatch(line::contains))
                 || elements.stream().anyMatch(element -> element.goesBy(words.get(0))
                         && words.stream().skip(1).allMatch(element::says));
     }

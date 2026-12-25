@@ -15,6 +15,7 @@ clear
 click entry:minecraft:furnace
 expect place disabled
 hover place
+expect tooltip "recipes you have unlocked"
 screenshot refused
 /recipe give @s minecraft:furnace
 expect place enabled

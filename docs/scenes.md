@@ -104,6 +104,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `wait <ticks>` | Waits. Prefer `expect`. |
 | `clear` | Clears toasts and chat. |
 | `expect <element> [words...]` | Waits until the element shows, with every word in its label. |
+| `expect tooltip "<text>"` | Waits until a tooltip with this text shows. Its lines are joined with spaces. |
 | `expect <state>` | Waits until the state has exactly this line, such as `page 1/2`. How many pages there are depends on the version and the mods, `on page 2` and `on last page` do not. |
 | `expect-not ...` | Waits until it does not. A toast must not be there at once. |
 | `check` | Checks the layout, as `screenshot` does. |
