@@ -55,6 +55,7 @@ final class Stage
     private static final Minecraft GAME = Minecraft.getInstance();
     private static final double REACH = 3;
 
+    static final int UNLIMITED_FRAMES = 260;
     static final String ANY_VERSION = "[0,)";
 
     // The versions are a Maven range.
@@ -235,6 +236,11 @@ final class Stage
     static int scale()
     {
         return (int) GAME.getWindow().getGuiScale();
+    }
+
+    static void frameRate(int frames)
+    {
+        GAME.options.framerateLimit().set(frames);
     }
 
     static void clearMessages()
