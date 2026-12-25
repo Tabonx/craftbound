@@ -53,7 +53,7 @@ public final class BookUpgradeEvents
     private static DeathOutcome outcomeFor(ServerPlayer player)
     {
         return BookUpgrade.onDeath(player.getData(CraftboundAttachments.BOOK_UPGRADED),
-                ServerLevels.of(player).getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY));
+                player.isSpectator() || ServerLevels.of(player).getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY));
     }
 
     private BookUpgradeEvents() {}
