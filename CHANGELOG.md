@@ -16,7 +16,9 @@
 - The book's search now understands JEI's search syntax: `@create` lists one mod's items,
   `#logs` searches tags, `$fuel` searches tooltips, `-oak` leaves matches out, and `iron|gold`
   finds either. JEI's search settings apply to these searches too. They show only the matching
-  items, not also what they are used to make. Searching by name works as before.
+  items, not also what they are used to make.
+- Searching the book by name now works word by word, as in JEI: `planks oak` finds Oak Planks, a
+  space at the end no longer hides everything, and quotes search for an exact phrase.
 - Items hidden in JEI no longer show in the book either.
 - Filling the crafting grid from the book no longer teaches the player the recipe in the vanilla
   recipe book. With the `doLimitedCrafting` game rule on, the book only fills the grid with

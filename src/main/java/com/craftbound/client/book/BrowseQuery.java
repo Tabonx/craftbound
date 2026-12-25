@@ -55,8 +55,10 @@ public record BrowseQuery(BrowseTab tab, String text, boolean craftableOnly)
     private <T> List<T> searched(Catalog<T> catalog, List<T> source)
     {
         boolean plain = SearchSyntax.isPlainName(text);
-        String needle = text.toLowerCase(Locale.ROOT);
-        Predicate<T> matches = plain ? item -> catalog.named(item, needle) : catalog.jeiMatches(text);
+        List<String> words = SearchSyntax.words(text.toLowerCase(Locale.ROOT));
+        Predicate<T> matches = plain
+                ? item -> words.stream().allMatch(word -> catalog.named(item, word))
+                : catalog.jeiMatches(text);
         Predicate<T> made = plain
                 ? catalog.madeFrom(catalog.searchable().stream().filter(matches).toList())
                 : item -> false;

@@ -14,3 +14,10 @@ type "plank"
 expect search "plank"
 expect-not entry:minecraft:iron_block
 screenshot search
+# Every word has to be in the name, in any order, and a space at the end changes nothing.
+click search right
+click search
+type "planks oak "
+expect entry:minecraft:oak_planks
+expect-not entry:minecraft:iron_block
+screenshot words
