@@ -3,6 +3,8 @@ package com.craftbound.client.scene;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -69,6 +71,8 @@ final class DedicatedServer
     private DedicatedServer(Path script, Path log) throws IOException
     {
         this.log = log;
+        awaitFree(PORT);
+        awaitFree(RCON_PORT);
         String password = UUID.randomUUID().toString();
         FileUtils.deleteDirectory(FOLDER.toFile());
         Files.createDirectories(FOLDER.resolve("config"));
@@ -81,8 +85,40 @@ final class DedicatedServer
                 "enable-rcon=true", "rcon.port=" + RCON_PORT, "rcon.password=" + password));
         process = new ProcessBuilder("bash", "-c", UNTIL_INPUT_ENDS, script.toString())
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start();
-        rcon = connect();
-        send(LOGIN, password);
+        try
+        {
+            rcon = connect();
+            send(LOGIN, password);
+        }
+        catch (SceneFailure e)
+        {
+            close();
+            throw e;
+        }
+    }
+
+    // The server before this one holds its ports for a moment after it was killed.
+    private static void awaitFree(int port)
+    {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(GameThread.STEP_SECONDS);
+        while (!isFree(port))
+        {
+            if (System.nanoTime() > deadline)
+                throw new SceneFailure("something else listens on port " + port);
+            GameThread.pause(50);
+        }
+    }
+
+    private static boolean isFree(int port)
+    {
+        try (var probe = new ServerSocket(port, 1, InetAddress.getByName(HOST)))
+        {
+            return true;
+        }
+        catch (IOException e)
+        {
+            return false;
+        }
     }
 
     // RCON is the last thing a server starts, so by then it takes players too.
@@ -102,7 +138,6 @@ final class DedicatedServer
                 GameThread.pause(50);
             }
         }
-        close();
         throw new SceneFailure("the server did not start, see " + log);
     }
 
