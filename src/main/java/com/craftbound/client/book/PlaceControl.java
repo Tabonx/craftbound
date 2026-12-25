@@ -41,7 +41,7 @@ final class PlaceControl
                     .append(Component.translatable("craftbound.recipebook.place.all")
                             .withStyle(ChatFormatting.GRAY)));
 
-    private final ImageButton button;
+    final ImageButton button;
     private Rect area = new Rect(0, 0, 0, 0);
     private RecipePlacer placer = null;
     private IRecipeLayoutDrawable<?> shown = null;

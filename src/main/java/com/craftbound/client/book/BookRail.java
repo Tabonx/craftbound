@@ -37,12 +37,12 @@ public final class BookRail
         Component title();
     }
 
-    private List<? extends Tab> tabs = List.of();
-    private int selected = -1;
-    private int offset = 0;
+    List<? extends Tab> tabs = List.of();
+    int selected = -1;
+    int offset = 0;
     private int x;
     private int y;
-    private RailLayout layout = RailLayout.forHeight(RecipeBookLayout.BOOK_HEIGHT);
+    RailLayout layout = RailLayout.forHeight(RecipeBookLayout.BOOK_HEIGHT);
     private Tab hovered = null;
 
     public void setPosition(int x, int y, int height)
@@ -118,10 +118,9 @@ public final class BookRail
     {
         if (!layout.paged(tabs.size()))
             return 0;
-        if (inRect(mouseX, mouseY, x + TAB_X, y + TAB_TOP, -TAB_X, ARROW_H) && offset > 0)
+        if (upArrow().contains(mouseX, mouseY) && offset > 0)
             return -1;
-        if (inRect(mouseX, mouseY, x + TAB_X, downArrowY(), -TAB_X, ARROW_H)
-                && offset < layout.maxOffset(tabs.size()))
+        if (downArrow().contains(mouseX, mouseY) && offset < layout.maxOffset(tabs.size()))
             return 1;
         return 0;
     }
@@ -147,14 +146,24 @@ public final class BookRail
         return TAB_TOP + (layout.paged(tabs.size()) ? ARROW_H : 0);
     }
 
-    private int tabX(int index)
+    int tabX(int index)
     {
         return x + TAB_X - (index == selected ? TAB_SELECTED_SHIFT : 0);
     }
 
-    private int tabY(int row)
+    int tabY(int row)
     {
         return y + tabTop() + row * TAB_H;
+    }
+
+    Rect upArrow()
+    {
+        return new Rect(x + TAB_X, y + TAB_TOP, -TAB_X, ARROW_H);
+    }
+
+    Rect downArrow()
+    {
+        return new Rect(x + TAB_X, downArrowY(), -TAB_X, ARROW_H);
     }
 
     private int downArrowY()

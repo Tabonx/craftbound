@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 final class VariantsOverlay
 {
     private static final ResourceLocation PANEL = ResourceLocation.withDefaultNamespace("recipe_book/overlay_recipe");
-    private static final int SLOT = 25;
+    static final int SLOT = 25;
     private static final int PADDING_X = 4;
     private static final int PADDING_Y = 5;
 
@@ -24,7 +24,7 @@ final class VariantsOverlay
         void draw(BookIngredient variant, int x, int y);
     }
 
-    private List<BookIngredient> variants = List.of();
+    List<BookIngredient> variants = List.of();
     private int x;
     private int y;
 
@@ -90,12 +90,12 @@ final class VariantsOverlay
         return (variants.size() + columns() - 1) / columns();
     }
 
-    private int slotX(int index)
+    int slotX(int index)
     {
         return x + PADDING_X + SLOT * (index % columns());
     }
 
-    private int slotY(int index)
+    int slotY(int index)
     {
         return y + PADDING_Y + SLOT * (index / columns());
     }

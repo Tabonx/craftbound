@@ -38,12 +38,12 @@ final class BrowsePanel implements BookPanel
 
     private final BookSession session;
     private final BookState state;
-    private final CraftableTracker<Item> craftable;
+    final CraftableTracker<Item> craftable;
     private final BookCatalog catalog;
     private final ObjIntConsumer<BookIngredient> open;
     private final EditBox search;
     private final BookRail rail = new BookRail();
-    private final VariantsOverlay variants = new VariantsOverlay();
+    final VariantsOverlay variants = new VariantsOverlay();
     private List<BrowseTab> tabs = List.of();
     private BookGeometry geometry = BookGeometry.anchored(BookGeometry.WIDTH, 0, BookGeometry.HEIGHT, false);
     private PendingTooltip tooltip = PendingTooltip.NONE;
@@ -130,7 +130,7 @@ final class BrowsePanel implements BookPanel
         variants.close();
     }
 
-    private boolean filtering()
+    boolean filtering()
     {
         return craftable.bound() && session.isFiltering();
     }
@@ -280,7 +280,7 @@ final class BrowsePanel implements BookPanel
     }
 
     // With nothing to check against, no entry is marked as one the player cannot make.
-    private ResourceLocation slotFor(List<BookIngredient> entry)
+    ResourceLocation slotFor(List<BookIngredient> entry)
     {
         boolean canMake = !craftable.bound()
                 || entry.stream().anyMatch(item -> item.item().map(craftable::contains).orElse(false));

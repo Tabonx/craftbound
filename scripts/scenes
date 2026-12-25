@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Plays scenes in a hidden Minecraft client. See docs/scenes.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() {
+    cat <<'USAGE'
+Usage: scripts/scenes [-v <minecraft version>] [-m] <command>
+
+  -v   play on this Minecraft version, 1.21.1 by default
+  -m   with the other mods the version names in scene_mods
+
+  run [scene...]   play the named scenes, or all of them, each in a fresh world
+  start            start a game that stays up and waits for steps
+  do [step...]     play steps in that game, one per argument, or from stdin
+  stop             end that game
+USAGE
+    exit 2
+}
+
+version=1.21.1
+flags=(--console=plain --quiet)
+while getopts v:m option; do
+    case $option in
+        v) version=$OPTARG ;;
+        m) flags+=(-PsceneMods) ;;
+        *) usage ;;
+    esac
+done
+shift $((OPTIND - 1))
+[[ -d versions/$version ]] || { echo "No such version: $version" >&2; exit 2; }
+command=${1:-}
+[[ $# -gt 0 ]] && shift
+
+output=versions/$version/build/scenes
+live=$output/live
+log=versions/$version/build/scenes-live.log
+
+game_log=versions/$version/build/scene-game/logs/latest.log
+broken='mandatory dependencies|installed optional dependencies|pre-loading phase|broken mod state'
+
+# With a mod that does not load, the game loads none, the scene kit that hides the window included.
+# It says so seconds before the window opens, which is when it has to go.
+stop_if_broken() {
+    grep -qsE "$broken" "$game_log" || return 0
+    kill "$1"
+    wait "$1" || true
+    echo "The game cannot load its mods:" >&2
+    grep -E -A 1 "$broken" "$game_log" | head -20 >&2
+    exit 1
+}
+
+running() { [[ -f $live/ready ]] && kill -0 "$(<"$live/ready")" 2>/dev/null; }
+
+case $command in
+    run)
+        ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        names=$(IFS=,; echo "$*")
+        rm -f "$game_log"
+        ./gradlew ":$version:runScenes" ${names:+"-Pscenes=$names"} "${flags[@]}" &
+        gradle=$!
+        trap 'kill $gradle 2>/dev/null' INT TERM
+        while kill -0 $gradle 2>/dev/null; do
+            stop_if_broken $gradle
+            sleep 0.3
+        done
+        wait $gradle
+        ;;
+    start)
+        ! running || { echo "Already running."; exit 0; }
+        mkdir -p "$(dirname "$log")"
+        rm -f "$live/ready" "$game_log"
+        nohup ./gradlew ":$version:runScenes" -PliveScenes "${flags[@]}" >"$log" 2>&1 </dev/null &
+        gradle=$!
+        until running; do
+            kill -0 $gradle 2>/dev/null || { cat "$log" >&2; exit 1; }
+            stop_if_broken $gradle
+            sleep 0.3
+        done
+        echo "Ready."
+        ;;
+    do)
+        running || { echo "No live game, run 'scripts/scenes start' first." >&2; exit 1; }
+        rm -f "$live/response"
+        if [[ $# -gt 0 ]]; then printf '%s\n' "$@"; else cat; fi >"$live/request.part"
+        mv "$live/request.part" "$live/request"
+        until [[ -f $live/response ]]; do
+            running || { echo "The game ended, see $log" >&2; exit 1; }
+            sleep 0.05
+        done
+        cat "$live/response"
+        ! grep -q '^  FAILED' "$live/response"
+        ;;
+    stop)
+        running || { echo "Not running."; exit 0; }
+        echo stop >"$live/request"
+        while running; do sleep 0.2; done
+        ;;
+    *) usage ;;
+esac

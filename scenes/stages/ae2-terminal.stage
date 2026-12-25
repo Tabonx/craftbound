@@ -1,0 +1,7 @@
+# A crafting terminal on a cable with nothing behind it but power, so it crafts from the pockets.
+requires ae2
+/give @s minecraft:oak_planks 32
+/setblock 0 -60 3 ae2:creative_energy_cell
+/setblock 0 -60 2 ae2:cable_bus{cable:{id:"ae2:fluix_glass_cable"},north:{id:"ae2:crafting_terminal"}}
+wait 40
+use 0 -60 2

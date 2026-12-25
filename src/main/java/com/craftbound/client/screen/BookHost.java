@@ -38,7 +38,7 @@ final class BookHost
     private final RecipeBookWidget book;
     private final RecipeBookToggleButton toggle;
     private final Placement placement;
-    private final boolean overlay;
+    final boolean overlay;
     private boolean measured = false;
 
     private BookHost(AbstractContainerScreen<?> screen, RecipeBookWidget book, RecipeBookToggleButton toggle,

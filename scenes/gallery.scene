@@ -1,0 +1,4 @@
+# Every recipe category of every mod in the game, one recipe each, with nothing left to unlock.
+config enabled false
+open inventory
+gallery

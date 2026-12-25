@@ -1,0 +1,14 @@
+# A villager keeps a stock of one chest: the packager reads it and the link and ticker share a network.
+requires create
+/give @s create:stock_ticker
+/give @s minecraft:oak_log
+/give @s minecraft:cobblestone
+/give @s minecraft:iron_ingot
+/give @s minecraft:redstone
+/setblock -2 -60 3 minecraft:chest{Items:[{Slot:0b,id:"minecraft:oak_log",count:64},{Slot:1b,id:"minecraft:oak_planks",count:64},{Slot:2b,id:"minecraft:cobblestone",count:64},{Slot:3b,id:"minecraft:iron_ingot",count:32},{Slot:4b,id:"minecraft:redstone",count:16}]}
+/setblock -2 -59 3 create:packager[facing=up]
+/setblock -2 -58 3 create:stock_link[face=floor]{Freq:[I;1,2,3,4]}
+/setblock 1 -60 2 create:stock_ticker{Freq:[I;1,2,3,4]}
+/setblock 0 -60 2 create:red_seat
+/summon create:seat 0.5 -60 2.5 {Passengers:[{id:"minecraft:villager",NoAI:1b,Silent:1b}]}
+use minecraft:villager

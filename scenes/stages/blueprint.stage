@@ -1,0 +1,6 @@
+# Create's crafting blueprint, a frame on the wall that remembers a recipe.
+requires create
+/give @s minecraft:oak_planks 32
+/fill -1 -60 3 1 -58 3 minecraft:stone
+/summon create:crafting_blueprint 0 -60 2 {Pos:[0.5d,-59.5d,2.5d],TileX:0,TileY:-60,TileZ:2,Facing:2b,Orientation:0b,Size:1}
+use create:crafting_blueprint

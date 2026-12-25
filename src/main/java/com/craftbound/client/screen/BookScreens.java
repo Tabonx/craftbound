@@ -31,7 +31,7 @@ public final class BookScreens
 {
     private static final ScreenSides SIDES = new ScreenSides();
     private static final ClickCapture CAPTURE = new ClickCapture();
-    private static BookHost host = null;
+    static BookHost host = null;
     private static Reference<AbstractContainerScreen<?>> layingOut = new WeakReference<>(null);
 
     private BookScreens()

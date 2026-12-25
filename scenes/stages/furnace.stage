@@ -1,0 +1,5 @@
+/give @s minecraft:furnace
+/give @s minecraft:raw_iron 8
+/give @s minecraft:coal 8
+/setblock 0 -60 2 minecraft:furnace
+use 0 -60 2

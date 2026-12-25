@@ -1,0 +1,6 @@
+/give @s minecraft:smithing_table
+/give @s minecraft:netherite_upgrade_smithing_template 4
+/give @s minecraft:diamond_sword
+/give @s minecraft:netherite_ingot 4
+/setblock 0 -60 2 minecraft:smithing_table
+use 0 -60 2
