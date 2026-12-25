@@ -1,0 +1,12 @@
+# What the player has unlocked stays unlocked through death, even with the items gone.
+/give @s minecraft:oak_log
+expect toast recipes unlocked
+/clear @s
+/kill
+wait 40
+click button:respawn
+expect-not button:respawn
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks
