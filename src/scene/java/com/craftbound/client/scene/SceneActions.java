@@ -137,7 +137,6 @@ record SceneActions(Path folder, PrintStream out)
         GameThread.waitUntil("the grid to settle", STEP_SECONDS,
                 () -> ScreenProbe.book() == null || BookProbe.settled(ScreenProbe.book()));
         GameThread.waitUntil("the world to be drawn", STEP_SECONDS, Stage::drawn);
-        GameThread.run(Stage::pose);
         return captureAtOnce(name);
     }
 

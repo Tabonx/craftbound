@@ -8,10 +8,13 @@
     "FastTicksMixin",
     "HeldKeysMixin",
     "HiddenWindowMixin",
+    "StillCaretMixin",
+    "StillPosesMixin",
     "StillRecipesMixin",
     "StillSlotIconsMixin",
     "StillTexturesMixin",
-    "StillTimersMixin"
+    "StillTimersMixin",
+    "StillVariantsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

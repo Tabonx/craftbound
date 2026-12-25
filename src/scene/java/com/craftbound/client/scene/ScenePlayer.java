@@ -36,6 +36,8 @@ final class ScenePlayer
     // The command whose effect nobody waited for yet, null for none.
     private String unsettled = null;
     private String world;
+    // Null in singleplayer.
+    private DedicatedServer server = null;
     private final List<SceneStep> played = new ArrayList<>();
 
     ScenePlayer(Path folder, ErrorLog errors, Coverage coverage) throws IOException
@@ -50,34 +52,66 @@ final class ScenePlayer
         GameThread.run(Input::focus);
         SceneActions.resize(SceneActions.WIDTH, SceneActions.HEIGHT, SceneActions.SCALE);
         world = "scene-" + System.currentTimeMillis();
+        played.clear();
         GameThread.runLoading(() -> Stage.enterWorld(world));
         arrive(FAST, NOON, NO_MOBS, MARK);
     }
 
-    private static void arrive(String... commands)
+    private void enterServer(String kind)
+    {
+        leave();
+        server = DedicatedServer.start(kind, folder.resolve("server.log"));
+        GameThread.runLoading(() -> Stage.joinServer(world, DedicatedServer.address()));
+        arrive(FAST, NOON, NO_MOBS, MARK);
+    }
+
+    private void arrive(String... commands)
     {
         GameThread.waitUntil("the world", GameThread.LOADING_SECONDS, Stage::inWorld);
         for (String command : commands)
-            GameThread.await(GameThread.ask(() -> Stage.command(command)));
+            command(command);
         settle();
     }
 
     private void rejoin()
     {
-        leave();
-        GameThread.runLoading(() -> Stage.reenterWorld(world));
+        disconnect();
+        GameThread.runLoading(server == null
+                ? () -> Stage.reenterWorld(world)
+                : () -> Stage.joinServer(world, DedicatedServer.address()));
         arrive(FAST);
     }
 
-    // The server looks through the inventory for new items, and after it the client for new unlocks.
-    private static void settle()
+    private void command(String command)
     {
-        int scanned = GameThread.ask(Stage::serverTicks) + SCAN_TICKS;
-        GameThread.waitUntil("the server", STEP_SECONDS, () -> Stage.serverTicks() >= scanned);
+        if (server == null)
+            GameThread.await(GameThread.ask(() -> Stage.command(command)));
+        else
+            server.command(command);
+    }
+
+    private int serverTicks()
+    {
+        return server == null ? Stage.serverTicks() : server.ticks();
+    }
+
+    // The server looks through the inventory for new items, and after it the client for new unlocks.
+    private void settle()
+    {
+        int scanned = GameThread.ask(this::serverTicks) + SCAN_TICKS;
+        GameThread.waitUntil("the server", STEP_SECONDS, () -> serverTicks() >= scanned);
         GameThread.waitTicks(SCAN_TICKS);
     }
 
     void leave()
+    {
+        disconnect();
+        if (server != null)
+            server.close();
+        server = null;
+    }
+
+    private static void disconnect()
     {
         GameThread.runLoading(Stage::leaveWorld);
         GameThread.waitUntil("the title screen", GameThread.LOADING_SECONDS, Stage::atTitle);
@@ -113,6 +147,8 @@ final class ScenePlayer
                 played.add(step);
                 perform(step, actions);
                 List<String> logged = errors.take();
+                if (server != null)
+                    logged.addAll(server.takeErrors());
                 if (!logged.isEmpty())
                     throw new SceneFailure("the log says: " + String.join("; ", logged));
                 out.println("  ok      " + step.source());
@@ -136,15 +172,18 @@ final class ScenePlayer
         unsettled = command;
         if (command != null)
         {
-            GameThread.await(GameThread.ask(() -> Stage.command(step.argument(0))));
+            command(step.argument(0));
             return;
         }
 
         switch (step.verb())
         {
             case "requires" -> require(step);
+            case "server" -> enterServer(step.argument(0));
             case "config" ->
             {
+                if (server != null)
+                    throw new SceneFailure("'config' does not reach a server");
                 GameThread.run(() -> Stage.config(step.argument(0), step.argument(1)));
                 unsettled = step.verb();
             }

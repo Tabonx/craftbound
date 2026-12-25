@@ -79,6 +79,8 @@ sourceSets {
     test {
         compileClasspath += scene.output
     }
+    // Empty, as a server without the mod would still read its data from the classpath.
+    sceneBare
 }
 tasks.named('check') { dependsOn 'sceneClasses' }
 
@@ -94,8 +96,11 @@ tasks.named('processSceneResources', ProcessResources) {
 
 def sceneOutput = layout.buildDirectory.dir('scenes')
 def sceneGame = layout.buildDirectory.dir('scene-game')
+def sceneServer = layout.buildDirectory.dir('scene-server')
 
 def prepareScenes = tasks.register('prepareScenes') {
+    // The game starts the servers itself, from the scripts these write.
+    dependsOn 'createSceneServerCraftboundLaunchScript', 'createSceneServerBareLaunchScript'
     def game = sceneGame.get().asFile
     def output = sceneOutput.get().asFile
     doLast {
@@ -168,6 +173,7 @@ tasks.matching { it.name.startsWith('run') }.configureEach {
 
 neoForge {
     version = jeiRuntime && !jeiRuntimeMissing ? neo_version_jei_runtime : neo_version
+    addModdingDependenciesTo(sourceSets.sceneBare)
 
     // Parchment lags new Minecraft versions and may never cover some of them. A version without it
     // builds against the plain official names.
@@ -228,13 +234,28 @@ neoForge {
             systemProperty 'craftbound.scenes.mods', project.hasProperty('sceneMods').toString()
             systemProperty 'craftbound.scenes.source', rootProject.file('scenes').path
             systemProperty 'craftbound.scenes.output', sceneOutput.get().asFile.path
+            systemProperty 'craftbound.scenes.server', sceneServer.get().asFile.path
         }
 
+        sceneServerCraftbound {
+            server()
+            jvmArgument '-Xmx1G'
+            gameDirectory = sceneServer
+        }
+
+        sceneServerBare {
+            server()
+            jvmArgument '-Xmx1G'
+            gameDirectory = sceneServer
+            sourceSet = sourceSets.sceneBare
+            loadedMods = []
+        }
     }
 }
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    sceneBareRuntimeClasspath.extendsFrom localRuntime
     // The full jars of the mods Craftbound mixes into, for MixinTargetsTest to read as files. They
     // are on no classpath, so naming an internal stays a compile error in tests too.
     mixinTargets { transitive = false }
@@ -289,6 +310,7 @@ stonecutter.replacements.string {
 // The mappings rename, one version before the 26.x renumbering.
 stonecutter.replacements.string {
     direction = stonecutter.eval(stonecutter.current.version, '>=1.21.11')
+    replace 'net.minecraft.Util;', 'net.minecraft.util.Util;'
     replace 'net.minecraft.resources.ResourceLocation', 'net.minecraft.resources.Identifier'
     replace 'ResourceLocation', 'Identifier'
     replace 'net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules'
@@ -392,6 +414,11 @@ if (!hasCreate) {
     sourceSets.main.resources.exclude 'craftbound.create.mixins.json'
     sourceSets.scene.java.exclude 'com/craftbound/client/create/**'
     sourceSets.scene.resources.exclude 'craftbound.scene.create.mixins.json'
+}
+// Minecraft keeps its fuels in a class of their own since 1.21.2.
+if (!modern) {
+    sourceSets.scene.java.exclude 'com/craftbound/client/scene/fuel/**'
+    sourceSets.scene.resources.exclude 'craftbound.scene.fuel.mixins.json'
 }
 
 dependencies {

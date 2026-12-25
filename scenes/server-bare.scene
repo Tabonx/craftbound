@@ -1,0 +1,26 @@
+# A server without Craftbound places only what the player's vanilla book holds, and the button says so.
+# The client keeps by itself what the player has obtained.
+server bare
+/setblock 0 -60 2 minecraft:crafting_table
+/give @s minecraft:cobblestone 16
+/recipe take @s minecraft:furnace
+clear
+use 0 -60 2
+click toggle
+click entry:minecraft:furnace
+expect place disabled
+hover place
+screenshot refused
+/recipe give @s minecraft:furnace
+expect place enabled
+click place
+expect slot:0 minecraft:furnace
+expect slot:1 minecraft:cobblestone
+clear
+screenshot placed
+press escape
+/clear @s
+rejoin
+use 0 -60 2
+click toggle
+expect entry:minecraft:furnace uncraftable
