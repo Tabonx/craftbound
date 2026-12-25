@@ -35,6 +35,9 @@ public final class BookProbe
             return List.of("book closed");
         BookPanel panel = book.panel();
         List<String> state = new ArrayList<>(List.of("book open", "page " + (panel.page() + 1) + "/" + panel.pages()));
+        state.add("on page " + (panel.page() + 1));
+        if (panel.page() == panel.pages() - 1)
+            state.add("on last page");
         if (panel == book.browse)
         {
             state.add("showing " + (book.browse.variantsOpen() ? "variants" : "grid"));

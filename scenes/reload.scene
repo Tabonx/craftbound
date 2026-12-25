@@ -16,5 +16,7 @@ click toggle
 click toggle
 expect showing recipe
 press escape
+press escape
 open inventory
+click toggle
 expect showing grid

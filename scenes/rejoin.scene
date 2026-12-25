@@ -17,7 +17,6 @@ wait 40
 expect-not toast lens bound
 expect-not toast recipes unlocked
 open inventory
-click toggle
 expect entry:minecraft:oak_planks "unlocks more"
 click tab:bookmarks
 expect entry:minecraft:furnace

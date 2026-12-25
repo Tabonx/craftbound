@@ -29,9 +29,10 @@ public final class GridPager
         this.query = query;
     }
 
+    // Past the last page comes the first, as in JEI.
     public void step(int delta)
     {
-        page = clamp(page + delta);
+        page = Math.floorMod(page + delta, pageCount());
     }
 
     public int page()

@@ -1,37 +1,53 @@
 package com.craftbound.client.book;
 
-// Whether the book is open, and whether it lists only what can be made. Both last the whole game,
-// the way vanilla remembers its book, so they hold plain values only: what the book shows belongs to
-// one screen and lives in the client session (see ScreenScoped).
-public final class BookSession
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.inventory.RecipeBookType;
+
+// Whether the book is open on a kind of station, and whether it lists only what can be made there. Both
+// are vanilla's own recipe book settings, which any server saves with the player. A screen without a
+// recipe book of its own shares the crafting one's.
+public record BookSession(RecipeBookType station)
 {
-    private static final BookSession INSTANCE = new BookSession();
-
-    private boolean open = false;
-    private boolean filtering = false;
-
-    public static BookSession get()
+    public static BookSession of(AbstractContainerMenu menu)
     {
-        return INSTANCE;
+        return new BookSession(menu instanceof RecipeBookMenu recipeBook
+                ? recipeBook.getRecipeBookType()
+                : RecipeBookType.CRAFTING);
     }
 
     public boolean isOpen()
     {
-        return open;
+        return player().getRecipeBook().isOpen(station);
     }
 
     public void toggleOpen()
     {
-        open = !open;
+        player().getRecipeBook().setOpen(station, !isOpen());
+        save();
     }
 
     public boolean isFiltering()
     {
-        return filtering;
+        return player().getRecipeBook().isFiltering(station);
     }
 
     public void toggleFiltering()
     {
-        filtering = !filtering;
+        player().getRecipeBook().setFiltering(station, !isFiltering());
+        save();
+    }
+
+    private void save()
+    {
+        player().connection.send(new ServerboundRecipeBookChangeSettingsPacket(station, isOpen(), isFiltering()));
+    }
+
+    private static LocalPlayer player()
+    {
+        return Minecraft.getInstance().player;
     }
 }

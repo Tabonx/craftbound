@@ -16,8 +16,9 @@ public abstract class RecipeBookComponentMixin
 {
     // Craftbound replaces the vanilla recipe book with its own panel, so force the vanilla book to
     // always report itself hidden. That makes it inert: the screen never renders it, and its input
-    // handlers (which all gate on isVisible) fall through to the underlying screen.
-    @Inject(method = "isVisible", at = @At("HEAD"), cancellable = true)
+    // handlers (which all gate on isVisible) fall through to the underlying screen. The settings say
+    // whether Craftbound's book is open, and vanilla's would open itself again every tick to match.
+    @Inject(method = {"isVisible", "isVisibleAccordingToBookData"}, at = @At("HEAD"), cancellable = true)
     private void craftbound$forceHidden(CallbackInfoReturnable<Boolean> cir)
     {
         cir.setReturnValue(false);

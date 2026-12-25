@@ -1,0 +1,29 @@
+# The chat key puts the cursor into the search, as in vanilla's book, and types no letter there.
+/give @s minecraft:oak_log 4
+/give @s minecraft:iron_ingot 4
+open inventory
+clear
+click toggle
+press t
+expect search ""
+type "plank"
+expect search "plank"
+expect entry:minecraft:oak_planks
+expect-not entry:minecraft:iron_block
+screenshot searching
+press t
+expect search "plankt"
+click search right
+press escape
+
+# While the player types into a field of the screen's own, the key is a letter like any other.
+/give @s minecraft:iron_pickaxe
+/setblock 0 -60 2 minecraft:anvil
+use 0 -60 2
+expect book open
+click slot:32 shift
+expect slot:0 minecraft:iron_pickaxe
+press t
+type "plank"
+expect search ""
+screenshot renaming

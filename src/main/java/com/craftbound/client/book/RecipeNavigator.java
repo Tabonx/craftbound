@@ -1,16 +1,23 @@
 package com.craftbound.client.book;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 // Which recipe the book shows: the groups an item's recipes fall into, one of them chosen, and one
 // recipe of it. A group's recipes come either for the focused item or for the whole group, and are
-// built only once shown, since a whole crafting category runs to thousands.
+// built only once shown, since a whole crafting category runs to thousands. Opening an item from
+// another's recipe remembers that one, exactly as it was left.
 public final class RecipeNavigator<G, R>
 {
+    private record View<G, R>(List<G> groups, int group, List<Supplier<R>> body, List<R> built, int index)
+    {
+    }
+
     private final Function<G, List<Supplier<R>>> focused;
     private final Function<G, List<Supplier<R>>> whole;
 
@@ -19,6 +26,7 @@ public final class RecipeNavigator<G, R>
     private List<Supplier<R>> body = List.of();
     private List<R> built = List.of();
     private int index = 0;
+    private final Deque<View<G, R>> history = new ArrayDeque<>();
 
     public RecipeNavigator(Function<G, List<Supplier<R>>> focused, Function<G, List<Supplier<R>>> whole)
     {
@@ -33,12 +41,31 @@ public final class RecipeNavigator<G, R>
 
     public void open(List<G> groups, int start)
     {
+        if (isOpen())
+            history.push(new View<>(this.groups, group, body, built, index));
         this.groups = groups;
         selectGroup(start);
     }
 
+    // To the recipe the shown one was opened from. The first one closes.
+    public void back()
+    {
+        if (history.isEmpty())
+        {
+            close();
+            return;
+        }
+        View<G, R> last = history.pop();
+        groups = last.groups();
+        group = last.group();
+        body = last.body();
+        built = last.built();
+        index = last.index();
+    }
+
     public void close()
     {
+        history.clear();
         groups = List.of();
         group = 0;
         show(List.of());
@@ -61,9 +88,10 @@ public final class RecipeNavigator<G, R>
         show(all);
     }
 
+    // Past the last recipe comes the first, as in JEI.
     public void step(int delta)
     {
-        index = Math.max(0, Math.min(body.size() - 1, index + delta));
+        index = Math.floorMod(index + delta, body.size());
     }
 
     public R current()

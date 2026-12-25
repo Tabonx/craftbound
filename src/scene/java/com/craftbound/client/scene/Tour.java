@@ -24,6 +24,7 @@ final class Tour
             new Window("narrow", 960, 720, 3));
     private static final int STATES = 3;
     private static final int PAGES_TO_TRY = 4;
+    private static final int PAGES_TO_SEARCH = 200;
 
     private static final int RELAYOUT_TICKS = 5;
 
@@ -138,11 +139,10 @@ final class Tour
         throw new SceneFailure("the book offers nothing this screen could take, the stage has to bring it");
     }
 
+    // The pages go round, so it does not matter which one was left open.
     private void open(String entry)
     {
-        while (actions.look().has("previous"))
-            actions.click("previous");
-        while (!actions.look().has(entry) && actions.look().has("next"))
+        for (int page = 0; page < PAGES_TO_SEARCH && !actions.look().has(entry); page++)
             actions.click("next");
         actions.click(entry);
     }

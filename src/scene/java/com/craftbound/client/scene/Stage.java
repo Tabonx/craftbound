@@ -10,7 +10,6 @@ import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException
 import org.apache.maven.artifact.versioning.VersionRange;
 import org.lwjgl.glfw.GLFW;
 
-import com.craftbound.client.book.BookSession;
 import com.craftbound.client.jei.JeiSession;
 import com.craftbound.client.jei.RecipeIndexBuilder;
 import com.craftbound.client.screen.Screens;
@@ -114,10 +113,6 @@ final class Stage
 
     static void leaveWorld()
     {
-        if (BookSession.get().isOpen())
-            BookSession.get().toggleOpen();
-        if (BookSession.get().isFiltering())
-            BookSession.get().toggleFiltering();
         if (GAME.getConnection() != null)
             GAME.getConnection().getConnection().disconnect(Component.literal("The scene is over"));
         GAME.disconnect(new TitleScreen(), false);

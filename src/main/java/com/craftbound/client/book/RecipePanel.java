@@ -25,13 +25,15 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 
-// The recipe state: an arrow back to the grid, the category's name, the recipe drawn into the body by
-// JEI's own category drawable, the categories on the rail, and a bookmark button for what the recipe
-// makes. Mods draw their recipes for a light background, so the page is light like a container screen.
+// The recipe state: an arrow back to where it was opened from, the category's name, the recipe drawn
+// into the body by JEI's own category drawable, the categories on the rail, and a bookmark button for
+// what the recipe makes. Mods draw their recipes for a light background, so the page is light like a
+// container screen.
 final class RecipePanel implements BookPanel
 {
     private static final ResourceLocation BACKGROUND =
@@ -43,7 +45,6 @@ final class RecipePanel implements BookPanel
     static final int TEXT_COLOR = 0xFF404040;
     // A spot in the light frame of the book's texture.
     private static final int FRAME_UV = 6;
-    private static final Component TOOLTIP_BACK = Component.translatable("craftbound.recipebook.back");
     private static final String ELLIPSIS = "...";
     private static final ResourceLocation BOOKMARK_OFF = sprite("bookmark");
     private static final ResourceLocation BOOKMARK_OFF_HL = sprite("bookmark_highlighted");
@@ -56,20 +57,20 @@ final class RecipePanel implements BookPanel
     private final BookCatalog catalog;
     private final PlaceControl place;
     private final BiPredicate<BookIngredient, RecipeIngredientRole> drill;
-    private final Runnable close;
+    private final Runnable back;
     private final BookRail rail = new BookRail();
     private BookGeometry geometry = BookGeometry.anchored(BookGeometry.WIDTH, 0, BookGeometry.HEIGHT, true);
     private PendingTooltip tooltip = PendingTooltip.NONE;
 
     // `drill` shows an ingredient's recipes in the given role, and says whether it had any.
     RecipePanel(RecipeNavigator<RecipeGroup, IRecipeLayoutDrawable<?>> navigator, BookCatalog catalog,
-            PlaceControl place, BiPredicate<BookIngredient, RecipeIngredientRole> drill, Runnable close)
+            PlaceControl place, BiPredicate<BookIngredient, RecipeIngredientRole> drill, Runnable back)
     {
         this.navigator = navigator;
         this.catalog = catalog;
         this.place = place;
         this.drill = drill;
-        this.close = close;
+        this.back = back;
         syncRail();
     }
 
@@ -170,7 +171,7 @@ final class RecipePanel implements BookPanel
         boolean over = back.contains(mouseX, mouseY);
         Canvas.sprite(graphics, BACK_SPRITES.get(true, over), back.x(), back.y(), back.width(), back.height());
         if (over)
-            tooltip = PendingTooltip.of(TOOLTIP_BACK);
+            tooltip = PendingTooltip.of(CommonComponents.GUI_BACK);
     }
 
     private void renderTitle(GuiGraphics graphics)
@@ -279,7 +280,7 @@ final class RecipePanel implements BookPanel
         if (geometry.back().contains(mouseX, mouseY))
         {
             BookSounds.click();
-            close.run();
+            back.run();
             return true;
         }
         return drillAt(mouseX, mouseY, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT);

@@ -43,6 +43,7 @@ public final class RecipeBookWidget extends LooseWidget
     private static final int STRETCH_Y = 80;
 
     final BookState state;
+    private final Runnable placed;
     private final CraftableTracker<Item> craftable = new CraftableTracker<>();
     final PlaceControl place = new PlaceControl();
     final BrowsePanel browse;
@@ -54,13 +55,17 @@ public final class RecipeBookWidget extends LooseWidget
     private int top;
     // The toggle, when the screen has no place for it.
     private AbstractWidget carried = null;
+    // The key that focused the search also types its letter, which does not belong in it.
+    private boolean skipsLetter = false;
 
-    public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog)
+    // `placed` runs once a recipe went into the screen.
+    public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog, Runnable placed)
     {
         super(0, 0, BookGeometry.WIDTH, BookGeometry.HEIGHT, Component.translatable("craftbound.recipebook.title"));
         this.state = state;
+        this.placed = placed;
         browse = new BrowsePanel(session, state, craftable, catalog, this::open);
-        recipe = new RecipePanel(state.recipes, catalog, place, this::showRecipes, this::closeRecipe);
+        recipe = new RecipePanel(state.recipes, catalog, place, this::showRecipes, this::back);
         backButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, BACKWARD_SPRITES,
                 b -> panel().step(-1));
         forwardButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, FORWARD_SPRITES,
@@ -71,6 +76,16 @@ public final class RecipeBookWidget extends LooseWidget
     public boolean isSearchFocused()
     {
         return visible && browse.search().isFocused();
+    }
+
+    // Only the grid has a search.
+    public boolean focusSearch()
+    {
+        if (!visible || panel() != browse)
+            return false;
+        browse.search().setFocused(true);
+        skipsLetter = true;
+        return true;
     }
 
     public void blurSearch()
@@ -137,17 +152,17 @@ public final class RecipeBookWidget extends LooseWidget
         closeStaleRecipe();
         browse.refresh();
         place.show(state.recipes.isOpen() ? state.recipes.current() : null);
-        BookPanel panel = panel();
-        boolean paged = panel.pages() > 1;
-        backButton.visible = paged && panel.page() > 0;
-        forwardButton.visible = paged && panel.page() < panel.pages() - 1;
+        backButton.visible = forwardButton.visible = panel().pages() > 1;
     }
 
     // A recipe built in a JEI run that has since ended is not shown or ticked on.
     private void closeStaleRecipe()
     {
         if (state.recipes.isOpen() && state.recipesGeneration != JeiSession.generation())
-            closeRecipe();
+        {
+            state.recipes.close();
+            recipeChanged();
+        }
     }
 
     // OUTPUT shows how the ingredient is made; INPUT shows where it is used.
@@ -159,14 +174,18 @@ public final class RecipeBookWidget extends LooseWidget
         browse.leave();
         state.recipes.open(groups, place.menuGroup(groups));
         state.recipesGeneration = JeiSession.generation();
-        recipe.syncRail();
-        relayout();
+        recipeChanged();
         return true;
     }
 
-    private void closeRecipe()
+    private void back()
     {
-        state.recipes.close();
+        state.recipes.back();
+        recipeChanged();
+    }
+
+    private void recipeChanged()
+    {
         recipe.syncRail();
         relayout();
     }
@@ -177,6 +196,8 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (button == 1 || !Input.shiftDown() || !place.quickPlace(item))
             showRecipes(item, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT);
+        else
+            placed.run();
     }
 
     @Override
@@ -261,7 +282,11 @@ public final class RecipeBookWidget extends LooseWidget
         if (browse.clickVariants(mouseX, mouseY, button))
             return true;
         if (place.click(mouseX, mouseY, button))
+        {
+            if (place.button.active)
+                placed.run();
             return true;
+        }
 
         BookPanel panel = panel();
         if (railClicked(panel, mouseX, mouseY, button))
@@ -297,28 +322,35 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (!visible)
             return false;
+        int step = (int) -Math.signum(scrollY);
         BookRail rail = panel().rail();
         if (rail.isOver(mouseX, mouseY))
         {
-            rail.scroll(scrollY < 0 ? 1 : -1);
+            rail.scroll(step);
             return true;
         }
         if (!isMouseOverBook(mouseX, mouseY))
             return false;
         browse.closeVariants();
-        panel().step(scrollY < 0 ? 1 : -1);
+        panel().step(step);
         return true;
     }
 
     @Override
     protected boolean typed(int codePoint, int modifiers)
     {
+        if (skipsLetter)
+        {
+            skipsLetter = false;
+            return true;
+        }
         return visible && Input.charTyped(browse.search(), codePoint, modifiers);
     }
 
     @Override
     protected boolean keyDown(int keyCode, int scanCode, int modifiers)
     {
+        skipsLetter = false;
         if (!visible)
             return false;
         if (keyCode == 256) // let escape close the screen rather than being swallowed

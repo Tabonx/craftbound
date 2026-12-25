@@ -24,8 +24,9 @@
   shows as craftable on Minecraft 1.21.1 either.
 - A recipe now shows on a light page like vanilla's crafting screens, without the gray card around
   it, so wide recipes such as Create's have more room.
-- The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe. The
-  arrow beside it goes back to the items.
+- The name of the recipe's category, such as Crafting or Mixing, now stands above the recipe.
+- The arrow beside a recipe's name goes back to the recipe you came from, on the tab and page you
+  left it, as in JEI. From the first recipe it goes back to the items.
 - The book's search now understands JEI's search syntax: `@create` lists one mod's items,
   `#logs` searches tags, `$fuel` searches tooltips, `-oak` leaves matches out, and `iron|gold`
   finds either. JEI's search settings apply to these searches too. They show only the matching
@@ -39,6 +40,14 @@
   or Blast Furnace. Blocks you have not discovered yet are left out.
 - On a furnace, blast furnace or smoker, the filter button now says Showing Smeltable, Blastable or
   Smokable, as in vanilla's book.
+- The chat key (T) puts the cursor into the book's search, as in vanilla's recipe book.
+- The book's pages now go round, for the arrows and the mouse wheel alike: past the last page comes
+  the first, as in JEI.
+- In a window too narrow for both, where the book covers the screen, placing a recipe now closes the
+  book to show the filled grid, and Esc closes only the book, as in vanilla.
+- Whether the book is open, and whether it lists only what you can make, is now remembered after you
+  leave the world, separately for crafting, furnaces, blast furnaces and smokers, as vanilla's recipe
+  book does.
 - Items hidden in JEI no longer show in the book either.
 - Filling the crafting grid from the book no longer teaches the player the recipe in the vanilla
   recipe book. With the `doLimitedCrafting` game rule on, the book only fills the grid with

@@ -1,4 +1,5 @@
-# In a recipe a left click asks how an ingredient is made, a right click what it is used for.
+# In a recipe a left click asks how an ingredient is made, a right click what it is used for. Back returns
+# to the recipe that was left, on its page, and from the first one to the grid.
 /give @s minecraft:oak_log 4
 /give @s minecraft:oak_planks 4
 open inventory
@@ -9,8 +10,26 @@ click ingredient:1
 expect ingredient:* output minecraft:oak_planks
 expect page 1/1
 click back
-click entry:minecraft:crafting_table
+expect ingredient:* output minecraft:crafting_table
 click ingredient:1 right
 expect ingredient:* input minecraft:oak_planks
 expect-not page 1/1
 screenshot used-for
+click previous
+expect on last page
+scroll book down
+expect on page 1
+click next
+expect on page 2
+click ingredient:7
+expect page 1/1
+hover back
+screenshot followed
+click back
+expect on page 2
+screenshot returned
+click back
+expect ingredient:* output minecraft:crafting_table
+expect page 1/1
+click back
+expect showing grid

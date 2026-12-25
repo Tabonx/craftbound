@@ -1,0 +1,15 @@
+# The pages go round for the arrows and for the wheel: before the first page comes the last.
+config enabled false
+open inventory
+clear
+click toggle
+expect-not on last page
+click previous
+expect on last page
+screenshot last
+click next
+expect on page 1
+scroll book up
+expect on last page
+scroll book down
+expect on page 1

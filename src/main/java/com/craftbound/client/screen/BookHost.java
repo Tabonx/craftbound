@@ -17,6 +17,8 @@ import com.craftbound.client.jei.JeiSession;
 import com.craftbound.client.jei.ScreenAreas;
 import com.craftbound.client.screen.mixin.ContainerScreenAccessor;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -58,7 +60,7 @@ final class BookHost
             ImageButton vanillaToggle)
     {
         var window = Minecraft.getInstance().getWindow();
-        BookSession session = BookSession.get();
+        BookSession session = BookSession.of(screen.getMenu());
         boolean open = session.isOpen();
         Rect bounds = bounds(screen);
         Placement placement = RecipeBookLayout.place(window.getGuiScaledWidth(), window.getGuiScaledHeight(),
@@ -66,16 +68,13 @@ final class BookHost
         boolean overlay = open && placement.overlay();
 
         ClientSession client = ClientSession.current();
-        RecipeBookWidget book = new RecipeBookWidget(session, client.bookState(screen), client.bookCatalog());
+        RecipeBookWidget book = new RecipeBookWidget(session, client.bookState(screen), client.bookCatalog(),
+                overlay ? () -> toggleBook(screen) : () -> {});
         book.visible = open;
         book.bind(Integrations.bind(screen.getMenu()));
         book.anchor(placement.bookRight(), placement.bookTop(), placement.bookHeight());
 
-        RecipeBookToggleButton toggle = new RecipeBookToggleButton(0, 0, b ->
-        {
-            BookSession.get().toggleOpen();
-            Screens.rebuild(screen);
-        });
+        RecipeBookToggleButton toggle = new RecipeBookToggleButton(0, 0, b -> toggleBook(screen));
         switch (ToggleSpot.of(vanillaToggle != null, () -> insideFree(screen), overlay, open))
         {
             case VANILLA -> toggle.setPosition(vanillaToggle.getX(), vanillaToggle.getY());
@@ -89,6 +88,12 @@ final class BookHost
         widgets.add().accept(book);
         widgets.add().accept(toggle);
         return new BookHost(screen, book, toggle, placement, overlay);
+    }
+
+    private static void toggleBook(AbstractContainerScreen<?> screen)
+    {
+        BookSession.of(screen.getMenu()).toggleOpen();
+        Screens.rebuild(screen);
     }
 
     private static boolean insideFree(AbstractContainerScreen<?> screen)
@@ -150,9 +155,24 @@ final class BookHost
         return book.isSearchFocused();
     }
 
+    // Escape uncovers the screen before it closes it, as in vanilla.
     boolean keyPressed(int keyCode, int scanCode, int modifiers)
     {
-        return searching() && Input.keyPressed(book, keyCode, scanCode, modifiers);
+        if (overlay && keyCode == InputConstants.KEY_ESCAPE)
+        {
+            toggleBook(screen);
+            return true;
+        }
+        if (searching())
+            return Input.keyPressed(book, keyCode, scanCode, modifiers);
+        return overlay && keyUnused(keyCode, scanCode, modifiers);
+    }
+
+    // The chat key goes to the search, as in vanilla's book, unless the screen had a use for it, such
+    // as typing it into a field of its own.
+    boolean keyUnused(int keyCode, int scanCode, int modifiers)
+    {
+        return Input.isChatKey(keyCode, scanCode, modifiers) && book.focusSearch();
     }
 
     boolean charTyped(int codePoint)

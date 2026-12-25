@@ -95,12 +95,12 @@ One per line. `#` starts a comment, quotes hold words together.
 | `hover <element>` | Moves the cursor there. |
 | `scroll <element> up\|down` | Turns the wheel over it. |
 | `type "<text>"` | Types into whatever has focus. |
-| `press <key> [shift]` | Presses a key by the game's name for it: `e`, `escape`, `left.shift`. |
+| `press <key> [shift]` | Presses a key by the game's name for it: `e`, `escape`, `left.shift`. A letter is typed too, as on a real keyboard. |
 | `size <width> <height> <scale>` | Resizes the window. Scenes start at 1280 720 3. |
 | `wait <ticks>` | Waits. Prefer `expect`. |
 | `clear` | Clears toasts and chat. |
 | `expect <element> [words...]` | Waits until the element shows, with every word in its label. |
-| `expect <state>` | Waits until the state has exactly this line, such as `page 1/2`. |
+| `expect <state>` | Waits until the state has exactly this line, such as `page 1/2`. How many pages there are depends on the version and the mods, `on page 2` and `on last page` do not. |
 | `expect-not ...` | Waits until it does not. A toast must not be there at once. |
 | `check` | Checks the layout, as `screenshot` does. |
 | `screenshot <name>` | Saves the screen. |

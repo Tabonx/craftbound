@@ -25,6 +25,11 @@ public final class Input
         return target.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    public static boolean isChatKey(int keyCode, int scanCode, int modifiers)
+    {
+        return Minecraft.getInstance().options.keyChat.matches(keyCode, scanCode);
+    }
+
     // This generation types a character outside the basic plane as its two halves, one after the other.
     public static boolean charTyped(GuiEventListener target, int codePoint, int modifiers)
     {
