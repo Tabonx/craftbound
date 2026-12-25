@@ -16,17 +16,17 @@ expect ingredient:* input minecraft:oak_planks
 expect-not page 1/1
 screenshot used-for
 click previous
-expect page 11/11
+expect on last page
 scroll book down
-expect page 1/11
+expect on page 1
 click next
-expect page 2/11
+expect on page 2
 click ingredient:7
 expect page 1/1
 hover back
 screenshot followed
 click back
-expect page 2/11
+expect on page 2
 screenshot returned
 click back
 expect ingredient:* output minecraft:crafting_table

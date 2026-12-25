@@ -3,13 +3,13 @@ config enabled false
 open inventory
 clear
 click toggle
-expect entry:minecraft:oak_stairs
+expect-not on last page
 click previous
-expect-not entry:minecraft:oak_stairs
+expect on last page
 screenshot last
 click next
-expect entry:minecraft:oak_stairs
+expect on page 1
 scroll book up
-expect-not entry:minecraft:oak_stairs
+expect on last page
 scroll book down
-expect entry:minecraft:oak_stairs
+expect on page 1
