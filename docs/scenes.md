@@ -94,7 +94,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
 | `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |
-| `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. |
+| `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. `button:respawn` waits until the player is back. |
 | `hover <element>` | Moves the cursor there. |
 | `scroll <element> up\|down` | Turns the wheel over it. |
 | `type "<text>"` | Types into whatever has focus. |

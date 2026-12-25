@@ -111,6 +111,11 @@ final class Stage
                 && GAME.player.onGround() && JeiSession.running() && RecipeIndexBuilder.current().isPresent();
     }
 
+    static boolean alive()
+    {
+        return GAME.player != null && GAME.player.isAlive() && Screens.current() == null;
+    }
+
     static void leaveWorld()
     {
         if (GAME.getConnection() != null)

@@ -8,7 +8,6 @@ click here right
 /kill
 wait 40
 click button:respawn
-expect-not button:respawn
 /gamemode survival
 open inventory
 clear
