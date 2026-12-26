@@ -72,8 +72,13 @@ jobs:
             25
           distribution: 'temurin'
 
+      # Reads the cache of the build job, as one more for each of these would not fit GitHub's 10 GB.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
 
       - name: Install a virtual display
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0
