@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.runtime.IJeiRuntime;
@@ -30,6 +31,9 @@ public final class TransferHandlers
     static <R> Optional<IRecipeTransferHandler<AbstractContainerMenu, R>> handlerFor(AbstractContainerMenu menu,
             IRecipeCategory<R> category)
     {
+        // A handler for every category, such as Create's, takes a page of text as well.
+        if (category.getRecipeType().equals(RecipeTypes.INFORMATION))
+            return Optional.empty();
         return JeiSession.runtime()
                 .flatMap(runtime -> runtime.getRecipeTransferManager().getRecipeTransferHandler(menu, category));
     }

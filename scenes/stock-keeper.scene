@@ -38,3 +38,15 @@ expect-not order:minecraft:iron_ingot
 expect stock:minecraft:iron_ingot 14
 wait 60
 screenshot sent
+
+# Create's handler takes any recipe of JEI's, but a page of text is nothing to order.
+config enabled false
+click back
+click search right
+click search
+type "sponge"
+click entry:minecraft:sponge
+click tab:information
+expect showing recipe
+expect-not place
+screenshot information
