@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 
 import com.mojang.logging.LogUtils;
 
@@ -80,7 +81,9 @@ public final class RecipeIndexBuilder
             catalysts.put(categoryUid, companions.machinesOf(catalystItems(category)));
             byCategory.put(categoryUid, nodesOf(category, categoryUid));
         });
-        return new RecipeIndexSnapshot(RecipeIndex.of(byCategory, catalysts, invisibleOutputs), Map.copyOf(representatives));
+        return new RecipeIndexSnapshot(RecipeIndex.of(byCategory, catalysts, invisibleOutputs),
+                Map.copyOf(representatives),
+                BookIngredients.all().stream().map(BookIngredient::unlockKey).collect(Collectors.toUnmodifiableSet()));
     }
 
     private <T> Map<Object, RecipeNode> nodesOf(IRecipeCategory<T> category, String categoryUid)

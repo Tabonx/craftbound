@@ -1,0 +1,10 @@
+# JEI lists no shield with a banner on it, so there is nothing to announce when one could be made.
+/give @s minecraft:shield
+/give @s minecraft:white_banner
+open inventory
+click toggle
+clear
+/give @s minecraft:red_banner
+wait 10
+expect-not toast recipes unlocked
+screenshot red-banner

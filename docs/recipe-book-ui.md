@@ -296,7 +296,7 @@ equivalent of. `ProgressionToasts` polls on a client tick rather than leaning on
 refresh: unlocks happen while the player is out mining, not while the book is open. The first state
 with both the recipe index and the server's obtained set in is a silent baseline, and so is a new
 index after JEI reloads: announcing everything already unlocked would bury the player in toasts on
-every world join.
+every world join. What the grid does not list, such as Mekanism's chemicals, is not announced.
 
 Layering: `progression/Unlocks` is the whole rule set as pure functions over
 `RecipeIndex` / `RecipeNode` (plain ids and sets, unit-tested without the game).
