@@ -120,7 +120,8 @@ One per line. `#` starts a comment, quotes hold words together.
 `stock:`, `order:`, `craft:` and `send`. Read it before writing a click, it is cheaper than a screenshot
 and exact. `entry:*` is any entry, and `button:Tab#2` the second element named `button:Tab`. The state
 also names a toast on show and the item on the cursor: `toast recipes unlocked`,
-`carrying 4 minecraft:stick`. After a click it names what the game played since, `heard ui.button.click`.
+`carrying 4 minecraft:stick`. After a click it names what the game played since, `heard ui.button.click`. A
+recipe too large for its page is `recipe` with the word `shrunk`.
 
 Giving an item unlocks what it unlocks in a real game, so progression is set up with `/give`.
 

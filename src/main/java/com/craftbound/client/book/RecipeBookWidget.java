@@ -8,6 +8,7 @@ import com.craftbound.client.compat.LooseWidget;
 import com.craftbound.client.integration.MenuBinding;
 import com.craftbound.client.jei.BookIngredient;
 import com.craftbound.client.jei.BookRecipes;
+import com.craftbound.client.jei.InformationPage;
 import com.craftbound.client.jei.JeiSession;
 import com.craftbound.client.jei.RecipeGroup;
 import com.craftbound.client.progression.Progression;
@@ -152,6 +153,9 @@ public final class RecipeBookWidget extends LooseWidget
     {
         closeStaleRecipe();
         browse.refresh();
+        if (state.recipes.isOpen())
+            state.recipes.replace(shown ->
+                    InformationPage.fit(shown, geometry.body().width(), geometry.body().height()));
         place.show(state.recipes.isOpen() ? state.recipes.current() : null);
         placePager();
     }

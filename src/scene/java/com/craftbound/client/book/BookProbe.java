@@ -141,7 +141,8 @@ public final class BookProbe
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
         RecipeViewport view = book.recipe.viewport(recipe);
         Rect body = book.geometry.body();
-        found.add(new Element("recipe", drawn(view, recipe.getRectWithBorder()), "", Element.Owner.PAGE));
+        found.add(new Element("recipe", drawn(view, recipe.getRectWithBorder()), view.scale() < 1 ? "shrunk" : "",
+                Element.Owner.PAGE));
         Set<IRecipeSlotView> missing = book.place.missing(recipe);
         Set<IRecipeSlotDrawable> seen = new LinkedHashSet<>();
         for (int y = body.y(); y < body.bottom(); y += SLOT_SEARCH_STEP)

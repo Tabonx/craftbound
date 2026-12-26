@@ -8,6 +8,7 @@ type "sponge"
 click entry:minecraft:sponge
 click tab:information
 expect page 1/2
+expect-not recipe shrunk
 hover recipe
 screenshot start
 scroll recipe down 5
@@ -15,3 +16,10 @@ expect page 1/2
 screenshot scrolled
 scroll back down
 expect page 2/2
+# The page is laid out again for the room it has.
+click previous
+size 1160 720 3
+expect page 1/2
+expect-not recipe shrunk
+hover recipe
+screenshot narrow

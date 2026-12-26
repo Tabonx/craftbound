@@ -168,11 +168,12 @@ public final class BookRecipes
     }
 
     // Without the card JEI draws around a recipe: the book's page is the background.
-    private static <T> IRecipeLayoutDrawable<T> bareLayout(IRecipeManager recipes, IRecipeCategory<T> category,
+    static <T> IRecipeLayoutDrawable<T> bareLayout(IRecipeManager recipes, IRecipeCategory<T> category,
             T recipe, IFocusGroup group)
     {
-        return recipes.createRecipeLayoutDrawable(category, recipe, group, NO_CARD, 0)
-                .orElseGet(() -> recipes.createRecipeLayoutDrawableOrShowError(category, recipe, group));
+        IRecipeCategory<T> page = InformationPage.replacing(category, group);
+        return recipes.createRecipeLayoutDrawable(page, recipe, group, NO_CARD, 0)
+                .orElseGet(() -> recipes.createRecipeLayoutDrawableOrShowError(page, recipe, group));
     }
 
     private BookRecipes() {}

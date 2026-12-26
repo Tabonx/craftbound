@@ -10,6 +10,7 @@
 ### Recipes and pages
 
 - Right-clicking a machine or another workstation now also shows what is made in it, as JEI does: a furnace shows what it smelts, Create's Mechanical Mixer what it mixes. Before, many of them did nothing.
+- Information pages now fill the book's page, with the text as large as everywhere else and the item beside it.
 - Tooltips that a recipe shows between its slots, such as the whole of a shortened text, appear at the cursor again on Minecraft 1.21.8 and newer.
 - The page arrows no longer cover a page number of three or more digits.
 
