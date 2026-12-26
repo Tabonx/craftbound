@@ -165,7 +165,7 @@ public final class RecipeBookWidget extends LooseWidget
         }
     }
 
-    // OUTPUT shows how the ingredient is made; INPUT shows where it is used.
+    // OUTPUT shows how the ingredient is made; INPUT shows where it is used and what is made in it.
     boolean showRecipes(BookIngredient ingredient, RecipeIngredientRole role)
     {
         List<RecipeGroup> groups = BookRecipes.groupsFor(ingredient, role, Progression.gate());

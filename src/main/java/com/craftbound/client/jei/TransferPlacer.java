@@ -71,7 +71,7 @@ public final class TransferPlacer implements RecipePlacer
     public int menuGroup(List<RecipeGroup> groups)
     {
         for (int i = 0; i < groups.size(); i++)
-            if (offers(groups.get(i).recipes().get(0)))
+            if (offers(groups.get(i).first()))
                 return i;
         return 0;
     }

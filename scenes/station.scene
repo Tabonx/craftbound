@@ -1,0 +1,23 @@
+# A right click on a workstation also shows what is made in it, of what the player has come across.
+/give @s minecraft:cobblestone 8
+/give @s minecraft:raw_iron
+/give @s minecraft:stone
+/give @s minecraft:iron_ingot
+/give @s minecraft:furnace
+open inventory
+clear
+click toggle
+click entry:minecraft:furnace right
+click tab:smelting
+expect tab smelting
+expect-not tab:blasting
+screenshot furnace
+click back
+click search
+type "stonecutter"
+click entry:minecraft:stonecutter right
+expect showing grid
+/give @s minecraft:stonecutter
+click entry:minecraft:stonecutter right
+expect tab stonecutting
+screenshot stonecutter

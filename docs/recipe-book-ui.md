@@ -59,6 +59,11 @@ rail and paging, and `PlaceControl` owns the place button in the recipe state. `
 one screen shows and lives in the client session through `ScreenScoped`; `BookSession` reads
 and writes those settings.
 
+A right click asks the other way round: what the item is used for. As in JEI that includes what is made
+in it, so a machine that is no ingredient itself still shows its recipes. The recipes the item goes into
+come first, ranked like any others. The rest may be a whole category of thousands, so it keeps JEI's
+order and each recipe is laid out only once shown.
+
 There is **one predictable behavior**: click → show the recipe. Nothing is ever filled into the
 open screen unless the player asks for it, with the place button (see below) or a shift-click on an
 item.

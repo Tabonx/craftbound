@@ -43,7 +43,7 @@ the recipe appears.
 | Do this | To |
 |:---|:---|
 | Click an item | See how it is made |
-| Right-click an item | See what it is used for |
+| Right-click an item | See what it is used for, and what is made in it |
 | Shift-click an item | Put its recipe straight into the grid, as many times as possible |
 | Click the place button | Put the recipe on show into the grid, with Shift as many times as possible |
 | Right-click a recipe's category tab | See every recipe of that category |
