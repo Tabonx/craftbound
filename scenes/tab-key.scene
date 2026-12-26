@@ -1,0 +1,16 @@
+# The Tab key reaches the book's button, also past the open book, and Enter presses it.
+open inventory
+clear
+press tab
+expect toggle focused
+expect says Craftbound Recipe Book button
+screenshot focused
+press enter
+expect book open
+press tab
+expect toggle focused
+press enter
+expect book closed
+click toggle
+expect book open
+expect-not toggle focused

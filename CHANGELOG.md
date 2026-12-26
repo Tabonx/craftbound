@@ -20,12 +20,13 @@
 - Shift-clicking an item with several recipes now takes the first one that can be placed in the order the book shows them, where those you carry the items for come first. Before, in a mod's screen it could fill in another one.
 - The place button now works for tipped arrows, decorated shields, a wet sponge dried over a bucket and, on Minecraft 1.21.1, dyed shulker boxes, dyed toolboxes and suspicious stew. Before, it looked ready but did nothing. On a server without JEI it now says that JEI is missing there.
 
-### Mouse and keyboard
+### Mouse, keyboard and narrator
 
 - Scrolling on a touchpad turns the pages one by one instead of racing through them.
 - The mouse wheel moves a text too long for its page, such as Applied Energistics 2's description of growing certus quartz, while the cursor is on it. Beside it, the wheel still turns the page.
 - Clicking a tab takes the cursor out of the search, so the inventory key closes the screen again.
 - Clicking an item in the book makes the click sound, as every other button does.
+- The Tab key reaches the recipe book button and moves on from it, and Enter opens the book.
 
 ### Other mods
 

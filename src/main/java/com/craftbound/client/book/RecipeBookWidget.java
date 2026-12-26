@@ -16,11 +16,13 @@ import com.craftbound.client.progression.Progression;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.resources.ResourceLocation;
@@ -386,6 +388,13 @@ public final class RecipeBookWidget extends LooseWidget
     private boolean isMouseOverBook(double mouseX, double mouseY)
     {
         return geometry.bounds().contains(mouseX, mouseY);
+    }
+
+    // The Tab key passes the book by, as it does vanilla's.
+    @Override
+    public ComponentPath nextFocusPath(FocusNavigationEvent event)
+    {
+        return null;
     }
 
     @Override
