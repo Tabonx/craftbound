@@ -26,6 +26,10 @@
 - Clicking a tab takes the cursor out of the search, so the inventory key closes the screen again.
 - Clicking an item in the book makes the click sound, as every other button does.
 
+### Other mods
+
+- A panel that opens beside a mod's screen while the book is open, such as the crafting tab of a Sophisticated Backpack, no longer runs off the window where there is room for it. Before, you had to close and reopen the screen.
+
 ### Bookmarks and progress
 
 - Bookmarks and remembered variants of a friend's LAN world or a Realm are no longer lost when it gets a new address, which happens nearly every time it opens. Without Craftbound on that server, the unlocked recipes stay as well. What was saved before the update comes along only if the world still opens at the same address.

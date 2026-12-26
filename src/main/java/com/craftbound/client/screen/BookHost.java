@@ -59,12 +59,10 @@ final class BookHost
     static BookHost attach(AbstractContainerScreen<?> screen, Widgets widgets, ScreenSides sides,
             ImageButton vanillaToggle)
     {
-        var window = Minecraft.getInstance().getWindow();
         BookSession session = BookSession.of(screen.getMenu());
         boolean open = session.isOpen();
         Rect bounds = bounds(screen);
-        Placement placement = RecipeBookLayout.place(window.getGuiScaledWidth(), window.getGuiScaledHeight(),
-                bounds.x(), bounds.y(), bounds.width(), bounds.height(), sides.gap(screen), sides.of(screen).floor());
+        Placement placement = place(bounds, screen, sides);
         boolean overlay = open && placement.overlay();
 
         ClientSession client = ClientSession.current();
@@ -88,6 +86,23 @@ final class BookHost
         widgets.add().accept(book);
         widgets.add().accept(toggle);
         return new BookHost(screen, book, toggle, placement, overlay);
+    }
+
+    private static Placement place(Rect bounds, AbstractContainerScreen<?> screen, ScreenSides sides)
+    {
+        var window = Minecraft.getInstance().getWindow();
+        return RecipeBookLayout.place(window.getGuiScaledWidth(), window.getGuiScaledHeight(),
+                bounds.x(), bounds.y(), bounds.width(), bounds.height(), sides.gap(screen), sides.of(screen).floor());
+    }
+
+    // Whether laying the screen out again would move anything. In a wide window most panels already
+    // have their room.
+    boolean misplaced(ScreenSides sides)
+    {
+        Rect bounds = bounds(screen);
+        int leftPos = RecipeBookLayout.leftPos(Minecraft.getInstance().getWindow().getGuiScaledWidth(), bounds.width(),
+                sides.gap(screen), sides.of(screen).right(), book.visible);
+        return leftPos != bounds.x() || !place(bounds, screen, sides).equals(placement);
     }
 
     private static void toggleBook(AbstractContainerScreen<?> screen)
@@ -185,6 +200,7 @@ final class BookHost
     void tick()
     {
         book.tick();
+        measured = false;
     }
 
     // With the book over it, the screen is not drawn at all, only what lies behind it. Whether the
@@ -213,17 +229,19 @@ final class BookHost
         Canvas.drawTooltips(graphics, mouseX, mouseY, partialTick);
     }
 
-    // Read once the screen has drawn, when its widgets exist and the mods reporting around it know
-    // where they are.
+    // Read once a tick after the screen has drawn, when its widgets exist and the mods reporting around
+    // it know where they are.
     void learnSides(ScreenSides sides)
     {
         if (measured || !JeiSession.running())
             return;
         measured = true;
+        Rect bounds = bounds(screen);
         List<Rect> areas = ScreenAreas.exclusionAreas(screen).stream()
                 .map(area -> new Rect(area.getX(), area.getY(), area.getWidth(), area.getHeight()))
+                .filter(area -> !sides.seen(screen) || SideAreas.rightOf(area, bounds))
                 .toList();
-        sides.learn(screen, SideAreas.of(areas, List.of(area(book), area(toggle)), bounds(screen),
+        sides.learn(screen, SideAreas.of(areas, List.of(area(book), area(toggle)), bounds,
                 Minecraft.getInstance().getWindow().getGuiScaledWidth()));
     }
 

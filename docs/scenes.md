@@ -116,11 +116,11 @@ One per line. `#` starts a comment, quotes hold words together.
 | `requires <mod> [versions]` | Skips the scene in a game without that mod, or without those versions of it, such as `minecraft (,1.21.11)`. |
 
 `dump` is where element names come from: `toggle`, `search`, `entry:minecraft:piston`, `tab:redstone`,
-`ingredient:1`, `slot:36`, and on a stock keeper `stock:`, `order:`, `craft:` and `send`. Read it before
-writing a click, it is cheaper than a screenshot and exact. `entry:*` is any entry, and `button:Tab#2` the
-second element named `button:Tab`. The state also names a toast on show and the item on the cursor:
-`toast recipes unlocked`, `carrying 4 minecraft:stick`. After a click it names what the game played since,
-`heard ui.button.click`.
+`ingredient:1`, `slot:36`, `reserved` for what a mod draws beside its screen, and on a stock keeper
+`stock:`, `order:`, `craft:` and `send`. Read it before writing a click, it is cheaper than a screenshot
+and exact. `entry:*` is any entry, and `button:Tab#2` the second element named `button:Tab`. The state
+also names a toast on show and the item on the cursor: `toast recipes unlocked`,
+`carrying 4 minecraft:stick`. After a click it names what the game played since, `heard ui.button.click`.
 
 Giving an item unlocks what it unlocks in a real game, so progression is set up with `/give`.
 

@@ -39,7 +39,7 @@ final class LayoutCheck
         return element.owner() == Owner.PAGE || element.owner() == Owner.BOOK;
     }
 
-    private static boolean inside(Rect window, Rect area)
+    static boolean inside(Rect window, Rect area)
     {
         return area.x() >= window.x() && area.y() >= window.y() && area.right() <= window.right()
                 && area.bottom() <= window.bottom();

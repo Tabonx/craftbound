@@ -79,6 +79,7 @@ public final class BookScreens
         if (!(screen instanceof AbstractContainerScreen<?> container))
             return;
         host = null;
+        sides.laidOut();
         if (hosted(container))
             host = attachHosted(container, widgets);
         else if (docksBeside(container))
@@ -146,7 +147,7 @@ public final class BookScreens
     public static void tick()
     {
         Screen screen = Screens.current();
-        if (sides.relayoutDue(screen))
+        if (sides.relayoutDue(screen) && on(screen).filter(attached -> attached.misplaced(sides)).isPresent())
             Screens.rebuild(screen);
         on(screen).ifPresent(BookHost::tick);
     }

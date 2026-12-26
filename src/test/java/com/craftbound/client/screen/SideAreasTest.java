@@ -1,6 +1,8 @@
 package com.craftbound.client.screen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -76,6 +78,20 @@ class SideAreasTest
     void aToastWiderThanTheScreenIsNotTheScreens()
     {
         assertEquals(SideAreas.NONE, of(new Rect(LEFT - 20, 0, WINDOW - LEFT + 20, 64)));
+    }
+
+    @Test
+    void onlyWhatStandsOnTheRightEdgeIsRightOfTheScreen()
+    {
+        assertTrue(SideAreas.rightOf(new Rect(RIGHT - 4, TOP, 63, 100), SCREEN));
+        assertFalse(SideAreas.rightOf(new Rect(RIGHT - 60, TOP, 120, 80), SCREEN));
+        assertFalse(SideAreas.rightOf(new Rect(LEFT - 120, TOP, 120, 80), SCREEN));
+    }
+
+    @Test
+    void roomForBothTakesTheMostOfEach()
+    {
+        assertEquals(new SideAreas(30, 90, 26), new SideAreas(30, 120, 0).widened(new SideAreas(5, 90, 26)));
     }
 
     @Test
