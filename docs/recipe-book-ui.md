@@ -46,6 +46,9 @@ The book is a single vanilla-width column with two swappable states:
 2. **Recipe**: clicking an output **replaces the grid in the same column** with how that item
    is made, on a light page titled with the recipe's category. A **back arrow** returns to the
    recipe this one was opened from, as in JEI, and from the first one to the browse grid.
+   The page is wider than vanilla's, but its frame is not stretched and its controls keep their
+   distance from the edges. A category's name too long for the header is cut, and hovering it shows
+   what its tab's tooltip does.
 
 The book keeps what it shows, the tab, the page and an open recipe, for as long as its screen stays
 open, through every time that screen is laid out again: toggling the book, resizing the window,
@@ -85,7 +88,8 @@ as peers here. This rail *is* the unification.
 - Rail tabs are badged with each recipe **category's icon** (crafting table, furnace, blast
   furnace, Create crushing wheels, mechanical mixer, …).
 - If methods overflow the visible height (6 tabs on a vanilla-height book, more on a taller one),
-  the rail **pages with ▲ / ▼**.
+  the rail **pages with an arrow at each end**, vanilla's from its resource pack list, shown only
+  where there is more to scroll to.
   The active selection persists across pages, like vanilla.
 
 ### Recipe order within a method
@@ -172,7 +176,8 @@ server has no Craftbound, or one too old to be told.
 
 Once the book carries the Bookbinder's Lens, the browse grid marks an item when obtaining it would
 unlock recipes the book still hides. The mark is the slot sprite: `craftbound:recipe_book/slot_*`,
-a tinted copy of vanilla's. Vanilla's own recipe book is never shown, so its slots stay as they are.
+a copy of vanilla's with a gold corner, and the item's tooltip says what it stands for. Vanilla's own
+recipe book is never shown, so its slots stay as they are.
 
 ## Progressive unlocking
 The book starts nearly empty and grows as the player plays, instead of showing every recipe in the
@@ -311,6 +316,9 @@ with both the recipe index and the server's obtained set in is a silent baseline
 index after JEI reloads: announcing everything already unlocked would bury the player in toasts on
 every world join. What the grid does not list, such as Mekanism's chemicals, is not announced.
 
+In the book the new entry swells once where it is first shown, and so does the tab of its
+category, as in vanilla's, when the book opens and when the item is unlocked.
+
 Layering: `progression/Unlocks` is the whole rule set as pure functions over
 `RecipeIndex` / `RecipeNode` (plain ids and sets, unit-tested without the game).
 `client/jei/RecipeIndexBuilder` + `SlotIngredientCollector` reduce every recipe JEI knows to that
@@ -339,7 +347,8 @@ which is how the index, the search cache and the book know to rebuild after a JE
 The recipe state carries a place button in the top strip, where the craftable filter sits while
 browsing. It appears only on the tab matching the **open menu**, the plain crafting category, or the
 smelting family for a furnace/smoker/blast furnace, for a recipe that fits the menu's grid, and is
-greyed out while the ingredients are missing. `PlaceRefusal` picks the reason its tooltip gives, in
+greyed out while the ingredients are missing. At a furnace it shows a furnace, as vanilla's filter
+there does. `PlaceRefusal` picks the reason its tooltip gives, in
 JEI's words where JEI has them, and hovering the button marks the missing slots. A recipe too large
 for the inventory's 2x2 grid gets the greyed button as well, to say so. Gating on the *category* and
 not just on the recipe matters: Create lists ordinary shaped recipes again under its own "Automatic
@@ -377,7 +386,7 @@ The rail carries **one** ribbon tab, present once something is bookmarked, and c
 the grid between everything and the bookmarked items. The bookmarked items are then browsed
 exactly like any others: same slots, same tints, same paging, same click-to-open, with search and
 the craftable filter still applying on top. Bookmarking itself is the ribbon button in the recipe
-view's strip, left of the place button; the same button clears one. Storage is
+view's header, left of the place button; the same button clears one. Storage is
 `config/craftbound-bookmarks.json`, keyed per save (its folder), per server (its address) and per
 Realm or world a player opened to LAN (its name, as its address rarely stays), and never touches the
 server: bookmarks are a client convenience.

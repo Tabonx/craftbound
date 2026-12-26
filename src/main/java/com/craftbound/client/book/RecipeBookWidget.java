@@ -58,6 +58,7 @@ public final class RecipeBookWidget extends LooseWidget
     final ImageButton backButton;
     final ImageButton forwardButton;
     BookGeometry geometry;
+    private int pagerCenter;
     private int right;
     private int top;
     // The toggle, when the screen has no place for it.
@@ -103,7 +104,7 @@ public final class RecipeBookWidget extends LooseWidget
 
     public void bind(MenuBinding binding)
     {
-        place.bind(binding.placer());
+        place.bind(binding);
         browse.bind(binding);
     }
 
@@ -135,8 +136,6 @@ public final class RecipeBookWidget extends LooseWidget
         browse.layout(geometry);
         recipe.layout(geometry);
         place.layout(geometry);
-        backButton.setPosition(geometry.backArrow().x(), geometry.backArrow().y());
-        forwardButton.setPosition(geometry.forwardArrow().x(), geometry.forwardArrow().y());
         if (carried != null)
             carried.setPosition(geometry.carriedX(), geometry.carriedY(carried.getHeight()));
     }
@@ -166,14 +165,16 @@ public final class RecipeBookWidget extends LooseWidget
         placePager();
     }
 
-    // The arrows stand where vanilla's do, and further apart where the last page's label needs it.
+    // Laid out for the last page's label, so the arrows stay put while the pages turn.
     private void placePager()
     {
         int pages = panel().pages();
         backButton.visible = forwardButton.visible = pages > 1;
-        int spread = BookGeometry.pagerSpread(Minecraft.getInstance().font.width(pages + "/" + pages));
-        backButton.setX(geometry.backArrow().x() - spread);
-        forwardButton.setX(geometry.forwardArrow().x() + spread);
+        BookGeometry.Pager pager = geometry.pager(Minecraft.getInstance().font.width(pages + "/" + pages),
+                carried == null ? 0 : carried.getWidth());
+        backButton.setPosition(pager.back().x(), pager.back().y());
+        forwardButton.setPosition(pager.forward().x(), pager.forward().y());
+        pagerCenter = pager.center();
     }
 
     // A recipe built in a JEI run that has since ended is not shown or ticked on.
@@ -245,19 +246,28 @@ public final class RecipeBookWidget extends LooseWidget
             browse.renderVariants(graphics, panelMouseX, panelMouseY);
     }
 
-    // The panel texture is stretched horizontally to the current width (identity while browsing) and
-    // grows taller by repeating its plain middle.
+    // A taller book repeats the texture's plain middle.
     private void drawBackground(GuiGraphics graphics)
     {
-        int x = getX();
         int y = getY();
         int half = BookGeometry.HEIGHT / 2;
-        Canvas.texture(graphics, BACKGROUND, x, y, getWidth(), half, 1, 1, BookGeometry.WIDTH, half, 256, 256);
+        drawBand(graphics, y, half, 0, half);
         if (getHeight() > BookGeometry.HEIGHT)
-            Canvas.texture(graphics, BACKGROUND, x, y + half, getWidth(), getHeight() - BookGeometry.HEIGHT,
-                    1, 1 + STRETCH_Y, BookGeometry.WIDTH, 1, 256, 256);
-        Canvas.texture(graphics, BACKGROUND, x, y + getHeight() - half, getWidth(), half,
-                1, 1 + half, BookGeometry.WIDTH, half, 256, 256);
+            drawBand(graphics, y + half, getHeight() - BookGeometry.HEIGHT, STRETCH_Y, 1);
+        drawBand(graphics, y + getHeight() - half, half, half, half);
+    }
+
+    // Only what lies between the frame's two sides widens with the page, so the frame stays as sharp as
+    // the screen's beside it. The recipe page covers what that stretches.
+    private void drawBand(GuiGraphics graphics, int y, int height, int v, int regionHeight)
+    {
+        int side = BookGeometry.FRAME;
+        int middle = BookGeometry.WIDTH - 2 * side;
+        Canvas.texture(graphics, BACKGROUND, getX(), y, side, height, 1, 1 + v, side, regionHeight, 256, 256);
+        Canvas.texture(graphics, BACKGROUND, getX() + side, y, getWidth() - 2 * side, height,
+                1 + side, 1 + v, middle, regionHeight, 256, 256);
+        Canvas.texture(graphics, BACKGROUND, getX() + getWidth() - side, y, side, height,
+                1 + side + middle, 1 + v, side, regionHeight, 256, 256);
     }
 
     private void renderPager(GuiGraphics graphics, BookPanel panel, int mouseX, int mouseY, float partialTick)
@@ -269,7 +279,7 @@ public final class RecipeBookWidget extends LooseWidget
         var font = Minecraft.getInstance().font;
         String label = (panel.page() + 1) + "/" + panel.pages();
         boolean browsing = panel == browse;
-        graphics.drawString(font, label, getX() + getWidth() / 2 - font.width(label) / 2, geometry.pagerY() + 5,
+        graphics.drawString(font, label, pagerCenter - font.width(label) / 2, geometry.pagerY() + 5,
                 browsing ? 0xFFFFFFFF : RecipePanel.TEXT_COLOR, browsing);
     }
 

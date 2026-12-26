@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.craftbound.client.compat.Canvas;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
@@ -18,13 +17,19 @@ public final class BookRail
     public static final int TAB_W = 35;
     public static final int TAB_H = 27;
     public static final int TAB_X = -30;
-    public static final int TAB_TOP = 4;
+    public static final int TAB_TOP = 3;
     private static final int TAB_SELECTED_SHIFT = 2;
     private static final int TAB_ICON_DX = 9;
-    private static final int TAB_ICON_DY = 6;
+    private static final int TAB_ICON_DY = 5;
     static final int ARROW_H = 11;
-    private static final String UP = "▲";
-    private static final String DOWN = "▼";
+    private static final int GLYPH_W = 11;
+    private static final int GLYPH_H = 7;
+    // Where the arrow sits in the 32x32 sprites of vanilla's resource pack list.
+    private static final int GLYPH_U = 18;
+    private static final int UP_V = 5;
+    private static final int DOWN_V = 20;
+    private static final WidgetSprites UP = arrowTextures("move_up");
+    private static final WidgetSprites DOWN = arrowTextures("move_down");
 
     private static final WidgetSprites TAB_SPRITES = new WidgetSprites(
             ResourceLocation.withDefaultNamespace("recipe_book/tab"),
@@ -47,14 +52,15 @@ public final class BookRail
     int offset = 0;
     private int x;
     private int y;
-    RailLayout layout = RailLayout.forHeight(RecipeBookLayout.BOOK_HEIGHT);
+    RailLayout layout = new RailLayout(RecipeBookLayout.BOOK_HEIGHT);
     private Tab hovered = null;
+    final UnlockHighlights<Tab> swelling = new UnlockHighlights<>();
 
     public void setPosition(int x, int y, int height)
     {
         this.x = x;
         this.y = y;
-        this.layout = RailLayout.forHeight(height);
+        this.layout = new RailLayout(height);
         this.offset = layout.clampOffset(offset, tabs.size());
     }
 
@@ -81,27 +87,39 @@ public final class BookRail
         return hovered;
     }
 
-    public void render(GuiGraphics graphics, int mouseX, int mouseY)
+    public void swell(Tab tab)
     {
-        hovered = null;
+        swelling.start(tab);
+    }
+
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    {
+        int over = tabAt(mouseX, mouseY);
+        hovered = over < 0 ? null : tabs.get(over);
+        swelling.advance(partialTick);
         int visible = layout.visibleTabs(tabs.size());
         for (int row = 0; row < visible; row++)
         {
             int index = offset + row;
             int tabX = tabX(index);
             int tabY = tabY(row);
+            Tab tab = tabs.get(index);
 
+            boolean swells = swelling.active(tab);
+            if (swells)
+                Canvas.scaleAbout(graphics, tabX + 8, tabY + 12, 1f, swelling.scale(tab));
             Canvas.sprite(graphics, TAB_SPRITES.get(true, index == selected), tabX, tabY, TAB_W, TAB_H);
-            tabs.get(index).drawIcon(graphics, tabX + TAB_ICON_DX, tabY + TAB_ICON_DY);
-
-            if (inRect(mouseX, mouseY, tabX, tabY, x - tabX, TAB_H))
-                hovered = tabs.get(index);
+            tab.drawIcon(graphics, tabX + TAB_ICON_DX, tabY + TAB_ICON_DY);
+            if (swells)
+                Canvas.pop(graphics);
         }
 
         if (layout.paged(tabs.size()))
         {
-            drawArrow(graphics, UP, y + TAB_TOP, offset > 0, mouseX, mouseY);
-            drawArrow(graphics, DOWN, downArrowY(), offset < layout.maxOffset(tabs.size()), mouseX, mouseY);
+            if (offset > 0)
+                drawArrow(graphics, UP, UP_V, upArrow(), mouseX, mouseY);
+            if (offset < layout.maxOffset(tabs.size()))
+                drawArrow(graphics, DOWN, DOWN_V, downArrow(), mouseX, mouseY);
         }
     }
 
@@ -110,11 +128,8 @@ public final class BookRail
     {
         int visible = layout.visibleTabs(tabs.size());
         for (int row = 0; row < visible; row++)
-        {
-            int index = offset + row;
-            if (inRect(mouseX, mouseY, tabX(index), tabY(row), x - tabX(index), TAB_H))
-                return index;
-        }
+            if (tabArea(row).contains(mouseX, mouseY))
+                return offset + row;
         return -1;
     }
 
@@ -133,17 +148,28 @@ public final class BookRail
     public boolean isOver(double mouseX, double mouseY)
     {
         int visible = layout.visibleTabs(tabs.size());
-        int height = tabTop() - TAB_TOP + visible * TAB_H + (layout.paged(tabs.size()) ? ARROW_H : 0);
-        return inRect(mouseX, mouseY, x + TAB_X, y + TAB_TOP, -TAB_X, height);
+        int height = tabTop() - TAB_TOP + visible * pitch() + (layout.paged(tabs.size()) ? ARROW_H : 0);
+        return new Rect(x + TAB_X, y + TAB_TOP, -TAB_X, height).contains(mouseX, mouseY);
     }
 
-    private void drawArrow(GuiGraphics graphics, String glyph, int arrowY, boolean enabled,
+    private static WidgetSprites arrowTextures(String name)
+    {
+        String path = "textures/gui/sprites/transferable_list/" + name;
+        return new WidgetSprites(ResourceLocation.withDefaultNamespace(path + ".png"),
+                ResourceLocation.withDefaultNamespace(path + "_highlighted.png"));
+    }
+
+    private static void drawArrow(GuiGraphics graphics, WidgetSprites textures, int v, Rect area,
             int mouseX, int mouseY)
     {
-        var font = Minecraft.getInstance().font;
-        boolean over = enabled && inRect(mouseX, mouseY, x + TAB_X, arrowY, -TAB_X, ARROW_H);
-        int color = !enabled ? 0xFF808080 : over ? 0xFFFFFFA0 : 0xFFFFFFFF;
-        graphics.drawString(font, glyph, x + TAB_X + (-TAB_X - font.width(glyph)) / 2, arrowY + 2, color, true);
+        Canvas.texture(graphics, textures.get(true, area.contains(mouseX, mouseY)),
+                area.x() + (area.width() - GLYPH_W) / 2, area.y() + (area.height() - GLYPH_H) / 2, GLYPH_W, GLYPH_H,
+                GLYPH_U, v, GLYPH_W, GLYPH_H, 32, 32);
+    }
+
+    private int pitch()
+    {
+        return layout.pitch(tabs.size());
     }
 
     private int tabTop()
@@ -151,14 +177,21 @@ public final class BookRail
         return TAB_TOP + (layout.paged(tabs.size()) ? ARROW_H : 0);
     }
 
-    int tabX(int index)
+    // What of the tab sticks out of the book.
+    Rect tabArea(int row)
+    {
+        int tabX = tabX(offset + row);
+        return new Rect(tabX, tabY(row), x - tabX, pitch());
+    }
+
+    private int tabX(int index)
     {
         return x + TAB_X - (index == selected ? TAB_SELECTED_SHIFT : 0);
     }
 
-    int tabY(int row)
+    private int tabY(int row)
     {
-        return y + tabTop() + row * TAB_H;
+        return y + tabTop() + row * pitch();
     }
 
     Rect upArrow()
@@ -173,11 +206,6 @@ public final class BookRail
 
     private int downArrowY()
     {
-        return y + tabTop() + layout.visibleTabs(tabs.size()) * TAB_H;
-    }
-
-    private static boolean inRect(double mx, double my, int x, int y, int w, int h)
-    {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
+        return y + tabTop() + layout.visibleTabs(tabs.size()) * pitch();
     }
 }

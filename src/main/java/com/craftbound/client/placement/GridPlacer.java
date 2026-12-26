@@ -150,8 +150,7 @@ public final class GridPlacer implements RecipePlacer
     public List<Component> problem(IRecipeLayoutDrawable<?> layout)
     {
         return placeable(layout).flatMap(this::refusal)
-                .map(refusal -> List.<Component>of(Component.translatable("craftbound.recipebook.place"),
-                        Component.translatable(refusal.key).withStyle(ChatFormatting.RED)))
+                .map(refusal -> List.<Component>of(Component.translatable(refusal.key).withStyle(ChatFormatting.RED)))
                 .orElse(List.of());
     }
 

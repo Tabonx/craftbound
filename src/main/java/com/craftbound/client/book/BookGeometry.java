@@ -1,8 +1,8 @@
 package com.craftbound.client.book;
 
 // Where everything on the book's page sits, for a page at (x, y) of the given size. Mirrors vanilla's
-// RecipeBookPage. While a recipe is shown the page is wider and its texture stretched, so insets
-// from its edges stretch with it.
+// RecipeBookPage. While a recipe is shown the page is wider, and what stands at its edges keeps its
+// distance from them.
 public record BookGeometry(int x, int y, int width, int height)
 {
     public static final int WIDTH = RecipeBookLayout.BOOK_WIDTH;
@@ -20,17 +20,19 @@ public record BookGeometry(int x, int y, int width, int height)
     static final int BUTTON_W = 26;
     static final int BUTTON_H = 16;
     private static final int BUTTON_MARGIN = WIDTH - FILTER_X - BUTTON_W;
-    private static final int BUTTON_GAP = 4;
+    static final int BOOKMARK_W = 16;
+    private static final int BUTTON_GAP = 2;
     static final int ARROW_W = 12;
     static final int ARROW_H = 17;
-    private static final int FORWARD_X = 93;
-    private static final int BACKWARD_X = 38;
-    private static final int PAGER_ROOM = FORWARD_X - BACKWARD_X - ARROW_W - 5;
+    // Half the room vanilla leaves between its page arrows, and the least on either side of a label.
+    private static final int PAGER_HALF = 21;
+    private static final int PAGER_GAP = 6;
+    private static final int CARRIED_GAP = 4;
     private static final int ARROW_Y = 137;
     static final int BACK_X = 8;
     private static final int BACK_Y = SEARCH_Y - 2;
     private static final int TITLE_GAP = 3;
-    private static final int FRAME = 4;
+    static final int FRAME = 4;
     private static final int BODY_X = 8;
     private static final int BODY_Y = 30;
 
@@ -46,16 +48,6 @@ public record BookGeometry(int x, int y, int width, int height)
         return new Rect(x, y, width, height);
     }
 
-    public float stretch()
-    {
-        return (float) width / WIDTH;
-    }
-
-    private int inset(int offset)
-    {
-        return (int) Math.ceil(offset * stretch());
-    }
-
     public Rect search()
     {
         return new Rect(x + SEARCH_X, y + SEARCH_Y, SEARCH_W, SEARCH_H);
@@ -68,19 +60,20 @@ public record BookGeometry(int x, int y, int width, int height)
 
     public Rect place()
     {
-        return new Rect(x + width - inset(BUTTON_MARGIN) - BUTTON_W, y + BUTTON_Y, BUTTON_W, BUTTON_H);
+        return new Rect(x + width - BUTTON_MARGIN - BUTTON_W, y + BUTTON_Y, BUTTON_W, BUTTON_H);
     }
 
-    // Left of the place button while it shows, in its slot otherwise.
+    // Left of the place button while it shows, at the edge otherwise.
     public Rect bookmark(boolean placeShown)
     {
         Rect place = place();
-        return placeShown ? new Rect(place.x() - BUTTON_GAP - BUTTON_W, place.y(), BUTTON_W, BUTTON_H) : place;
+        int right = placeShown ? place.x() - BUTTON_GAP : place.right();
+        return new Rect(right - BOOKMARK_W, place.y(), BOOKMARK_W, BUTTON_H);
     }
 
     public Rect back()
     {
-        return new Rect(x + inset(BACK_X), y + BACK_Y, ARROW_W, ARROW_H);
+        return new Rect(x + BACK_X, y + BACK_Y, ARROW_W, ARROW_H);
     }
 
     // Between the back arrow and the buttons.
@@ -88,14 +81,13 @@ public record BookGeometry(int x, int y, int width, int height)
     {
         Rect back = back();
         int left = back.right() + TITLE_GAP;
-        return new Rect(left, back.y(), bookmark(placeShown).x() - BUTTON_GAP - left, back.height());
+        return new Rect(left, back.y(), bookmark(placeShown).x() - TITLE_GAP - left, back.height());
     }
 
     // Everything inside the book's outer edge.
     public Rect page()
     {
-        int side = inset(FRAME);
-        return new Rect(x + side, y + FRAME, width - 2 * side, height - 2 * FRAME);
+        return new Rect(x + FRAME, y + FRAME, width - 2 * FRAME, height - 2 * FRAME);
     }
 
     public int pagerY()
@@ -103,20 +95,18 @@ public record BookGeometry(int x, int y, int width, int height)
         return y + height - (HEIGHT - ARROW_Y);
     }
 
-    public Rect backArrow()
-    {
-        return new Rect(x + width / 2 + BACKWARD_X - WIDTH / 2, pagerY(), ARROW_W, ARROW_H);
-    }
+    // The page arrows and the middle of the label between them.
+    public record Pager(Rect back, int center, Rect forward) {}
 
-    public Rect forwardArrow()
+    // A label too wide for vanilla's room moves the arrows apart, and a toggle the page carries, as wide
+    // as `carried` or 0 without one, moves all three right where they would reach it.
+    public Pager pager(int labelWidth, int carried)
     {
-        return new Rect(x + width / 2 + FORWARD_X - WIDTH / 2, pagerY(), ARROW_W, ARROW_H);
-    }
-
-    // How far each arrow gives way to a label too wide to fit between them.
-    static int pagerSpread(int labelWidth)
-    {
-        return Math.max(0, (labelWidth - PAGER_ROOM) / 2);
+        int half = Math.max(PAGER_HALF, (labelWidth + 1) / 2 + PAGER_GAP);
+        int taken = carried == 0 ? 0 : GRID_X + carried + CARRIED_GAP;
+        int center = x + Math.max(width / 2, taken + ARROW_W + half);
+        return new Pager(new Rect(center - half - ARROW_W, pagerY(), ARROW_W, ARROW_H), center,
+                new Rect(center + half, pagerY(), ARROW_W, ARROW_H));
     }
 
     public Rect body()
@@ -137,7 +127,7 @@ public record BookGeometry(int x, int y, int width, int height)
     // Where a toggle the page carries goes: its bottom-left corner, level with the pager.
     public int carriedX()
     {
-        return x + inset(GRID_X);
+        return x + GRID_X;
     }
 
     public int carriedY(int toggleHeight)

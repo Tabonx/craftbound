@@ -12,6 +12,7 @@ expect-not ingredient:10 missing
 hover place
 expect ingredient:10 missing
 expect-not ingredient:1 missing
+expect tooltip "Place Ingredients"
 screenshot missing
 hover back
 expect-not ingredient:10 missing

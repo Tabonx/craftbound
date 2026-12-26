@@ -28,6 +28,10 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
     // In the book's header, where other recipes have their place button, so the text has the whole page.
     private static final int SLOT_Y = -18;
     private static final int SLOT_SIZE = 16;
+    // Level with the back arrow on the left and with the header's buttons on the right.
+    private static final int LEFT = 1;
+    private static final int RIGHT = 3;
+    private static final int TOP = 3;
     private static final int TEXT_COLOR = 0xFF404040;
 
     private final IFocusGroup focuses;
@@ -62,7 +66,8 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, IJeiIngredientInfoRecipe recipe, IFocusGroup focuses)
     {
-        builder.addInputSlot(getWidth() - SLOT_SIZE - 1, SLOT_Y).setStandardSlotBackground().addTypedIngredients(recipe.getIngredients());
+        builder.addInputSlot(getWidth() - RIGHT - SLOT_SIZE - 1, SLOT_Y).setStandardSlotBackground()
+                .addTypedIngredients(recipe.getIngredients());
         builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addTypedIngredients(recipe.getIngredients());
     }
 
@@ -70,12 +75,14 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, IJeiIngredientInfoRecipe recipe, IFocusGroup focuses)
     {
-        Text text = Text.wrapped(recipe.getDescription(), getWidth());
-        fitting = text.getHeight() <= getHeight() ? text : null;
+        int width = getWidth() - LEFT - RIGHT;
+        int height = getHeight() - TOP;
+        Text text = Text.wrapped(recipe.getDescription(), width);
+        fitting = text.getHeight() <= height ? text : null;
         if (fitting != null)
             return;
-        int wholeLines = getHeight() - getHeight() % Minecraft.getInstance().font.lineHeight;
-        var box = builder.addScrollBoxWidget(getWidth(), wholeLines, 0, 0);
+        int wholeLines = height - height % Minecraft.getInstance().font.lineHeight;
+        var box = builder.addScrollBoxWidget(width, wholeLines, LEFT, TOP);
         box.setContents(Text.wrapped(recipe.getDescription(), box.getContentAreaWidth()));
     }
 
@@ -84,7 +91,7 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
             double mouseY)
     {
         if (fitting != null)
-            fitting.draw(graphics, 0, 0);
+            fitting.draw(graphics, LEFT, TOP);
     }
 
     private record Text(Font font, List<FormattedCharSequence> lines, int getWidth) implements IDrawable

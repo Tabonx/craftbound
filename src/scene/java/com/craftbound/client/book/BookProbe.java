@@ -55,7 +55,8 @@ public final class BookProbe
     // Whether nothing on show is still swelling to say it is new.
     public static boolean settled(RecipeBookWidget book)
     {
-        return !book.visible || book.panel() != book.browse || book.state.highlights.isEmpty();
+        return !book.visible || book.panel() != book.browse
+                || book.state.highlights.isEmpty() && book.browse.rail().swelling.isEmpty();
     }
 
     public static List<Element> elements(RecipeBookWidget book)
@@ -134,6 +135,7 @@ public final class BookProbe
     private static void addRecipe(RecipeBookWidget book, List<Element> found)
     {
         found.add(Element.ofBook("back", book.geometry.back(), ""));
+        found.add(Element.ofBook("title", book.geometry.title(book.place.shown()), ""));
         if (!book.recipe.outputs().isEmpty())
             found.add(Element.ofBook("bookmark", book.geometry.bookmark(book.place.shown()), ""));
         addButton("place", book.place.button, (book.place.button.active ? "enabled: " : "disabled: ")
@@ -179,9 +181,7 @@ public final class BookProbe
         for (int row = 0; row < rail.layout.visibleTabs(rail.tabs.size()); row++)
         {
             int index = rail.offset + row;
-            int left = rail.tabX(index);
-            found.add(Element.ofBook("tab:" + tabName(rail.tabs.get(index)),
-                    new Rect(left, rail.tabY(row), -BookRail.TAB_X, BookRail.TAB_H),
+            found.add(Element.ofBook("tab:" + tabName(rail.tabs.get(index)), rail.tabArea(row),
                     index == rail.selected ? "selected" : ""));
         }
         if (rail.layout.paged(rail.tabs.size()))

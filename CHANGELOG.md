@@ -7,16 +7,26 @@
 - A new player's empty book now says how to fill it: pick up items to discover the recipes they are used in.
 - On a server that sends no recipes because it lacks JEI, which happens on Minecraft 1.21.4 to 1.21.10, the empty book now says so.
 
+### Look
+
+- The frame, the back arrow and the buttons of a recipe's page are no longer stretched, they are as sharp as the screen beside them.
+- The bookmark button is smaller, which leaves more room for the name above the recipe. Pointing at a name that is still too long shows the whole of it.
+- The category tab of something newly unlocked swells for a moment, as in vanilla's book.
+- At a furnace, blast furnace and smoker the craftable filter and the place button show a furnace. The search shows its hint and what you type in vanilla's colors.
+- The arrows that scroll a long row of tabs look like Minecraft's own, and only show where there are more tabs.
+- With a Bookbinder's Lens bound, items that unlock more recipes have a gold corner that is easier to spot, and their tooltip says what it means.
+
 ### Recipes and pages
 
 - Right-clicking a machine or another workstation now also shows what is made in it, as JEI does: a furnace shows what it smelts, Create's Mechanical Mixer what it mixes. Before, many of them did nothing.
 - Information pages now fill the book's page, with the text as large as everywhere else and the item in the corner.
 - Tooltips that a recipe shows between its slots, such as the whole of a shortened text, appear at the cursor again on Minecraft 1.21.8 and newer.
-- The page arrows no longer cover a page number of three or more digits.
+- The page arrows no longer cover a page number of three or more digits, or in a narrow window the recipe book button.
 
 ### Placing recipes
 
 - In a storage terminal such as AE2's, the place button now says when items are missing and would be left out, and pointing at it marks them. Shift-clicking an item no longer fills in such a recipe without asking, it opens the recipe instead.
+- The place button's tooltip starts with Place Ingredients everywhere, also where items are missing.
 - Shift-clicking an item with several recipes now takes the first one that can be placed in the order the book shows them, where those you carry the items for come first. Before, in a mod's screen it could fill in another one.
 - The place button now works for tipped arrows, decorated shields, a wet sponge dried over a bucket and, on Minecraft 1.21.1, dyed shulker boxes, dyed toolboxes and suspicious stew. Before, it looked ready but did nothing. On a server without JEI it now says that JEI is missing there.
 

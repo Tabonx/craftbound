@@ -60,11 +60,12 @@ public final class Canvas
     }
 
     // Lasts until pop().
-    public static void scaleAbout(GuiGraphics graphics, float centerX, float centerY, float scale)
+    public static void scaleAbout(GuiGraphics graphics, float centerX, float centerY,
+            float scaleX, float scaleY)
     {
         push(graphics);
         translate(graphics, centerX, centerY);
-        scale(graphics, scale);
+        graphics.pose().scale(scaleX, scaleY);
         translate(graphics, -centerX, -centerY);
     }
 

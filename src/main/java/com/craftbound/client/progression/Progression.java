@@ -34,6 +34,11 @@ public final class Progression
         return cache().drainNewlyUnlocked();
     }
 
+    public static boolean isHighlighted(BookIngredient ingredient)
+    {
+        return cache().isHighlighted(ingredient.unlockKey());
+    }
+
     public static boolean takeHighlight(BookIngredient ingredient)
     {
         return cache().takeHighlight(ingredient.unlockKey());

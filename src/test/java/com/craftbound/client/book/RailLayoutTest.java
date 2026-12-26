@@ -8,20 +8,30 @@ import org.junit.jupiter.api.Test;
 
 class RailLayoutTest
 {
-    private static final RailLayout RAIL = RailLayout.forHeight(RecipeBookLayout.BOOK_HEIGHT);
+    private static final RailLayout RAIL = new RailLayout(RecipeBookLayout.BOOK_HEIGHT);
 
     @Test
     void vanillaHeightFitsSixTabsOrFiveBetweenTheArrows()
     {
-        assertEquals(new RailLayout(6, 5), RAIL);
+        assertEquals(6, RAIL.maxTabs());
+        assertEquals(5, RAIL.pagedTabs());
     }
 
     @Test
     void tallerBookFitsMoreTabs()
     {
-        RailLayout tall = RailLayout.forHeight(RecipeBookLayout.BOOK_HEIGHT + 4 * RecipeBookLayout.ROW);
+        RailLayout tall = new RailLayout(RecipeBookLayout.BOOK_HEIGHT + 4 * RecipeBookLayout.ROW);
         assertTrue(tall.maxTabs() > RAIL.maxTabs());
         assertTrue(tall.pagedTabs() > RAIL.pagedTabs());
+    }
+
+    @Test
+    void onlyARailReachingTheBooksCornerClosesTheGapsBetweenItsTabs()
+    {
+        assertEquals(BookRail.TAB_H, RAIL.pitch(5));
+        assertEquals(BookRail.TAB_H - 1, RAIL.pitch(6));
+        assertEquals(BookRail.TAB_H, RAIL.pitch(7));
+        assertEquals(BookRail.TAB_H, new RailLayout(RecipeBookLayout.BOOK_HEIGHT + RecipeBookLayout.ROW).pitch(6));
     }
 
     @Test

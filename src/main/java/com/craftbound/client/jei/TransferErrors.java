@@ -5,17 +5,22 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.contents.TranslatableContents;
 
 // A transfer error hands its tooltip only to a JEI tooltip builder, whose methods change with
 // nearly every JEI version. A proxy that keeps the text lines and ignores the rest fits them all.
 final class TransferErrors
 {
+    // What a tooltip starts with to name JEI's own "+" button, in JEI and in AE2.
+    private static final Set<String> TITLES = Set.of("jei.tooltip.transfer", "ae2.rei_jei_integration.move_items");
+
     static List<Component> tooltip(IRecipeTransferError error)
     {
         List<Component> lines = new ArrayList<>();
@@ -34,7 +39,13 @@ final class TransferErrors
                     return emptyValue(method.getReturnType(), proxy);
                 });
         error.getTooltip(builder);
+        lines.removeIf(TransferErrors::isTitle);
         return lines;
+    }
+
+    private static boolean isTitle(Component line)
+    {
+        return line.getContents() instanceof TranslatableContents text && TITLES.contains(text.getKey());
     }
 
     // Whatever a builder method returns, without a null to unbox or to call the next method on.
