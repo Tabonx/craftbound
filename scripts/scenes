@@ -5,13 +5,14 @@ cd -P "$(dirname "$0")/.."
 
 usage() {
     cat <<'USAGE'
-Usage: scripts/scenes [-v <minecraft version>] [-m] [-x <scene>] [-b <commit>] [-n] <command>
+Usage: scripts/scenes [-v <minecraft version>] [-m] [-x <scene>] [-b <commit>] [-n] [-r <host>] <command>
 
   -v   play on this Minecraft version, 1.21.1 by default, or on `all` of them
   -m   with the other mods the version names in scene_mods
   -x   without this scene, can be given more than once
   -b   compare with this commit instead of the one the branch left main at
   -n   play scenes that commit does not have on it too
+  -r   run or compare on this Mac, by its name for ssh, and bring the pictures back
 
   run [scene...]       play the named scenes, or all of them, each in a fresh world
   compare [scene...]   play them before and after your changes and show the pictures that differ
@@ -30,18 +31,22 @@ trap 'exec >&- 2>&-; wait $printer || true' EXIT
 version=1.21.1
 base=
 new_too=
+remote=
+passed_on=()
 options=()
 excluded=()
 flags=(--console=plain --quiet)
-while getopts v:mx:b:n option; do
+while getopts v:mx:b:nr: option; do
     case $option in
         v) version=$OPTARG ;;
         m) options+=(-m); flags+=(-PsceneMods) ;;
         x) excluded+=("$OPTARG") ;;
         b) base=$OPTARG ;;
         n) new_too=1 ;;
+        r) remote=$OPTARG ;;
         *) usage ;;
     esac
+    [[ $option == [xbr] ]] || passed_on+=("-$option" ${OPTARG:+"$OPTARG"})
 done
 shift $((OPTIND - 1))
 [[ $version == all || -d versions/$version ]] || { echo "No such version: $version" >&2; exit 2; }
@@ -68,13 +73,27 @@ take_slot() {
 # Runs on one version share its folders, so they take turns. Gradle inherits the lock and holds it as long
 # as its game runs, even without this script. A live game may stay for long, nobody waits for that one.
 take_turn() {
-    local waiting=
+    local waiting= fd=${1:-9}
     mkdir -p "versions/$version/build"
-    exec 9>"versions/$version/build/scenes.lock"
-    until running || perl -MFcntl=:flock -e 'open my $lock, ">&=", 9 or die $!; exit !flock $lock, LOCK_EX | LOCK_NB'; do
+    eval "exec $fd>versions/$version/build/scenes.lock"
+    until running || perl -MFcntl=:flock -e 'open my $lock, ">&=", shift or die $!; exit !flock $lock, LOCK_EX | LOCK_NB' $fd; do
         [[ -n $waiting ]] || echo "Waiting for the other scenes on $version."
         waiting=1
         sleep 1
+    done
+}
+
+take_turn_to_play() {
+    take_turn "$@"
+    ! running || { echo "A live game is using $version, stop it first." >&2; exit 1; }
+}
+
+# The pictures from another Mac land in the folders of these versions.
+take_turns_to_play() {
+    local version live fd=20
+    for version in "$@"; do
+        live=versions/$version/build/scenes/live
+        take_turn_to_play $((fd++))
     done
 }
 
@@ -201,6 +220,47 @@ play_everywhere() {
     return $failed
 }
 
+# Plays on another Mac, in a folder of its own for each checkout here. Git takes the files there, the
+# uncommitted ones as well, and what is built there stays for the next time.
+play_remotely() {
+    local folder index tree refs failed=0 of=$version pictures=()
+    folder=.cache/craftbound-scenes/$(git hash-object --stdin <<<"$PWD")
+    [[ $version != all ]] || of='*'
+    take_turns_to_play $(cd versions && ls -d $of)
+
+    index=$(mktemp)
+    cp -p "$(git rev-parse --git-path index)" "$index"
+    GIT_INDEX_FILE=$index git add -A
+    tree=$(GIT_INDEX_FILE=$index git write-tree)
+    rm "$index"
+    refs=(+HEAD:refs/scenes/head "+$tree:refs/scenes/tree" +origin/main:refs/remotes/origin/main)
+    if [[ -n $base ]]; then
+        base=$(git rev-parse "$base^{commit}")
+        refs+=("+$base:refs/scenes/base")
+        passed_on+=(-b "$base")
+    fi
+
+    # A folder nobody used for two weeks belongs to a checkout that is likely gone.
+    ssh "$remote" "git init -q $folder && touch $folder &&
+        find .cache/craftbound-scenes -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +"
+    git push -q "$remote:$folder" "${refs[@]}"
+
+    # With a terminal, the game there ends when the connection does.
+    ssh -qtt -o ServerAliveInterval=15 "$remote" "cd $folder && git update-ref --no-deref HEAD refs/scenes/head &&
+        git read-tree --reset -u refs/scenes/tree &&
+        exec \$SHELL -lc $(printf %q "exec scripts/scenes $(printf '%q ' ${passed_on[@]+"${passed_on[@]}"} "$command" "$@")")" \
+        </dev/null > >(tr -d '\r') &
+    stop_together $!
+    wait $! || failed=1
+
+    [[ $command != compare ]] || pictures=(--include="/$of/build/scene-changes/***")
+    rsync -am --delete --exclude="/$of/build/scenes/live" --include="/$of/" --include="/$of/build/" \
+        --include="/$of/build/scenes/***" ${pictures[@]+"${pictures[@]}"} \
+        --include="/$of/build/scene-game/" --include="/$of/build/scene-game/logs/" \
+        --include="/$of/build/scene-game/logs/latest.log" --exclude='*' "$remote:$folder/versions/" versions/
+    return $failed
+}
+
 running() { [[ -f $live/ready ]] && kill -0 "$(<"$live/ready")" 2>/dev/null; }
 
 if [[ $command == run || $command == compare ]]; then
@@ -214,6 +274,12 @@ if [[ $command == run || $command == compare ]]; then
     fi
 fi
 
+if [[ -n $remote ]]; then
+    [[ $command == run || $command == compare ]] || usage
+    play_remotely "$@"
+    exit
+fi
+
 if [[ $version == all ]]; then
     [[ $command == run || $command == compare ]] || usage
     [[ $command == run ]] || check_out_base
@@ -223,14 +289,12 @@ fi
 
 case $command in
     run)
-        take_turn
-        ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        take_turn_to_play
         take_slot
         play "$@"
         ;;
     compare)
-        take_turn
-        ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        take_turn_to_play
         take_slot
         check_out_base
         before=$baselines/$base/$version${options[*]:-}
