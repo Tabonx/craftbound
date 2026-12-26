@@ -31,4 +31,17 @@ class WorldIdTest
     {
         assertEquals(new WorldId("server/play.example.net", Optional.empty()), WorldId.server("play.example.net"));
     }
+
+    @Test
+    void dedicatedServerOnTheLanIsKnownByItsAddress()
+    {
+        assertEquals(WorldId.server("192.168.1.5:25565"), WorldId.lan("A Minecraft Server", "192.168.1.5:25565"));
+    }
+
+    @Test
+    void openedWorldAndRealmAreKnownByNameWhateverTheirAddress()
+    {
+        assertEquals("lan/Alex - New World", WorldId.lan("Alex - New World", "192.168.1.5:54321").key());
+        assertEquals("realm/New World", WorldId.realm("New World", "192.0.2.7:20001").key());
+    }
 }

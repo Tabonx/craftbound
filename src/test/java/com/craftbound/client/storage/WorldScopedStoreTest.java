@@ -191,6 +191,20 @@ class WorldScopedStoreTest
     }
 
     @Test
+    void lanWorldTakesOverWhatWasKeptUnderItsAddress(@TempDir Path dir) throws IOException
+    {
+        Path path = dir.resolve("store.json");
+        Files.writeString(path, "{\"server/192.168.1.5:25565\": [\"torch\"]}");
+
+        WorldScopedStore<List<String>> store = store(path);
+        store.open(WorldId.lan("Alex - New World", "192.168.1.5:25565"), JsonOps.INSTANCE);
+        store.close();
+
+        assertEquals(List.of("torch"), store(path).open(WorldId.lan("Alex - New World", "192.168.1.9:54321"),
+                JsonOps.INSTANCE));
+    }
+
+    @Test
     void legacyEntryIsLeftAloneOnceTheFolderHasOne(@TempDir Path dir) throws IOException
     {
         Path path = dir.resolve("store.json");

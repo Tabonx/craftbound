@@ -1,0 +1,17 @@
+# A LAN world opens at another address each time, and the client still knows what it kept for it.
+server bare lan
+/give @s minecraft:oak_log
+/give @s minecraft:birch_log
+open inventory
+click toggle
+click entry:minecraft:oak_planks
+click variant:minecraft:birch_planks
+click bookmark
+/clear @s
+rejoin
+clear
+open inventory
+expect entry:minecraft:oak_planks
+click tab:bookmarks
+expect entry:minecraft:birch_planks
+screenshot kept

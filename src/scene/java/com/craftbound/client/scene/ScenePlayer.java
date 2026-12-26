@@ -35,6 +35,7 @@ final class ScenePlayer
     private String world;
     // Null in singleplayer.
     private DedicatedServer server = null;
+    private boolean lan = false;
     private final List<SceneStep> played = new ArrayList<>();
 
     ScenePlayer(Path folder, ErrorLog errors, Coverage coverage) throws IOException
@@ -54,11 +55,12 @@ final class ScenePlayer
         arrive(FAST, NOON, NO_MOBS, MARK);
     }
 
-    private void enterServer(String kind)
+    private void enterServer(String kind, boolean asLan)
     {
         leave();
+        lan = asLan;
         server = DedicatedServer.start(kind, folder.resolve("server.log"));
-        GameThread.runLoading(() -> Stage.joinServer(world, DedicatedServer.address()));
+        GameThread.runLoading(() -> Stage.joinServer(world, DedicatedServer.address(), lan));
         arrive(FAST, NOON, NO_MOBS, MARK);
     }
 
@@ -75,7 +77,7 @@ final class ScenePlayer
         disconnect();
         GameThread.runLoading(server == null
                 ? () -> Stage.reenterWorld(world)
-                : () -> Stage.joinServer(world, DedicatedServer.address()));
+                : () -> Stage.joinServer(world, DedicatedServer.address(), lan));
         arrive(FAST);
     }
 
@@ -196,7 +198,7 @@ final class ScenePlayer
         switch (step.verb())
         {
             case "requires" -> require(step);
-            case "server" -> enterServer(step.argument(0));
+            case "server" -> enterServer(step.argument(0), step.has("lan"));
             case "config" ->
             {
                 if (server != null)

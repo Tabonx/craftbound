@@ -342,8 +342,9 @@ the grid between everything and the bookmarked items. The bookmarked items are t
 exactly like any others: same slots, same tints, same paging, same click-to-open, with search and
 the craftable filter still applying on top. Bookmarking itself is the ribbon button in the recipe
 view's strip, left of the place button; the same button clears one. Storage is
-`config/craftbound-bookmarks.json`, keyed per save (its folder) and per server (its address), and never
-touches the server: bookmarks are a client convenience.
+`config/craftbound-bookmarks.json`, keyed per save (its folder), per server (its address) and per
+Realm or world a player opened to LAN (its name, as its address rarely stays), and never touches the
+server: bookmarks are a client convenience.
 
 ## Placement beside any screen
 Mods draw past their screen's left edge all the time: AE2's toolbar, Refined Storage's side
