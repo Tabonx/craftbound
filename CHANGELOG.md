@@ -11,7 +11,7 @@ The book follows your progress again with current JEI versions, searches the way
 - Pages now go round, for the arrows and the mouse wheel alike: past the last page comes the first.
 - The book remembers whether it is open and whether it lists only what you can make after you leave the world, separately for crafting, furnaces, blast furnaces and smokers.
 - In a window too narrow for both the book and the screen, placing a recipe closes the book to show the filled grid, and Esc closes only the book.
-- The book keeps its recipe, page and tab when you resize the window or close and reopen it, and no longer reloads every item each time.
+- The book keeps its recipe, page and tab when you resize the window or close and reopen the book, and no longer reloads every item each time.
 - Items hidden in JEI no longer show in the book either.
 
 ### Search
@@ -25,8 +25,9 @@ The book follows your progress again with current JEI versions, searches the way
 
 - The greyed place button now says why it will not place a recipe, and pointing at it marks the missing items. It also shows for recipes too large for the inventory's 2x2 grid.
 - The red slots and the craftable filter now follow what you move into or out of the crafting grid by hand, or a furnace with a number key.
-- What counts as craftable now matches what the place button can use: your main inventory and the crafting grid. Worn armor, the offhand, the item on the cursor and damaged, enchanted or renamed items no longer count.
-- With the `doLimitedCrafting` game rule on, the book only offers and places crafting recipes you have unlocked, and says so on the others.
+- Worn armor, the offhand and the item on the cursor no longer move a recipe to the front that the place button then refuses. Both now count your main inventory and the crafting grid.
+- An ingredient you have only damaged, enchanted or renamed is now marked as missing, as grids and furnaces are never filled with it.
+- With the `doLimitedCrafting` game rule on, the book only marks as craftable and places the crafting recipes you have unlocked. On the others, the place button is greyed out and says so.
 - Filling the grid from the book no longer teaches you the recipe in the vanilla recipe book.
 - On a server without Craftbound, the place button says when you have not unlocked a recipe. On Minecraft 1.21.4 and newer it now also works there, for the recipes you have unlocked.
 
@@ -70,14 +71,13 @@ The book follows your progress again with current JEI versions, searches the way
 
 ### Other fixes
 
-- On Minecraft 1.21.4 and newer, items sit on their right tab from the start of a new world, blocks made in a blast furnace sit on Building Blocks as on 1.21.1, and the craftable filter no longer misses recipes the vanilla book has not unlocked yet.
+- On Minecraft 1.21.4 and newer, items sit on their right tab from the start of a new world, blocks made in a blast furnace sit on Building Blocks as on 1.21.1, and the craftable filter and the red slots no longer miss recipes the vanilla book has not unlocked yet.
 - On Minecraft 1.21.4 to 1.21.10, and on 1.21.1 with an older JEI, the place button on a smithing table no longer vanishes after it fills the table. It also counts what you hold in the last hotbar slot.
 - In creative mode on Minecraft 1.21.4 and newer, the book fills the crafting grid even when the inventory has no room for what the grid held.
 - JEI's shapeless marker no longer appears on recipes in the book with current JEI on Minecraft 1.21.1.
 - A wide toast on show while you open a screen no longer pushes the book to the left and narrows it.
 - A click right after the book changes lands on what the book shows, not on what it showed a moment before.
 - A newly unlocked item with variants no longer finishes its highlight early while its variants panel is open.
-- `@create` and similar searches also find items a mod adds while the game runs.
 - On Minecraft 1.21.10 and newer, the search keeps emoji and other special characters.
 - Each download names only the Minecraft version it is made for, so NeoForge reports a mismatch at startup. The 1.21.10 download no longer claims to run on 1.21.11.
 
