@@ -50,13 +50,14 @@ public interface RecipePlacer
     // The tab a recipe opens on.
     int menuGroup(List<RecipeGroup> groups);
 
-    // What shift-clicking an item places: the first recipe that works in full now, in the order the
-    // book lists them. One that would leave a part out is opened instead, where the button says so.
+    // What shift-clicking an item places: the first recipe that works now, in the order the book lists
+    // them. Where that one would leave a part out there is none, rather than another recipe unasked.
     default Optional<IRecipeLayoutDrawable<?>> firstPlaceable(List<RecipeGroup> groups)
     {
         return groups.stream()
                 .flatMap(group -> group.recipes().stream())
-                .filter(layout -> offers(layout) && canPlace(layout) && !placesPart(layout))
-                .findFirst();
+                .filter(layout -> offers(layout) && canPlace(layout))
+                .findFirst()
+                .filter(layout -> !placesPart(layout));
     }
 }

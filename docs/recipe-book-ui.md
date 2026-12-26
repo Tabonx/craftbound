@@ -332,8 +332,8 @@ them.
 
 A transfer handler may place a recipe although items are missing, as AE2's terminal does. JEI warns
 of it by coloring its button. Here the button stays enabled, names the problem in its tooltip and marks
-the slots while hovered. Shift-clicking an item takes only a recipe that places whole and otherwise
-opens the first one, so nothing is left out unannounced.
+the slots while hovered. Shift-clicking an item whose first recipe would be placed only in part opens
+the item instead, so nothing is left out unannounced and no other recipe is taken in its place.
 
 All of this is for vanilla's four recipe book types. A menu with a book type a mod added, such as
 Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen

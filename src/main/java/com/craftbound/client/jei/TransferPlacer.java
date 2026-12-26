@@ -45,7 +45,8 @@ public final class TransferPlacer implements RecipePlacer
         return error == null || error.getType().allowsTransfer;
     }
 
-    // JEI colors its button to warn, and leaves it plain over an error that only adds a hint.
+    // JEI colors its button to warn. Refined Storage's pattern grid also does over a recipe it takes
+    // whole, to point out what the storage can craft.
     @Override
     public boolean placesPart(IRecipeLayoutDrawable<?> layout)
     {
