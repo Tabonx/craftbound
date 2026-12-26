@@ -39,6 +39,11 @@ public final class Progression
         return cache().takeHighlight(ingredient.unlockKey());
     }
 
+    public static boolean browsable(UnlockKey unlockKey)
+    {
+        return RecipeIndexBuilder.current().filter(snapshot -> snapshot.browsable().contains(unlockKey)).isPresent();
+    }
+
     public static Optional<BookIngredient> displayFor(UnlockKey unlockKey)
     {
         return RecipeIndexBuilder.current().flatMap(snapshot -> snapshot.displayFor(unlockKey));

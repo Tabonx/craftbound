@@ -8,6 +8,7 @@ import com.craftbound.Craftbound;
 import com.craftbound.platform.CraftboundAttachments;
 import com.craftbound.platform.PlayerState;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 // Records every item a player has held, however they got it: mining, loot and trades count as
 // much as crafting, so an item the player already owns is never flagged as undiscovered.
@@ -43,6 +45,12 @@ public class ObtainedItemsTracker
             return;
 
         record(player, PlayerItems.ids(PlayerItems.carried(player)));
+    }
+
+    public static void onStationOpened(StationOpenedPayload payload, IPayloadContext context)
+    {
+        if (context.player() instanceof ServerPlayer player)
+            record(player, List.of(BuiltInRegistries.ITEM.getKey(payload.station())));
     }
 
     private static void record(ServerPlayer player, Collection<ResourceLocation> ids)

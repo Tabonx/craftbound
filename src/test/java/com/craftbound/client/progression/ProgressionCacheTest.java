@@ -181,6 +181,21 @@ class ProgressionCacheTest
         assertTrue(cache.takeHighlight(STICK));
     }
 
+    @Test
+    void theMarksFollowEveryChange()
+    {
+        index = Optional.of(INDEX);
+        obtained = Optional.of(Set.of());
+        cache.refresh();
+        assertTrue(cache.unlocksMore(id("oak_log")));
+
+        obtained = Optional.of(Set.of(id("oak_log")));
+        cache.refresh();
+
+        assertFalse(cache.unlocksMore(id("oak_log")));
+        assertTrue(cache.unlocksMore(id("oak_planks")));
+    }
+
     // Ponder asks before JEI has started, when nothing has refreshed yet.
     @Test
     void ponderReadsTheObtainedSetLive()

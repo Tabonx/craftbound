@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -171,7 +172,7 @@ public final class Unlocks
     {
         Set<UnlockKey> unlocked = new HashSet<>();
         Set<UnlockKey> available = new HashSet<>(heldVariants);
-        List<RecipeNode> pending = new ArrayList<>(index.nodes().toList());
+        List<RecipeNode> pending = new ArrayList<>(index.making());
 
         boolean grew = true;
         while (grew)
@@ -183,6 +184,10 @@ public final class Unlocks
                 available.addAll(node.outputKeys());
                 return true;
             });
+
+        Stream.concat(obtained.stream().map(UnlockKey::ofItem), heldVariants.stream())
+                .filter(index.describedKeys()::contains)
+                .forEach(unlocked::add);
         return unlocked;
     }
 

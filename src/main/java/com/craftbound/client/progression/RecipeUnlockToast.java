@@ -41,7 +41,6 @@ public final class RecipeUnlockToast extends VersionedToast
         changed = true;
     }
 
-    // Results may be empty, for an unlock with nothing drawable; the toast then shows text alone.
     public static void addOrUpdate(ToastComponent toasts, List<BookIngredient> results)
     {
         RecipeUnlockToast existing = toasts.getToast(RecipeUnlockToast.class, NO_TOKEN);
@@ -89,8 +88,7 @@ public final class RecipeUnlockToast extends VersionedToast
         graphics.renderFakeItem(new ItemStack(Items.CRAFTING_TABLE), 3, 3);
         Canvas.pop(graphics);
 
-        if (!results.isEmpty())
-            results.get(cycleIndex(fullyVisibleForMs)).render(graphics, 8, 8);
+        results.get(cycleIndex(fullyVisibleForMs)).render(graphics, 8, 8);
     }
 
     private int cycleIndex(long fullyVisibleForMs)

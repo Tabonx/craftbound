@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 
 import com.mojang.logging.LogUtils;
 
@@ -80,8 +81,9 @@ public final class RecipeIndexBuilder
             catalysts.put(categoryUid, companions.machinesOf(catalystItems(category)));
             byCategory.put(categoryUid, nodesOf(category, categoryUid));
         });
-        return new RecipeIndexSnapshot(RecipeIndex.of(byCategory, catalysts), Map.copyOf(representatives),
-                Set.copyOf(invisibleOutputs));
+        return new RecipeIndexSnapshot(RecipeIndex.of(byCategory, catalysts, invisibleOutputs),
+                Map.copyOf(representatives),
+                BookIngredients.all().stream().map(BookIngredient::unlockKey).collect(Collectors.toUnmodifiableSet()));
     }
 
     private <T> Map<Object, RecipeNode> nodesOf(IRecipeCategory<T> category, String categoryUid)
@@ -98,8 +100,11 @@ public final class RecipeIndexBuilder
     private RecipeNode node(SlotIngredientCollector collector, Object recipe, String categoryUid)
     {
         Map<UnlockKey, ITypedIngredient<?>> outputs = collector.outputs();
+        Map<UnlockKey, ITypedIngredient<?>> invisible = collector.invisibleOutputs();
         represent(outputs);
-        invisibleOutputs.addAll(collector.invisibleOutputKeys());
+        if (outputs.isEmpty())
+            represent(invisible);
+        invisibleOutputs.addAll(invisible.keySet());
         List<InputSlot> inputs = new ArrayList<>(collector.inputSlots());
         inputs.addAll(Integrations.hiddenRequirements(recipe));
         return new RecipeNode(categoryUid, List.copyOf(inputs), outputs.keySet(), groupOf(categoryUid, recipe));

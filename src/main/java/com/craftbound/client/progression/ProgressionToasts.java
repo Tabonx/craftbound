@@ -19,12 +19,15 @@ public final class ProgressionToasts
         if (unlocked.isEmpty())
             return;
 
+        // Some outputs have no entry in the book, a shield in every banner's colors for one.
         List<BookIngredient> icons = unlocked.stream()
+                .filter(Progression::browsable)
                 .map(Progression::displayFor)
                 .flatMap(Optional::stream)
                 .toList();
 
-        RecipeUnlockToast.addOrUpdate(Minecraft.getInstance().getToasts(), icons);
+        if (!icons.isEmpty())
+            RecipeUnlockToast.addOrUpdate(Minecraft.getInstance().getToasts(), icons);
     }
 
     private ProgressionToasts() {}

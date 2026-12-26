@@ -11,16 +11,15 @@ import com.craftbound.progression.UnlockKey;
 import mezz.jei.api.ingredients.ITypedIngredient;
 
 // Representatives are kept because a key names a fluid and its subtype, not a stack that can be
-// drawn. Invisible outputs belong in the grid, since JEI finds recipes by them, but unlock nothing.
+// drawn. `browsable` is every key the browse grid can show.
 public record RecipeIndexSnapshot(RecipeIndex index, Map<UnlockKey, ITypedIngredient<?>> representatives,
-        Set<UnlockKey> invisibleOutputs)
+        Set<UnlockKey> browsable)
 {
     public static final RecipeIndexSnapshot EMPTY = new RecipeIndexSnapshot(RecipeIndex.EMPTY, Map.of(), Set.of());
 
     public List<BookIngredient> producible(List<BookIngredient> ingredients)
     {
-        return ingredients.stream().filter(ingredient -> index.makes(ingredient.unlockKey())
-                || invisibleOutputs.contains(ingredient.unlockKey())).toList();
+        return ingredients.stream().filter(ingredient -> index.lists(ingredient.unlockKey())).toList();
     }
 
     public Optional<BookIngredient> displayFor(UnlockKey unlockKey)

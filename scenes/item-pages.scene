@@ -1,0 +1,21 @@
+# A page about where an item comes from opens with that item, and gives away none the player has not held.
+open inventory
+clear
+click toggle
+expect-not entry:*
+screenshot new-player
+/give @s minecraft:rotten_flesh
+expect toast recipes unlocked
+expect entry:minecraft:rotten_flesh
+expect-not entry:minecraft:ghast_tear
+click entry:minecraft:rotten_flesh
+expect tab drops
+clear
+screenshot drops
+click back
+/give @s minecraft:totem_of_undying
+expect entry:minecraft:totem_of_undying
+click entry:minecraft:totem_of_undying
+expect tab information
+clear
+screenshot information

@@ -155,7 +155,14 @@ progression tint and progressive unlocking below.
 
 Craftbound is optional on the server. Without it nothing syncs, so `ClientObtainedItems` sweeps the
 inventory on the client at the same interval and stores the result per world in
-`config/craftbound-obtained.json`.
+`config/craftbound-obtained.json`. That file still counts once the server gets Craftbound, joined with
+what the server records, so its players keep what they had unlocked.
+
+**Opening a station counts as having held it**, or a player using somebody else's furnace would never
+see smelting. A station is any block JEI lists as a category's workstation. The client goes
+by the block the player looks at while a menu is open, since it is not told which block a menu belongs
+to, and tells the server, which records it like a held item. It keeps it in its own file only where the
+server has no Craftbound, or one too old to be told.
 
 Once the book carries the Bookbinder's Lens, the browse grid marks an item when obtaining it would
 unlock recipes the book still hides. The mark is the slot sprite: `craftbound:recipe_book/slot_*`,
@@ -187,8 +194,11 @@ in hand means no mixing tab and no mixing recipes anywhere.
 - **A recipe that lists no inputs is judged on its catalysts.** AE2's quartz buds grow on budding
   quartz, which it lists only as a catalyst, and counted as unlocked from the start. A catalyst no
   recipe makes is left unjudged: it is often a block that cannot be picked up, such as budding
-  amethyst, and would hide the recipe forever. Beside inputs a catalyst never counts, since the
-  category is gated on its machines already.
+  amethyst. Beside inputs a catalyst never counts, since the category is gated on its machines
+  already.
+- **A page is not a recipe.** What a mob drops or a chest holds, as Just Enough Resources lists it, has
+  neither an input nor a station, at most a catalyst no recipe makes. A mod's information page makes
+  nothing. Such a page unlocks no item, but lists each one it is about once the player has held it.
 
 ### Requirements a category hides
 Create's basin recipes need a heat source under the basin, but `BasinCategory` paints that in
@@ -287,7 +297,7 @@ equivalent of. `ProgressionToasts` polls on a client tick rather than leaning on
 refresh: unlocks happen while the player is out mining, not while the book is open. The first state
 with both the recipe index and the server's obtained set in is a silent baseline, and so is a new
 index after JEI reloads: announcing everything already unlocked would bury the player in toasts on
-every world join.
+every world join. What the grid does not list, such as Mekanism's chemicals, is not announced.
 
 Layering: `progression/Unlocks` is the whole rule set as pure functions over
 `RecipeIndex` / `RecipeNode` (plain ids and sets, unit-tested without the game).
@@ -298,7 +308,8 @@ state come from one walk. `client/progression/ProgressionCache` derives the unlo
 index and the obtained set, and recomputes when either changes, judged by reference and size first
 and by content only after one moved. Every change bumps its `version()`, and each reader, the open
 book and the toast tick, compares that against the last version it acted on, so neither can take a
-change away from the other. `client/jei` never asks progression directly: it takes a `RecipeGate`,
+change away from the other. The lens marks cost the most and are only worked out once something draws
+them. `client/jei` never asks progression directly: it takes a `RecipeGate`,
 which the cache implements.
 
 `client/session/ClientSession` holds everything the client keeps for one connection: the obtained and

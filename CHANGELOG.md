@@ -32,7 +32,16 @@
 
 ### Bookmarks and progress
 
+- When a server adds Craftbound, its players keep the recipes they had already unlocked.
 - Bookmarks and remembered variants of a friend's LAN world or a Realm are no longer lost when it gets a new address, which happens nearly every time it opens. Without Craftbound on that server, the unlocked recipes stay as well. What was saved before the update comes along only if the world still opens at the same address.
+
+### Unlocking recipes
+
+- Opening a furnace, a brewing stand or any other station now unlocks its recipes, even if somebody else placed it. Before, you had to hold one yourself.
+- With Just Enough Resources installed, a new player's book no longer starts out listing hundreds of items from mob drops, chests and world generation. An item you have held shows where it comes from.
+- Items a mod only describes on an information page, such as the wild crops of Farmer's Delight, now show in the book once you have held one.
+- The New Recipes Unlocked message no longer pops up for things the book does not list, such as a shield with a banner on Minecraft 1.21.4 and later or Mekanism's chemicals.
+- Picking up a new item in a large modpack makes the game stutter less, most of all before you bind a Bookbinder's Lens.
 
 ## 0.1.9
 
