@@ -73,13 +73,27 @@ take_slot() {
 # Runs on one version share its folders, so they take turns. Gradle inherits the lock and holds it as long
 # as its game runs, even without this script. A live game may stay for long, nobody waits for that one.
 take_turn() {
-    local waiting=
+    local waiting= fd=${1:-9}
     mkdir -p "versions/$version/build"
-    exec 9>"versions/$version/build/scenes.lock"
-    until running || perl -MFcntl=:flock -e 'open my $lock, ">&=", 9 or die $!; exit !flock $lock, LOCK_EX | LOCK_NB'; do
+    eval "exec $fd>versions/$version/build/scenes.lock"
+    until running || perl -MFcntl=:flock -e 'open my $lock, ">&=", shift or die $!; exit !flock $lock, LOCK_EX | LOCK_NB' $fd; do
         [[ -n $waiting ]] || echo "Waiting for the other scenes on $version."
         waiting=1
         sleep 1
+    done
+}
+
+take_turn_to_play() {
+    take_turn "$@"
+    ! running || { echo "A live game is using $version, stop it first." >&2; exit 1; }
+}
+
+# The pictures from another Mac land in the folders of these versions.
+take_turns_to_play() {
+    local version live fd=20
+    for version in "$@"; do
+        live=versions/$version/build/scenes/live
+        take_turn_to_play $((fd++))
     done
 }
 
@@ -209,9 +223,13 @@ play_everywhere() {
 # Plays on another Mac, in a folder of its own for each checkout here. Git takes the files there, the
 # uncommitted ones as well, and what is built there stays for the next time.
 play_remotely() {
-    local folder=.cache/craftbound-scenes/${PWD##*/} index tree refs failed=0 of=$version
+    local folder index tree refs failed=0 of=$version pictures=()
+    folder=.cache/craftbound-scenes/$(git hash-object --stdin <<<"$PWD")
+    [[ $version != all ]] || of='*'
+    take_turns_to_play $(cd versions && ls -d $of)
+
     index=$(mktemp)
-    cp "$(git rev-parse --git-path index)" "$index"
+    cp -p "$(git rev-parse --git-path index)" "$index"
     GIT_INDEX_FILE=$index git add -A
     tree=$(GIT_INDEX_FILE=$index git write-tree)
     rm "$index"
@@ -223,21 +241,21 @@ play_remotely() {
     fi
 
     # A folder nobody used for two weeks belongs to a checkout that is likely gone.
-    ssh "$remote" "git init -q $(printf %q "$folder") && touch $(printf %q "$folder") &&
+    ssh "$remote" "git init -q $folder && touch $folder &&
         find .cache/craftbound-scenes -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +"
     git push -q "$remote:$folder" "${refs[@]}"
 
     # With a terminal, the game there ends when the connection does.
-    ssh -qtt "$remote" "cd $(printf %q "$folder") && git update-ref --no-deref HEAD refs/scenes/head &&
+    ssh -qtt -o ServerAliveInterval=15 "$remote" "cd $folder && git update-ref --no-deref HEAD refs/scenes/head &&
         git read-tree --reset -u refs/scenes/tree &&
         exec \$SHELL -lc $(printf %q "exec scripts/scenes $(printf '%q ' ${passed_on[@]+"${passed_on[@]}"} "$command" "$@")")" \
         </dev/null > >(tr -d '\r') &
     stop_together $!
     wait $! || failed=1
 
-    [[ $version != all ]] || of='*'
+    [[ $command != compare ]] || pictures=(--include="/$of/build/scene-changes/***")
     rsync -am --delete --exclude="/$of/build/scenes/live" --include="/$of/" --include="/$of/build/" \
-        --include="/$of/build/scenes/***" --include="/$of/build/scene-changes/***" \
+        --include="/$of/build/scenes/***" ${pictures[@]+"${pictures[@]}"} \
         --include="/$of/build/scene-game/" --include="/$of/build/scene-game/logs/" \
         --include="/$of/build/scene-game/logs/latest.log" --exclude='*' "$remote:$folder/versions/" versions/
     return $failed
@@ -271,14 +289,12 @@ fi
 
 case $command in
     run)
-        take_turn
-        ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        take_turn_to_play
         take_slot
         play "$@"
         ;;
     compare)
-        take_turn
-        ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
+        take_turn_to_play
         take_slot
         check_out_base
         before=$baselines/$base/$version${options[*]:-}
