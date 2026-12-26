@@ -1,0 +1,12 @@
+# What a recipe says between its slots shows at the cursor.
+config enabled false
+open inventory
+clear
+click toggle
+click search
+type "sponge"
+click entry:minecraft:sponge
+click tab:blank-alternative
+hover recipe
+expect tooltip "Between the slots"
+screenshot between

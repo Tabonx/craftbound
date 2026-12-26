@@ -215,9 +215,7 @@ final class RecipePanel implements BookPanel
                 // JEI's own overlays draw the slot tooltip at once, inside this scaled pose and with
                 // the mod name stamped on it. Only its highlight is wanted here; the tooltip is taken
                 // apart below and drawn later, unscaled, like every other tooltip in the book.
-                if (slot == null)
-                    recipe.drawOverlays(graphics, (int) localX, (int) localY);
-                else
+                if (slot != null)
                     highlight(graphics, slot);
             }
             finally
@@ -232,6 +230,20 @@ final class RecipePanel implements BookPanel
                 if (!lines.isEmpty())
                     tooltip = PendingTooltip.lines(() -> lines);
             }
+            else if (recipe.isMouseOver(localX, localY))
+                tooltip = overlays(recipe, (int) localX, (int) localY);
+        });
+    }
+
+    // JEI draws what a recipe says between its slots at the point it is asked about, so the recipe moves
+    // to have that point under the cursor.
+    private static PendingTooltip overlays(IRecipeLayoutDrawable<?> recipe, int localX, int localY)
+    {
+        return (graphics, font, mouseX, mouseY) -> BookRecipeRender.whileDrawing(Set.of(), () ->
+        {
+            recipe.setPosition(mouseX - localX, mouseY - localY);
+            recipe.drawOverlays(graphics, mouseX, mouseY);
+            recipe.setPosition(0, 0);
         });
     }
 
