@@ -7,8 +7,8 @@ import net.minecraft.world.level.storage.LevelResource;
 
 public final class WorldKey
 {
-    // Anything that is neither a save nor a server with an address (Realms, an unusual connection)
-    // shares one bucket rather than losing its data.
+    // An unusual connection, neither a save nor a listed server, shares one bucket rather than losing
+    // its data.
     public static WorldId current()
     {
         Minecraft minecraft = Minecraft.getInstance();
@@ -16,8 +16,15 @@ public final class WorldKey
         if (server != null)
             return WorldId.save(server.getWorldPath(LevelResource.ROOT), server.getWorldData().getLevelName());
 
-        ServerData serverData = minecraft.getCurrentServer();
-        return serverData != null ? WorldId.server(serverData.ip) : WorldId.UNKNOWN;
+        ServerData listed = minecraft.getCurrentServer();
+        if (listed == null)
+            return WorldId.UNKNOWN;
+        return switch (listed.type())
+        {
+            case LAN -> WorldId.lan(listed.name, listed.ip);
+            case REALM -> WorldId.realm(listed.name, listed.ip);
+            case OTHER -> WorldId.server(listed.ip);
+        };
     }
 
     private WorldKey() {}

@@ -11,6 +11,10 @@
 
 - The place button now works for tipped arrows, decorated shields, a wet sponge dried over a bucket and, on Minecraft 1.21.1, dyed shulker boxes, dyed toolboxes and suspicious stew. Before, it looked ready but did nothing. On a server without JEI it now says that JEI is missing there.
 
+### Bookmarks and progress
+
+- Bookmarks and remembered variants of a friend's LAN world or a Realm are no longer lost when it gets a new address, which happens nearly every time it opens. Without Craftbound on that server, the unlocked recipes stay as well. What was saved before the update comes along only if the world still opens at the same address.
+
 ## 0.1.9
 
 The book follows your progress again with current JEI versions, searches the way JEI does, and gets a lighter recipe page. It also opens beside more modded screens and no longer crashes with several mods.

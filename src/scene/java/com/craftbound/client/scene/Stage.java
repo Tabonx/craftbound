@@ -108,11 +108,14 @@ final class Stage
     }
     //?}
 
-    // What the client keeps for a server it keeps by its listed address, so every world gets its own.
-    static void joinServer(String world, String address)
+    // The client keeps what it knows of a server by how the server list names it, which need not be where
+    // it really is. So every world gets an entry of its own, and a LAN world another address each time.
+    static void joinServer(String world, String address, boolean lan)
     {
-        ConnectScreen.startConnecting(Screens.current(), GAME, ServerAddress.parseString(address),
-                new ServerData(world, world, ServerData.Type.OTHER), false, null);
+        ServerData listed = lan
+                ? new ServerData("Host - " + world, world + ":" + System.nanoTime(), ServerData.Type.LAN)
+                : new ServerData(world, world, ServerData.Type.OTHER);
+        ConnectScreen.startConnecting(Screens.current(), GAME, ServerAddress.parseString(address), listed, false, null);
     }
 
     static boolean inWorld()
