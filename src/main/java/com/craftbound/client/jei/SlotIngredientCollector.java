@@ -89,8 +89,18 @@ final class SlotIngredientCollector implements IRecipeLayoutBuilder
 
     Map<UnlockKey, ITypedIngredient<?>> outputs()
     {
+        return byKey(outputs);
+    }
+
+    Map<UnlockKey, ITypedIngredient<?>> invisibleOutputs()
+    {
+        return byKey(invisibleOutputs);
+    }
+
+    private Map<UnlockKey, ITypedIngredient<?>> byKey(List<IngredientSlot> slots)
+    {
         Map<UnlockKey, ITypedIngredient<?>> byKey = new HashMap<>();
-        for (IngredientSlot slot : outputs)
+        for (IngredientSlot slot : slots)
             for (ITypedIngredient<?> ingredient : slot.getAllIngredients())
                 byKey.putIfAbsent(BookIngredient.unlockKey(manager, ingredient), ingredient);
         return byKey;
@@ -127,7 +137,7 @@ final class SlotIngredientCollector implements IRecipeLayoutBuilder
     //?}
 
     // Invisible inputs are dropped: one the player can never hold would lock the recipe forever.
-    // Invisible outputs are kept apart: JEI finds the recipe by them, but they unlock nothing.
+    // Invisible outputs are kept apart: JEI finds the recipe by them, but it does not make them.
     @Override
     public IIngredientAcceptor<?> addInvisibleIngredients(RecipeIngredientRole role)
     {
@@ -135,15 +145,6 @@ final class SlotIngredientCollector implements IRecipeLayoutBuilder
         if (role == RecipeIngredientRole.OUTPUT)
             invisibleOutputs.add(slot);
         return slot;
-    }
-
-    Set<UnlockKey> invisibleOutputKeys()
-    {
-        Set<UnlockKey> keys = new HashSet<>();
-        for (IngredientSlot slot : invisibleOutputs)
-            for (ITypedIngredient<?> ingredient : slot.getAllIngredients())
-                keys.add(BookIngredient.unlockKey(manager, ingredient));
-        return keys;
     }
 
     @Override

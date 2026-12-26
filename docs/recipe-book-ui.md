@@ -193,8 +193,11 @@ in hand means no mixing tab and no mixing recipes anywhere.
 - **A recipe that lists no inputs is judged on its catalysts.** AE2's quartz buds grow on budding
   quartz, which it lists only as a catalyst, and counted as unlocked from the start. A catalyst no
   recipe makes is left unjudged: it is often a block that cannot be picked up, such as budding
-  amethyst, and would hide the recipe forever. Beside inputs a catalyst never counts, since the
-  category is gated on its machines already.
+  amethyst. Beside inputs a catalyst never counts, since the category is gated on its machines
+  already.
+- **A page is not a recipe.** What a mob drops or a chest holds, as Just Enough Resources lists it, has
+  neither an input nor a station, at most a catalyst no recipe makes. A mod's information page makes
+  nothing. Such a page unlocks no item, but lists each one it is about once the player has held it.
 
 ### Requirements a category hides
 Create's basin recipes need a heat source under the basin, but `BasinCategory` paints that in

@@ -22,26 +22,73 @@ import net.minecraft.resources.ResourceLocation;
 // by any recipe, so requiring it to be "unlocked" would be a gate that can never open; slots
 // demanding one are left unjudged instead.
 //
+// `describedKeys` is what pages tell about without making it: a mob's drops, a mod's note on where an
+// item grows. A page opens with an item the player has held and gives away nothing they have not.
+//
+// `making` is every recipe that is not a page.
+//
 // `usedBy` maps each input key to the recipes that accept it, so search can find what an item is
 // used for without scanning every recipe on each keystroke.
 public record RecipeIndex(Map<String, Map<Object, RecipeNode>> byCategory,
         Map<String, Set<ResourceLocation>> catalysts, Set<UnlockKey> producedKeys,
-        Map<UnlockKey, List<RecipeNode>> usedBy, Set<UnlockKey> outputKeys)
+        Map<UnlockKey, List<RecipeNode>> usedBy, Set<UnlockKey> listedKeys, Set<UnlockKey> describedKeys,
+        List<RecipeNode> making)
 {
-    public static final RecipeIndex EMPTY = new RecipeIndex(Map.of(), Map.of(), Set.of(), Map.of(), Set.of());
+    public static final RecipeIndex EMPTY = new RecipeIndex(Map.of(), Map.of(), Set.of(), Map.of(), Set.of(), Set.of(),
+            List.of());
 
     public static RecipeIndex of(Map<String, Map<Object, RecipeNode>> byCategory,
             Map<String, Set<ResourceLocation>> catalysts)
     {
+        return of(byCategory, catalysts, Set.of());
+    }
+
+    // `noted` is what JEI finds a recipe by without the recipe showing it as made, such as the item an
+    // information page is about or a rocket flying longer than the one shown.
+    public static RecipeIndex of(Map<String, Map<Object, RecipeNode>> byCategory,
+            Map<String, Set<ResourceLocation>> catalysts, Set<UnlockKey> noted)
+    {
         Set<UnlockKey> produced = new HashSet<>();
-        Set<UnlockKey> outputs = new HashSet<>();
+        Set<UnlockKey> listed = new HashSet<>(noted);
+        Set<UnlockKey> described = new HashSet<>();
         byCategory.values().forEach(nodes -> nodes.values().forEach(node ->
         {
-            produced.addAll(bootstrappable(node));
-            outputs.addAll(node.outputKeys());
+            if (!takesNothing(node, catalysts))
+                produced.addAll(bootstrappable(node));
+            listed.addAll(node.outputKeys());
+        }));
+        List<RecipeNode> making = new ArrayList<>();
+        byCategory.values().forEach(nodes -> nodes.values().forEach(node ->
+        {
+            if (isPage(node, catalysts, produced))
+                described.addAll(node.outputKeys());
+            else
+                making.add(node);
+            if (makesNothing(node, catalysts))
+                node.inputSlots().stream().flatMap(InputSlot::keys).filter(noted::contains).forEach(described::add);
         }));
         return new RecipeIndex(Map.copyOf(byCategory), Map.copyOf(catalysts), Set.copyOf(produced),
-                usedBy(byCategory), Set.copyOf(outputs));
+                usedBy(byCategory), Set.copyOf(listed), Set.copyOf(described), List.copyOf(making));
+    }
+
+    private static boolean makesNothing(RecipeNode node, Map<String, Set<ResourceLocation>> catalysts)
+    {
+        return catalysts.getOrDefault(node.categoryUid(), Set.of()).isEmpty() && node.outputKeys().isEmpty();
+    }
+
+    private static boolean takesNothing(RecipeNode node, Map<String, Set<ResourceLocation>> catalysts)
+    {
+        return catalysts.getOrDefault(node.categoryUid(), Set.of()).isEmpty()
+                && node.inputSlots().stream().allMatch(slot -> slot.catalyst() || slot.keys().findAny().isEmpty());
+    }
+
+    // With neither an input nor a station there is nothing the player could do to make it. A catalyst
+    // no recipe makes, such as the egg of the mob that drops it, is no help either.
+    private static boolean isPage(RecipeNode node, Map<String, Set<ResourceLocation>> catalysts,
+            Set<UnlockKey> produced)
+    {
+        return takesNothing(node, catalysts)
+                && node.inputSlots().stream().flatMap(InputSlot::keys).noneMatch(produced::contains);
     }
 
     private static Map<UnlockKey, List<RecipeNode>> usedBy(Map<String, Map<Object, RecipeNode>> byCategory)
@@ -75,9 +122,9 @@ public record RecipeIndex(Map<String, Map<Object, RecipeNode>> byCategory,
         return byCategory.isEmpty();
     }
 
-    public boolean makes(UnlockKey outputKey)
+    public boolean lists(UnlockKey key)
     {
-        return outputKeys.contains(outputKey);
+        return listedKeys.contains(key);
     }
 
     public boolean isStation(ResourceLocation item)

@@ -414,8 +414,103 @@ class UnlocksTest
     {
         RecipeIndex index = index();
 
-        assertTrue(index.makes(key("item|minecraft:stick")));
-        assertFalse(index.makes(key("item|minecraft:oak_log")));
+        assertTrue(index.lists(key("item|minecraft:stick")));
+        assertFalse(index.lists(key("item|minecraft:oak_log")));
+    }
+
+    // A mob's drops: nothing goes in, and there is no station to do it at.
+    @Test
+    void aPageShowsOnlyWhatThePlayerHasHeld()
+    {
+        RecipeIndex index = RecipeIndex.of(Map.of("jer:mob", Map.of("zombie", new RecipeNode("jer:mob", List.of(),
+                Set.of(key("item|minecraft:rotten_flesh"), key("item|minecraft:iron_ingot"),
+                        key("item|minecraft:potion|water"))))), Map.of());
+
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
+        assertEquals(Set.of(key("item|minecraft:rotten_flesh"), key("item|minecraft:potion|water")),
+                Unlocks.unlockedOutputs(STRICT, index, obtained("minecraft:rotten_flesh"),
+                        Set.of(key("item|minecraft:potion|water"))));
+    }
+
+    // Just Enough Resources lists the mob's spawn egg as a catalyst of its drops.
+    @Test
+    void aCatalystNothingMakesLeavesAPageAPage()
+    {
+        RecipeNode drops = node("jer:mob", List.of(items("minecraft:zombie_spawn_egg").asCatalyst()),
+                key("item|minecraft:rotten_flesh"));
+        RecipeNode bud = node("ae2:growth", List.of(items("ae2:flawed_budding_quartz").asCatalyst()),
+                key("item|ae2:small_quartz_bud"));
+        RecipeNode budding = node(CRAFTING, List.of(items("minecraft:diamond")), key("item|ae2:flawed_budding_quartz"));
+        RecipeIndex index = RecipeIndex.of(Map.of("jer:mob", Map.of(1, drops), "ae2:growth", Map.of(1, bud),
+                CRAFTING, Map.of(1, budding)), Map.of());
+
+        assertEquals(Set.of(key("item|minecraft:rotten_flesh")), index.describedKeys());
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
+        assertEquals(Set.of(key("item|ae2:small_quartz_bud")),
+                Unlocks.unlockedOutputs(STRICT, index, obtained("ae2:flawed_budding_quartz")));
+    }
+
+    // Lava on a page can still not be made, so asking for it must not become a gate.
+    @Test
+    void aPageDoesNotMakeItsFluids()
+    {
+        RecipeIndex index = RecipeIndex.of(Map.of(
+                "jer:worldgen", Map.of(1, node("jer:worldgen", List.of(), key("fluid|minecraft:lava"))),
+                CRAFTING, Map.of(1, node(CRAFTING, List.of(fluidSlot("minecraft:lava", "minecraft:lava_bucket"),
+                        items("minecraft:stick")), key("item|minecraft:torch")))), Map.of());
+
+        assertEquals(Set.of(key("item|minecraft:torch")),
+                Unlocks.unlockedOutputs(STRICT, index, obtained("minecraft:stick")));
+    }
+
+    @Test
+    void anEmptySlotDoesNotMakeAPageARecipe()
+    {
+        RecipeIndex index = RecipeIndex.of(Map.of("jer:mob", Map.of("zombie", node("jer:mob",
+                List.of(InputSlot.ofItems(Set.of())), key("item|minecraft:rotten_flesh")))), Map.of());
+
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
+    }
+
+    @Test
+    void whatAStationMakesFromNothingComesWithTheStation()
+    {
+        RecipeIndex index = RecipeIndex.of(
+                Map.of(MIXING, Map.of("cobblestone", node(MIXING, List.of(), key("item|minecraft:cobblestone")))),
+                Map.of(MIXING, Set.of(rl("create:mechanical_mixer"))));
+
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
+        assertEquals(Set.of(key("item|minecraft:cobblestone")),
+                Unlocks.unlockedOutputs(STRICT, index, obtained("create:mechanical_mixer")));
+    }
+
+    // An information page takes what it is about and shows no output. One page may cover several items.
+    @Test
+    void aNotedItemIsListedAndUnlocksOnceHeld()
+    {
+        InputSlot crops = items("farmersdelight:wild_rice", "farmersdelight:wild_onions");
+        RecipeIndex index = RecipeIndex.of(
+                Map.of("jei:information", Map.of("wild", new RecipeNode("jei:information", List.of(crops), Set.of()))),
+                Map.of(), Set.of(key("item|farmersdelight:wild_rice"), key("item|farmersdelight:wild_onions")));
+
+        assertTrue(index.lists(key("item|farmersdelight:wild_onions")));
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of()));
+        assertEquals(Set.of(key("item|farmersdelight:wild_rice")),
+                Unlocks.unlockedOutputs(STRICT, index, obtained("farmersdelight:wild_rice")));
+    }
+
+    // JEI finds the rocket recipe by every rocket, but holding one does not open it without its ingredients.
+    @Test
+    void aNoteOnARecipeIsListedButNotUnlockedByHoldingIt()
+    {
+        RecipeIndex index = RecipeIndex.of(
+                Map.of(CRAFTING, Map.of("rocket", node(CRAFTING, List.of(items("minecraft:gunpowder")),
+                        key("item|minecraft:firework_rocket|1")))),
+                Map.of(), Set.of(key("item|minecraft:firework_rocket|3")));
+
+        assertTrue(index.lists(key("item|minecraft:firework_rocket|3")));
+        assertEquals(Set.of(), Unlocks.unlockedOutputs(STRICT, index, Set.of(),
+                Set.of(key("item|minecraft:firework_rocket|3"))));
     }
 
     @Test
