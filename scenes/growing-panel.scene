@@ -1,0 +1,25 @@
+# A panel that opens beside the screen while the book is open gets its room, and stays put after that.
+requires sophisticatedbackpacks
+size 1920 1080 4
+/give @s sophisticatedbackpacks:backpack
+/give @s sophisticatedbackpacks:crafting_upgrade
+/give @s minecraft:oak_planks 20
+click here right
+expect slot:55 crafting_upgrade
+wait 5
+clear
+click toggle
+expect book open
+click slot:55
+click reserved
+expect slot:55 empty
+screenshot closed
+click reserved#3
+wait 20
+expect-not reserved#3 cut off
+screenshot open
+click entry:minecraft:crafting_table
+click place
+wait 5
+expect-not reserved#3 cut off
+screenshot placed

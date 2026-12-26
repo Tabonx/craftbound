@@ -11,8 +11,21 @@ public record SideAreas(int reach, int floor, int right)
 {
     public static final SideAreas NONE = new SideAreas(0, Integer.MAX_VALUE, 0);
 
-    // An area ending this close to the screen's left edge belongs to the screen.
+    // An area this close to one of the screen's edges belongs to the screen.
     static final int ATTACHED = 8;
+
+    // Whether it stands beside the screen. A window the player drags about, such as Mekanism's, may lie
+    // across the edge instead.
+    static boolean beside(Rect area, Rect screen)
+    {
+        return area.right() <= screen.x() + ATTACHED || area.x() >= screen.right() - ATTACHED;
+    }
+
+    // Room for both.
+    SideAreas widened(SideAreas other)
+    {
+        return new SideAreas(Math.max(reach, other.reach), Math.min(floor, other.floor), Math.max(right, other.right));
+    }
 
     // `reach`: how far left of leftPos the screen's own elements go. `floor`: how far below topPos
     // the whole left side is taken. An area that spans from the window's edge to the screen claims

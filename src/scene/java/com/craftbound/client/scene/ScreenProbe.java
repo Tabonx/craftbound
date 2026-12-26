@@ -124,7 +124,7 @@ record ScreenProbe(List<String> state, List<Element> elements)
         {
             Rect area = new Rect(claimed.getX(), claimed.getY(), claimed.getWidth(), claimed.getHeight());
             if (area.x() > 0 && elements.stream().noneMatch(element -> element.area().equals(area)))
-                elements.add(Element.ofScreen("reserved", area, ""));
+                elements.add(Element.ofScreen("reserved", area, LayoutCheck.inside(window(), area) ? "" : "cut off"));
         }
         //? if create {
         if (Stage.modPresent("create", Stage.ANY_VERSION))
@@ -141,12 +141,16 @@ record ScreenProbe(List<String> state, List<Element> elements)
 
     static List<String> layoutProblems()
     {
-        var window = Minecraft.getInstance().getWindow();
-        List<String> problems = new ArrayList<>(LayoutCheck.problems(
-                new Rect(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight()), read().elements));
+        List<String> problems = new ArrayList<>(LayoutCheck.problems(window(), read().elements));
         if (TooltipProbe.strays())
             problems.add("the tooltip is away from the cursor");
         return problems;
+    }
+
+    private static Rect window()
+    {
+        var window = Minecraft.getInstance().getWindow();
+        return new Rect(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight());
     }
 
     boolean has(String name)
