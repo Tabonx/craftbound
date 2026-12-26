@@ -228,7 +228,7 @@ final class RecipePanel implements BookPanel
                 List<Component> lines = BookTooltips.whileBuilding(() -> RecipeTooltipFilter.filter(
                         BookIngredients.tooltip(slot.slot()), RecipePanel::translationKey));
                 if (!lines.isEmpty())
-                    tooltip = PendingTooltip.lines(() -> lines);
+                    tooltip = PendingTooltip.lines(() -> lines).narrated(lines.get(0), PendingTooltip.CLICK);
             }
             else if (recipe.isMouseOver(localX, localY))
                 tooltip = overlays(recipe, (int) localX, (int) localY);

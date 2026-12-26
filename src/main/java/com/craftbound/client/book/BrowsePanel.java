@@ -38,6 +38,7 @@ final class BrowsePanel implements BookPanel
             ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled_highlighted");
     private static final Component TOOLTIP_ALL = Component.translatable("gui.recipebook.toggleRecipes.all");
     private static final Component TOOLTIP_VARIANTS = Component.translatable("gui.recipebook.moreRecipes");
+    private static final Component NARRATED_VARIANTS = Component.translatable("narration.recipe.usage.more");
     private static final Component NOTHING_UNLOCKED = Component.translatable("craftbound.recipebook.empty");
     private static final Component NO_RECIPES = Component.translatable("craftbound.recipebook.empty.server");
     private static final int HINT_COLOR = 0xFFAAAAAA;
@@ -278,7 +279,7 @@ final class BrowsePanel implements BookPanel
 
     private static PendingTooltip itemTooltip(BookIngredient item, boolean variants)
     {
-        return PendingTooltip.lines(() ->
+        PendingTooltip tooltip = PendingTooltip.lines(() ->
         {
             TooltipFlag flag = Minecraft.getInstance().options.advancedItemTooltips
                     ? TooltipFlag.ADVANCED
@@ -288,6 +289,10 @@ final class BrowsePanel implements BookPanel
                 lines.add(TOOLTIP_VARIANTS);
             return lines;
         });
+        Component title = Component.translatable("narration.recipe", item.displayName());
+        return variants
+                ? tooltip.narrated(title, PendingTooltip.CLICK, NARRATED_VARIANTS)
+                : tooltip.narrated(title, PendingTooltip.CLICK);
     }
 
     @Override

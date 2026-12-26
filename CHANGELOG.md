@@ -26,6 +26,7 @@
 - The mouse wheel moves a text too long for its page, such as Applied Energistics 2's description of growing certus quartz, while the cursor is on it. Beside it, the wheel still turns the page.
 - Clicking a tab takes the cursor out of the search, so the inventory key closes the screen again.
 - Clicking an item in the book makes the click sound, as every other button does.
+- The narrator reads what is under the cursor in the book, as it does in vanilla's: items, tabs, buttons and the ingredients of a recipe.
 - The Tab key reaches the recipe book button and moves on from it, and Enter opens the book.
 
 ### Other mods

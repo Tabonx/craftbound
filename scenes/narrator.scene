@@ -1,0 +1,26 @@
+# The narrator reads what is under the cursor, as in vanilla's book.
+/give @s minecraft:oak_log 4
+/give @s minecraft:birch_log 4
+/give @s minecraft:iron_ingot 9
+open inventory
+clear
+click toggle
+hover tab:redstone
+expect says Redstone tab
+hover filter
+expect says Showing All button
+hover entry:minecraft:oak_planks
+expect says Right click to show more recipes
+hover entry:minecraft:iron_block
+expect says Recipe for Block of Iron
+click entry:minecraft:iron_block
+hover tab:crafting
+expect says Crafting tab
+hover back
+expect says Back button
+hover bookmark
+expect says Bookmark button
+hover place
+expect says Place Ingredients button
+hover ingredient:1
+expect says Iron Ingot

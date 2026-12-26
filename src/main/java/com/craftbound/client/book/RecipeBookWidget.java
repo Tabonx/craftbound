@@ -1,6 +1,9 @@
 package com.craftbound.client.book;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.craftbound.client.compat.Canvas;
 import com.craftbound.client.compat.Input;
@@ -21,6 +24,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
@@ -71,9 +75,9 @@ public final class RecipeBookWidget extends LooseWidget
         browse = new BrowsePanel(session, state, craftable, catalog, this::open);
         recipe = new RecipePanel(state.recipes, catalog, place, this::showRecipes, this::back);
         backButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, BACKWARD_SPRITES,
-                b -> panel().step(-1));
+                b -> panel().step(-1), Component.translatable("spectatorMenu.previous_page"));
         forwardButton = new ImageButton(0, 0, BookGeometry.ARROW_W, BookGeometry.ARROW_H, FORWARD_SPRITES,
-                b -> panel().step(1));
+                b -> panel().step(1), Component.translatable("spectatorMenu.next_page"));
         relayout();
     }
 
@@ -275,12 +279,16 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (!visible)
             return;
-        var font = Minecraft.getInstance().font;
+        tooltip().draw(graphics, Minecraft.getInstance().font, mouseX, mouseY);
+    }
+
+    private PendingTooltip tooltip()
+    {
         BookRail.Tab tab = panel().rail().hovered();
-        if (tab != null)
-            PendingTooltip.lines(tab::tooltip).draw(graphics, font, mouseX, mouseY);
-        else
-            panel().tooltip().draw(graphics, font, mouseX, mouseY);
+        return tab == null
+                ? panel().tooltip()
+                : PendingTooltip.lines(tab::tooltip)
+                        .narrated(Component.translatable("gui.narrate.tab", tab.title()), PendingTooltip.CLICK);
     }
 
     // Clicks reach the book from the host before the screen sees them (see click), never as a child
@@ -397,9 +405,24 @@ public final class RecipeBookWidget extends LooseWidget
         return null;
     }
 
+    // The search while it is typed into, or else what the cursor is on.
+    private Optional<NarratableEntry> narrated()
+    {
+        return Stream.of(tooltip(), browse.search(), place.button, backButton, forwardButton)
+                .filter(entry -> !(entry instanceof AbstractWidget widget) || widget.visible)
+                .filter(entry -> entry.narrationPriority() != NarrationPriority.NONE)
+                .max(Comparator.comparing(NarratableEntry::narrationPriority));
+    }
+
+    @Override
+    public NarrationPriority narrationPriority()
+    {
+        return visible && narrated().isPresent() ? NarrationPriority.HOVERED : NarrationPriority.NONE;
+    }
+
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output)
     {
-        defaultButtonNarrationText(output);
+        narrated().ifPresent(entry -> entry.updateNarration(output));
     }
 }
