@@ -134,8 +134,8 @@ public final class BookProbe
     {
         found.add(Element.ofBook("back", book.geometry.back(), ""));
         found.add(Element.ofBook("bookmark", book.geometry.bookmark(book.place.shown()), ""));
-        addButton("place", book.place.button, book.place.button.active ? "enabled" : "disabled: "
-                + CommonComponents.joinLines(book.place.refusal).getString().replace("\n", ", "), found);
+        addButton("place", book.place.button, (book.place.button.active ? "enabled: " : "disabled: ")
+                + CommonComponents.joinLines(book.place.tooltip).getString().replace("\n", ", "), found);
 
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
         RecipeViewport view = book.recipe.viewport(recipe);

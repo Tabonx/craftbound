@@ -147,7 +147,7 @@ public final class GridPlacer implements RecipePlacer
     }
 
     @Override
-    public List<Component> refusal(IRecipeLayoutDrawable<?> layout)
+    public List<Component> problem(IRecipeLayoutDrawable<?> layout)
     {
         return placeable(layout).flatMap(this::refusal)
                 .map(refusal -> List.<Component>of(Component.translatable("craftbound.recipebook.place"),

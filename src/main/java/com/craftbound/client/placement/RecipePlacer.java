@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.craftbound.client.book.RecipeOrder;
 import com.craftbound.client.jei.RecipeGroup;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
@@ -24,14 +25,20 @@ public interface RecipePlacer
 
     void place(IRecipeLayoutDrawable<?> layout, boolean placeAll);
 
-    // The inputs to mark while the greyed button is hovered, and after a click on it.
+    // Whether placing it now would leave a part of it out.
+    default boolean placesPart(IRecipeLayoutDrawable<?> layout)
+    {
+        return false;
+    }
+
+    // The inputs to mark while the button is hovered, and after a click on the greyed one.
     default Set<IRecipeSlotView> missing(IRecipeLayoutDrawable<?> layout)
     {
         return Set.of();
     }
 
-    // Why placing would not work now, shown on the greyed button. Empty leaves it unexplained.
-    default List<Component> refusal(IRecipeLayoutDrawable<?> layout)
+    // What keeps it from being placed, or from being placed whole. Shown on the button.
+    default List<Component> problem(IRecipeLayoutDrawable<?> layout)
     {
         return List.of();
     }
@@ -44,13 +51,14 @@ public interface RecipePlacer
     // The tab a recipe opens on.
     int menuGroup(List<RecipeGroup> groups);
 
-    // What shift-clicking an item places: the first recipe that works now, in the order the book
-    // lists them, so it is the one the player would see on opening.
+    // What shift-clicking an item places: the first recipe that works now, in the order the book lists
+    // them. Where that one would leave a part out there is none, rather than another recipe unasked.
     default Optional<IRecipeLayoutDrawable<?>> firstPlaceable(List<RecipeGroup> groups)
     {
         return groups.stream()
-                .flatMap(group -> group.recipes().stream())
+                .flatMap(group -> RecipeOrder.craftableFirst(group.recipes()).stream())
                 .filter(layout -> offers(layout) && canPlace(layout))
-                .findFirst();
+                .findFirst()
+                .filter(layout -> !placesPart(layout));
     }
 }

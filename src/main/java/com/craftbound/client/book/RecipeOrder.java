@@ -34,7 +34,7 @@ public final class RecipeOrder
                 .toList();
     }
 
-    // The same stacks the place button counts, so a recipe ranked first is one it would place.
+    // The stacks the place button counts in a vanilla grid. What a storage network holds is not known here.
     private static Set<Item> heldItems()
     {
         LocalPlayer player = Minecraft.getInstance().player;
