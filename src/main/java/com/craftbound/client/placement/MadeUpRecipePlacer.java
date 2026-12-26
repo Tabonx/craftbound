@@ -33,6 +33,12 @@ public record MadeUpRecipePlacer(GridPlacer grid, RecipePlacer transfer) impleme
     }
 
     @Override
+    public boolean placesPart(IRecipeLayoutDrawable<?> layout)
+    {
+        return placerOf(layout).placesPart(layout);
+    }
+
+    @Override
     public void place(IRecipeLayoutDrawable<?> layout, boolean placeAll)
     {
         placerOf(layout).place(layout, placeAll);
@@ -45,9 +51,9 @@ public record MadeUpRecipePlacer(GridPlacer grid, RecipePlacer transfer) impleme
     }
 
     @Override
-    public List<Component> refusal(IRecipeLayoutDrawable<?> layout)
+    public List<Component> problem(IRecipeLayoutDrawable<?> layout)
     {
-        return placerOf(layout).refusal(layout);
+        return placerOf(layout).problem(layout);
     }
 
     @Override

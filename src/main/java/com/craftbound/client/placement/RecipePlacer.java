@@ -24,14 +24,20 @@ public interface RecipePlacer
 
     void place(IRecipeLayoutDrawable<?> layout, boolean placeAll);
 
-    // The inputs to mark while the greyed button is hovered, and after a click on it.
+    // Whether placing it now would leave a part of it out.
+    default boolean placesPart(IRecipeLayoutDrawable<?> layout)
+    {
+        return false;
+    }
+
+    // The inputs to mark while the button is hovered, and after a click on the greyed one.
     default Set<IRecipeSlotView> missing(IRecipeLayoutDrawable<?> layout)
     {
         return Set.of();
     }
 
-    // Why placing would not work now, shown on the greyed button. Empty leaves it unexplained.
-    default List<Component> refusal(IRecipeLayoutDrawable<?> layout)
+    // What keeps it from being placed, or from being placed whole. Shown on the button.
+    default List<Component> problem(IRecipeLayoutDrawable<?> layout)
     {
         return List.of();
     }
@@ -44,13 +50,13 @@ public interface RecipePlacer
     // The tab a recipe opens on.
     int menuGroup(List<RecipeGroup> groups);
 
-    // What shift-clicking an item places: the first recipe that works now, in the order the book
-    // lists them, so it is the one the player would see on opening.
+    // What shift-clicking an item places: the first recipe that works in full now, in the order the
+    // book lists them. One that would leave a part out is opened instead, where the button says so.
     default Optional<IRecipeLayoutDrawable<?>> firstPlaceable(List<RecipeGroup> groups)
     {
         return groups.stream()
                 .flatMap(group -> group.recipes().stream())
-                .filter(layout -> offers(layout) && canPlace(layout))
+                .filter(layout -> offers(layout) && canPlace(layout) && !placesPart(layout))
                 .findFirst();
     }
 }

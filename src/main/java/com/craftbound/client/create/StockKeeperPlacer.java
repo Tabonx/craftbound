@@ -63,9 +63,9 @@ final class StockKeeperPlacer implements RecipePlacer
     }
 
     @Override
-    public List<Component> refusal(IRecipeLayoutDrawable<?> layout)
+    public List<Component> problem(IRecipeLayoutDrawable<?> layout)
     {
-        return transfer.refusal(layout);
+        return ordered(layout).isPresent() ? List.of() : transfer.problem(layout);
     }
 
     @Override
@@ -77,7 +77,8 @@ final class StockKeeperPlacer implements RecipePlacer
     @Override
     public void showMissing(GuiGraphics graphics, IRecipeLayoutDrawable<?> layout, int mouseX, int mouseY)
     {
-        transfer.showMissing(graphics, layout, mouseX, mouseY);
+        if (ordered(layout).isEmpty())
+            transfer.showMissing(graphics, layout, mouseX, mouseY);
     }
 
     @Override

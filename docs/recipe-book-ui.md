@@ -330,6 +330,11 @@ cases the client knows the answer beforehand, so the button greys out for the re
 vanilla book holds displays instead of recipes, and `VanillaPlacement` finds a recipe's by comparing
 them.
 
+A transfer handler may place a recipe although items are missing, as AE2's terminal does. JEI warns
+of it by coloring its button. Here the button stays enabled, names the problem in its tooltip and marks
+the slots while hovered. Shift-clicking an item takes only a recipe that places whole and otherwise
+opens the first one, so nothing is left out unannounced.
+
 All of this is for vanilla's four recipe book types. A menu with a book type a mod added, such as
 Farmer's Delight's cooking pot, is filled through the mod's JEI transfer handler like any screen
 without a recipe book.

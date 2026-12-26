@@ -1,5 +1,6 @@
 package com.craftbound.client.book;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -35,18 +36,16 @@ final class PlaceControl
             ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/place_recipe"),
             ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/place_recipe_disabled"),
             ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/place_recipe_highlighted"));
-    private static final Tooltip TOOLTIP = Tooltip.create(
-            Component.translatable("craftbound.recipebook.place")
-                    .append(CommonComponents.NEW_LINE)
-                    .append(Component.translatable("craftbound.recipebook.place.all")
-                            .withStyle(ChatFormatting.GRAY)));
+    private static final Component PLACE = Component.translatable("craftbound.recipebook.place");
+    private static final Component PLACE_ALL =
+            Component.translatable("craftbound.recipebook.place.all").withStyle(ChatFormatting.GRAY);
 
     final ImageButton button;
     private Rect area = new Rect(0, 0, 0, 0);
     private RecipePlacer placer = null;
     private IRecipeLayoutDrawable<?> shown = null;
     private boolean stale = true;
-    List<Component> refusal = List.of();
+    List<Component> tooltip = List.of();
     private Set<IRecipeSlotView> missing = Set.of();
     // The recipe whose greyed button was clicked, to mark what it is missing.
     private IRecipeLayoutDrawable<?> marked = null;
@@ -55,7 +54,6 @@ final class PlaceControl
     {
         button = new ImageButton(0, 0, BookGeometry.BUTTON_W, BookGeometry.BUTTON_H, SPRITES,
                 b -> placer.place(shown, Input.shiftDown()));
-        button.setTooltip(TOOLTIP);
         button.visible = false;
     }
 
@@ -87,13 +85,21 @@ final class PlaceControl
         if (!button.visible)
             return;
         button.active = placer.canPlace(recipe);
-        missing = button.active ? Set.of() : placer.missing(recipe);
-        List<Component> why = button.active ? List.of() : placer.refusal(recipe);
-        if (!why.equals(refusal))
+        missing = placer.missing(recipe);
+        List<Component> lines = tooltip(placer.problem(recipe), button.active);
+        if (!lines.equals(tooltip))
         {
-            refusal = why;
-            button.setTooltip(why.isEmpty() ? TOOLTIP : Tooltip.create(CommonComponents.joinLines(why)));
+            tooltip = lines;
+            button.setTooltip(Tooltip.create(CommonComponents.joinLines(lines)));
         }
+    }
+
+    private static List<Component> tooltip(List<Component> problem, boolean places)
+    {
+        List<Component> lines = new ArrayList<>(problem.isEmpty() ? List.of(PLACE) : problem);
+        if (places)
+            lines.add(PLACE_ALL);
+        return lines;
     }
 
     boolean shown()
@@ -124,7 +130,7 @@ final class PlaceControl
     boolean marks(IRecipeLayoutDrawable<?> recipe)
     {
         return recipe == shown && button.visible
-                && (recipe == marked || button.isHovered() && !button.active);
+                && (recipe == marked || button.isHovered());
     }
 
     Set<IRecipeSlotView> missing(IRecipeLayoutDrawable<?> recipe)

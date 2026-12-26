@@ -1,0 +1,28 @@
+# AE2's terminal fills in what there is and leaves the rest out, so the place button says so before.
+requires ae2
+/give @s minecraft:cobblestone 5
+/give @s minecraft:stick
+/clear @s minecraft:stick
+stage ae2-terminal
+clear
+click toggle
+click search
+type "stone pickaxe"
+click entry:minecraft:stone_pickaxe
+expect place enabled Missing
+hover place
+expect tooltip "Missing items will be skipped"
+screenshot warned
+click back
+click entry:minecraft:stone_pickaxe shift
+expect showing recipe
+expect-not slot:41 cobblestone
+screenshot not-placed
+# With everything there it says nothing and shift places it again.
+/give @s minecraft:stick 2
+expect-not place Missing
+click back
+click entry:minecraft:stone_pickaxe shift
+expect showing grid
+expect slot:50 1 minecraft:stone_pickaxe
+screenshot placed
