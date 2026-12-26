@@ -10,17 +10,14 @@
 ### Recipes and pages
 
 - Right-clicking a machine or another workstation now also shows what is made in it, as JEI does: a furnace shows what it smelts, Create's Mechanical Mixer what it mixes. Before, many of them did nothing.
+- Tooltips that a recipe shows between its slots, such as the whole of a shortened text, appear at the cursor again on Minecraft 1.21.8 and newer.
+- The page arrows no longer cover a page number of three or more digits.
 
 ### Placing recipes
 
 - In a storage terminal such as AE2's, the place button now says when items are missing and would be left out, and pointing at it marks them. Shift-clicking an item no longer fills in such a recipe without asking, it opens the recipe instead.
 - Shift-clicking an item with several recipes now takes the first one that can be placed in the order the book shows them, where those you carry the items for come first. Before, in a mod's screen it could fill in another one.
 - The place button now works for tipped arrows, decorated shields, a wet sponge dried over a bucket and, on Minecraft 1.21.1, dyed shulker boxes, dyed toolboxes and suspicious stew. Before, it looked ready but did nothing. On a server without JEI it now says that JEI is missing there.
-
-### Recipes and pages
-
-- Tooltips that a recipe shows between its slots, such as the whole of a shortened text, appear at the cursor again on Minecraft 1.21.8 and newer.
-- The page arrows no longer cover a page number of three or more digits.
 
 ### Mouse and keyboard
 
