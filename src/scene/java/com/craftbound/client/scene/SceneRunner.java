@@ -35,17 +35,23 @@ final class SceneRunner extends Thread
     @Override
     public void run()
     {
-        boolean passed = false;
+        boolean completed = false;
         try
         {
             GameThread.waitUntil("the title screen", GameThread.LOADING_SECONDS, Stage::atTitle);
-            passed = Boolean.getBoolean("craftbound.scenes.live") ? serve() : playAll();
+            if (Boolean.getBoolean("craftbound.scenes.live"))
+                serve();
+            // scripts/scenes looks for the file. A failed scene is no failure of the build, which would
+            // bury what the scene said under Gradle's advice.
+            else if (playAll())
+                Files.createFile(output.resolve("passed"));
+            completed = true;
         }
         catch (Throwable e)
         {
             e.printStackTrace(OUT);
         }
-        Runtime.getRuntime().halt(passed ? 0 : 1);
+        Runtime.getRuntime().halt(completed ? 0 : 1);
     }
 
     // Every screen that takes recipes has to have been toured, except those of mods that only join in
@@ -97,7 +103,7 @@ final class SceneRunner extends Thread
 
     // `restart` begins a fresh world, playing a scene in it when one is named. The world stays as the
     // last request left it.
-    private boolean serve() throws IOException
+    private void serve() throws IOException
     {
         ScenePlayer player = new ScenePlayer(output.resolve("live"), errors, coverage);
         player.enter();
@@ -119,6 +125,5 @@ final class SceneRunner extends Thread
                 }
             });
         }
-        return true;
     }
 }
