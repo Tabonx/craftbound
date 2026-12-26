@@ -15,25 +15,30 @@ game as you play.
 
 ## Screenshots
 
-Browse every recipe by category, search them, and bookmark the ones you need.
+Every item you pick up unlocks the recipes it is used in.
 
-![Recipe book](docs/images/1-browse.png)
+![New recipes unlocked](docs/images/1-unlock.png)
 
-Items that come in many variants, like logs, share one slot. Open it to pick the one you want.
+Browse them by category, search them, and bookmark the ones you need. With a
+Bookbinder's Lens, a gold corner marks what would unlock more.
 
-![Item variants](docs/images/2-variants.png)
+![Recipe book](docs/images/2-browse.png)
+
+Items that come in many variants, like planks, share one slot. Open it to pick the one you want.
+
+![Item variants](docs/images/3-variants.png)
 
 Show only what you can craft from your inventory right now.
 
-![Craftable filter](docs/images/3-craftable-filter.png)
+![Craftable filter](docs/images/4-craftable-filter.png)
 
 Open any item to see its recipe and place it straight into the grid.
 
-![Crafting recipe](docs/images/4-crafting-recipe.png)
+![Crafting recipe](docs/images/5-crafting-recipe.png)
 
-Create's machine recipes, like crushing, show up next to vanilla ones.
+Create's machine recipes, like mixing, show up next to vanilla ones.
 
-![Create machine recipe](docs/images/5-create-recipe.png)
+![Create machine recipe](docs/images/6-create-recipe.png)
 
 ## Playing with the book
 
