@@ -16,8 +16,11 @@ expect page 1/2
 screenshot scrolled
 scroll back down
 expect page 2/2
+# A text that fits leaves the wheel to the pages.
+screenshot short
+scroll recipe down
+expect page 1/2
 # The page is laid out again for the room it has.
-click previous
 size 1160 720 3
 expect page 1/2
 expect-not recipe shrunk

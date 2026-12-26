@@ -49,9 +49,10 @@ public final class SceneRecipesPlugin implements IModPlugin
     public void registerRecipes(IRecipeRegistration registration)
     {
         registration.addRecipes(TYPE, List.of(new Blank()));
-        for (String page : List.of("first", "second"))
+        for (String text : List.of("This is a long page about sponges. ".repeat(20),
+                "This is a short page about sponges."))
             registration.addIngredientInfo(new ItemStack(Items.SPONGE), VanillaTypes.ITEM_STACK,
-                    Component.literal(("This is the " + page + " page about sponges. ").repeat(20)));
+                    Component.literal(text));
     }
 
     private static final class Category extends AbstractRecipeCategory<Blank>

@@ -7,6 +7,7 @@ import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -24,11 +25,13 @@ import net.minecraft.util.FormattedCharSequence;
 // the book would have to shrink, letters and all.
 public final class InformationPage extends AbstractRecipeCategory<IJeiIngredientInfoRecipe>
 {
-    private static final int SLOT = 18;
-    private static final int GAP = 4;
+    // Right of the slot.
+    private static final int TEXT_X = 22;
     private static final int TEXT_COLOR = 0xFF404040;
 
     private final IFocusGroup focuses;
+    // The text where all of it fits. Every page shown is a category of its own.
+    private Text fitting = null;
 
     private InformationPage(IRecipeCategory<?> information, IFocusGroup focuses, int width, int height)
     {
@@ -62,13 +65,26 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
         builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addTypedIngredients(recipe.getIngredients());
     }
 
+    // Only a text too long for the page gets a scroll box, which would keep the wheel from turning the page.
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, IJeiIngredientInfoRecipe recipe, IFocusGroup focuses)
     {
-        int left = SLOT + GAP;
+        int width = getWidth() - TEXT_X;
+        Text text = Text.wrapped(recipe.getDescription(), width);
+        fitting = text.getHeight() <= getHeight() ? text : null;
+        if (fitting != null)
+            return;
         int wholeLines = getHeight() - getHeight() % Minecraft.getInstance().font.lineHeight;
-        var box = builder.addScrollBoxWidget(getWidth() - left, wholeLines, left, 0);
+        var box = builder.addScrollBoxWidget(width, wholeLines, TEXT_X, 0);
         box.setContents(Text.wrapped(recipe.getDescription(), box.getContentAreaWidth()));
+    }
+
+    @Override
+    public void draw(IJeiIngredientInfoRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX,
+            double mouseY)
+    {
+        if (fitting != null)
+            fitting.draw(graphics, TEXT_X, 0);
     }
 
     private record Text(Font font, List<FormattedCharSequence> lines, int getWidth) implements IDrawable
