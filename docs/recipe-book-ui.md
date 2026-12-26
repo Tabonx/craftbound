@@ -371,12 +371,12 @@ first sighting lays the screen out once more, with the book closed too, since th
 of them as well. The book's own widgets are taken out first: Mekanism reports every widget it finds
 past its edge. A mod that reports nothing is invisible here, as it is to JEI.
 
-The areas are read again on every tick, for a panel the player opens beside an open book, such as the
-crafting tab of a backpack. Once it stops growing, the screen is laid out again if that moves anything.
-The layout cannot swing: the room made only grows until the screen closes, and what a mod reports
-differently because of our own layout is not answered with another one. A window lying across the
-screen's edge, as Mekanism's can be dragged, gets no room. Neither does a panel on the left that would
-leave the open book none beside the screen: the two overlap, rather than the book covering the screen.
+Those on the right are read again on every tick, for a panel the player opens beside an open book, such
+as the crafting tab of a backpack. Once it stops growing, the screen is laid out again if that moves
+anything. The layout cannot swing: the room made only grows until the screen closes, and what a mod
+reports differently because of our own layout is not answered with another one. A window lying across
+the screen's edge, as Mekanism's can be dragged, gets no room. Neither does a panel opened later on the
+left, which could leave the book no place but over the screen.
 
 What reaches right only narrows the recipe panel, down to the browsing width. It never puts the book
 over the screen, which would hide the whole screen for the sake of its tabs. Status effects and

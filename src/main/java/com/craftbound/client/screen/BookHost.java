@@ -230,21 +230,19 @@ final class BookHost
     }
 
     // Read once a tick after the screen has drawn, when its widgets exist and the mods reporting around
-    // it know where they are. A held button may be dragging a window, which another layout would drop.
+    // it know where they are.
     void learnSides(ScreenSides sides)
     {
-        boolean later = sides.seen(screen);
-        if (measured || !JeiSession.running() || later && Minecraft.getInstance().mouseHandler.isLeftPressed())
+        if (measured || !JeiSession.running())
             return;
         measured = true;
         Rect bounds = bounds(screen);
-        int windowWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         List<Rect> areas = ScreenAreas.exclusionAreas(screen).stream()
                 .map(area -> new Rect(area.getX(), area.getY(), area.getWidth(), area.getHeight()))
-                .filter(area -> !later || SideAreas.beside(area, bounds))
+                .filter(area -> !sides.seen(screen) || SideAreas.rightOf(area, bounds))
                 .toList();
-        SideAreas found = SideAreas.of(areas, List.of(area(book), area(toggle)), bounds, windowWidth);
-        sides.learn(screen, later && book.visible ? found.besideDockedBook(windowWidth, bounds.width()) : found);
+        sides.learn(screen, SideAreas.of(areas, List.of(area(book), area(toggle)), bounds,
+                Minecraft.getInstance().getWindow().getGuiScaledWidth()));
     }
 
     private static Rect area(AbstractWidget widget)

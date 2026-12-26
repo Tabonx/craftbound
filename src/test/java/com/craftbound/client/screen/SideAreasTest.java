@@ -81,28 +81,17 @@ class SideAreasTest
     }
 
     @Test
-    void aWindowLyingAcrossAnEdgeIsNotBesideTheScreen()
+    void onlyWhatStandsOnTheRightEdgeIsRightOfTheScreen()
     {
-        assertTrue(SideAreas.beside(new Rect(LEFT - 17, TOP, 20, 150), SCREEN));
-        assertTrue(SideAreas.beside(new Rect(RIGHT - 4, TOP, 63, 100), SCREEN));
-        assertFalse(SideAreas.beside(new Rect(LEFT - 60, TOP, 120, 80), SCREEN));
-        assertFalse(SideAreas.beside(new Rect(RIGHT - 60, TOP, 120, 80), SCREEN));
+        assertTrue(SideAreas.rightOf(new Rect(RIGHT - 4, TOP, 63, 100), SCREEN));
+        assertFalse(SideAreas.rightOf(new Rect(RIGHT - 60, TOP, 120, 80), SCREEN));
+        assertFalse(SideAreas.rightOf(new Rect(LEFT - 120, TOP, 120, 80), SCREEN));
     }
 
     @Test
     void roomForBothTakesTheMostOfEach()
     {
         assertEquals(new SideAreas(30, 90, 26), new SideAreas(30, 120, 0).widened(new SideAreas(5, 90, 26)));
-    }
-
-    // Mekanism's QIO dashboard is 178 wide, its crafting window 124. A 1920 px window at gui scale 4 is 480.
-    @Test
-    void aPanelThatWouldPutTheBookOverTheScreenGetsNoRoom()
-    {
-        SideAreas window = new SideAreas(124, 90, 26);
-
-        assertEquals(new SideAreas(0, 90, 26), window.besideDockedBook(480, 178));
-        assertEquals(window, window.besideDockedBook(640, 178));
     }
 
     @Test
