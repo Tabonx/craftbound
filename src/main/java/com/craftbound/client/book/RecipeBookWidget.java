@@ -290,9 +290,8 @@ public final class RecipeBookWidget extends LooseWidget
         }
 
         BookPanel panel = panel();
-        if (railClicked(panel, mouseX, mouseY, button))
-            return true;
-        if (Input.click(backButton, mouseX, mouseY, button) || Input.click(forwardButton, mouseX, mouseY, button))
+        if (railClicked(panel, mouseX, mouseY, button)
+                || Input.click(backButton, mouseX, mouseY, button) || Input.click(forwardButton, mouseX, mouseY, button))
         {
             blurSearch();
             return true;
