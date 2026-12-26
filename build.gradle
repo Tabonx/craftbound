@@ -304,6 +304,7 @@ stonecutter.replacements.string {
     direction = stonecutter.eval(stonecutter.current.version, '>=1.21.4')
     replace '.createRecipeCatalystLookup(', '.createCraftingStationLookup('
     replace 'case CATALYST', 'case CRAFTING_STATION'
+    replace 'RecipeIngredientRole.CATALYST', 'RecipeIngredientRole.CRAFTING_STATION'
 }
 
 // Drawing moved to deferred calls, which renamed the tooltip method without changing its arguments.

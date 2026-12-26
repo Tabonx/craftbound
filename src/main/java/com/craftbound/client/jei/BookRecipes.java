@@ -1,8 +1,11 @@
 package com.craftbound.client.jei;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
@@ -32,22 +35,19 @@ public final class BookRecipes
     {
         IRecipeManager recipes = runtime.getRecipeManager();
         IFocusFactory focusFactory = runtime.getJeiHelpers().getFocusFactory();
-        List<IFocus<?>> focuses = List.of(focus(focusFactory, role, ingredient.typed()));
+        // As in JEI, what an ingredient is used for includes what is made in it.
+        List<IFocus<?>> asked = List.of(focus(focusFactory, role, ingredient.typed()));
+        List<IFocus<?>> station = role == RecipeIngredientRole.INPUT
+                ? List.of(focus(focusFactory, RecipeIngredientRole.CATALYST, ingredient.typed()))
+                : List.of();
+        List<IFocus<?>> focuses = Stream.concat(asked.stream(), station.stream()).toList();
         IFocusGroup group = focusFactory.createFocusGroup(focuses);
 
-        List<RecipeGroup> result = new ArrayList<>();
-        categoriesFor(recipes, focuses)
+        return categoriesFor(recipes, focuses)
                 .filter(category -> gate.isCategoryUnlocked(category.getRecipeType().getUid().toString()))
-                .forEach(category ->
-        {
-            List<IRecipeLayoutDrawable<?>> layouts = new ArrayList<>();
-            addLayouts(runtime, category, focuses, group, gate, layouts);
-            if (!layouts.isEmpty())
-                result.add(new RecipeGroup(category, category.getTitle(),
-                        stationsOf(recipes, runtime.getIngredientManager(), category, gate), layouts,
-                        iconFor(recipes, runtime.getIngredientManager(), category)));
-        });
-        return result;
+                .map(category -> groupOf(runtime, category, asked, station, group, gate))
+                .filter(found -> !found.isEmpty())
+                .toList();
     }
 
     // Lazy: a whole category can hold thousands of recipes, so only the one viewed is laid out.
@@ -59,13 +59,20 @@ public final class BookRecipes
     private static <T> List<Supplier<IRecipeLayoutDrawable<?>>> recipeSuppliers(IJeiRuntime runtime,
             IRecipeCategory<T> category, RecipeGate gate)
     {
-        String categoryUid = category.getRecipeType().getUid().toString();
         IFocusGroup noFocus = runtime.getJeiHelpers().getFocusFactory().getEmptyFocusGroup();
-        return runtime.getRecipeManager().createRecipeLookup(category.getRecipeType())
-                .get()
-                .filter(recipe -> gate.isRecipeUnlocked(categoryUid, recipe))
+        return unlocked(runtime, category, List.of(), gate)
                 .<Supplier<IRecipeLayoutDrawable<?>>>map(recipe -> () -> layout(runtime, category, recipe, noFocus, gate))
                 .toList();
+    }
+
+    private static <T> Stream<T> unlocked(IJeiRuntime runtime, IRecipeCategory<T> category, List<IFocus<?>> focuses,
+            RecipeGate gate)
+    {
+        String categoryUid = category.getRecipeType().getUid().toString();
+        return runtime.getRecipeManager().createRecipeLookup(category.getRecipeType())
+                .limitFocus(focuses)
+                .get()
+                .filter(recipe -> gate.isRecipeUnlocked(categoryUid, recipe));
     }
 
     private static List<String> stationsOf(IRecipeManager recipes, IIngredientManager manager,
@@ -120,15 +127,20 @@ public final class BookRecipes
         return focusFactory.createFocus(role, typed);
     }
 
-    private static <T> void addLayouts(IJeiRuntime runtime, IRecipeCategory<T> category,
-            List<IFocus<?>> focuses, IFocusGroup group, RecipeGate gate, List<IRecipeLayoutDrawable<?>> out)
+    private static <T> RecipeGroup groupOf(IJeiRuntime runtime, IRecipeCategory<T> category,
+            List<IFocus<?>> asked, List<IFocus<?>> station, IFocusGroup group, RecipeGate gate)
     {
-        String categoryUid = category.getRecipeType().getUid().toString();
-        runtime.getRecipeManager().createRecipeLookup(category.getRecipeType())
-                .limitFocus(focuses)
-                .get()
-                .filter(recipe -> gate.isRecipeUnlocked(categoryUid, recipe))
-                .forEach(recipe -> out.add(layout(runtime, category, recipe, group, gate)));
+        Set<T> direct = unlocked(runtime, category, asked, gate).collect(Collectors.toCollection(LinkedHashSet::new));
+        Stream<T> made = station.isEmpty() ? Stream.empty() : unlocked(runtime, category, station, gate);
+        return new RecipeGroup(category, category.getTitle(),
+                stationsOf(runtime.getRecipeManager(), runtime.getIngredientManager(), category, gate),
+                direct.stream()
+                        .<IRecipeLayoutDrawable<?>>map(recipe -> layout(runtime, category, recipe, group, gate))
+                        .toList(),
+                made.filter(recipe -> !direct.contains(recipe))
+                        .<Supplier<IRecipeLayoutDrawable<?>>>map(recipe -> () -> layout(runtime, category, recipe, group, gate))
+                        .toList(),
+                iconFor(runtime.getRecipeManager(), runtime.getIngredientManager(), category));
     }
 
     private static <T> IRecipeLayoutDrawable<T> layout(IJeiRuntime runtime, IRecipeCategory<T> category,

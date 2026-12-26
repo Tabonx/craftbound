@@ -286,8 +286,7 @@ final class RecipePanel implements BookPanel
         return drillAt(mouseX, mouseY, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT);
     }
 
-    // Clicking an ingredient inside the shown recipe drills into it: left shows its recipes, right
-    // shows where it is used.
+    // Clicking an ingredient inside the shown recipe drills into it.
     private boolean drillAt(double mouseX, double mouseY, RecipeIngredientRole role)
     {
         IRecipeLayoutDrawable<?> recipe = navigator.current();

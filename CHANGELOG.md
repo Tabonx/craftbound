@@ -7,6 +7,10 @@
 - A new player's empty book now says how to fill it: pick up items to discover the recipes they are used in.
 - On a server that sends no recipes because it lacks JEI, which happens on Minecraft 1.21.4 to 1.21.10, the empty book now says so.
 
+### Recipes and pages
+
+- Right-clicking a machine or another workstation now also shows what is made in it, as JEI does: a furnace shows what it smelts, Create's Mechanical Mixer what it mixes. Before, many of them did nothing.
+
 ### Placing recipes
 
 - The place button now works for tipped arrows, decorated shields, a wet sponge dried over a bucket and, on Minecraft 1.21.1, dyed shulker boxes, dyed toolboxes and suspicious stew. Before, it looked ready but did nothing. On a server without JEI it now says that JEI is missing there.

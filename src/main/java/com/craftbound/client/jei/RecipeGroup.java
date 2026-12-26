@@ -2,6 +2,7 @@ package com.craftbound.client.jei;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.craftbound.client.book.BookRail;
 
@@ -21,15 +22,17 @@ public final class RecipeGroup implements BookRail.Tab
     private final Component title;
     private final List<String> stations;
     private final List<IRecipeLayoutDrawable<?>> recipes;
+    private final List<Supplier<IRecipeLayoutDrawable<?>>> made;
     private final Icon icon;
 
     public RecipeGroup(IRecipeCategory<?> category, Component title, List<String> stations,
-            List<IRecipeLayoutDrawable<?>> recipes, Icon icon)
+            List<IRecipeLayoutDrawable<?>> recipes, List<Supplier<IRecipeLayoutDrawable<?>>> made, Icon icon)
     {
         this.category = category;
         this.title = title;
         this.stations = stations;
         this.recipes = recipes;
+        this.made = made;
         this.icon = icon;
     }
 
@@ -66,6 +69,23 @@ public final class RecipeGroup implements BookRail.Tab
     public List<IRecipeLayoutDrawable<?>> recipes()
     {
         return recipes;
+    }
+
+    // What else is made in the focused ingredient. That may be a whole category, so each recipe is laid
+    // out only once shown.
+    public List<Supplier<IRecipeLayoutDrawable<?>>> made()
+    {
+        return made;
+    }
+
+    boolean isEmpty()
+    {
+        return recipes.isEmpty() && made.isEmpty();
+    }
+
+    IRecipeLayoutDrawable<?> first()
+    {
+        return recipes.isEmpty() ? made.get(0).get() : recipes.get(0);
     }
 
     @Override
