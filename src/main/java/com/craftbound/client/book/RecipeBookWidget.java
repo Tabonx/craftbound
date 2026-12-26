@@ -57,6 +57,7 @@ public final class RecipeBookWidget extends LooseWidget
     private AbstractWidget carried = null;
     // The key that focused the search also types its letter, which does not belong in it.
     private boolean skipsLetter = false;
+    private final WheelSteps wheel = new WheelSteps();
 
     // `placed` runs once a recipe went into the screen.
     public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog, Runnable placed)
@@ -322,17 +323,16 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (!visible)
             return false;
-        int step = (int) -Math.signum(scrollY);
         BookRail rail = panel().rail();
         if (rail.isOver(mouseX, mouseY))
         {
-            rail.scroll(step);
+            rail.scroll(wheel.turn(scrollY));
             return true;
         }
         if (!isMouseOverBook(mouseX, mouseY))
             return false;
         browse.closeVariants();
-        panel().step(step);
+        panel().step(wheel.turn(scrollY));
         return true;
     }
 

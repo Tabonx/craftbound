@@ -17,6 +17,10 @@
 - Shift-clicking an item with several recipes now takes the first one that can be placed in the order the book shows them, where those you carry the items for come first. Before, in a mod's screen it could fill in another one.
 - The place button now works for tipped arrows, decorated shields, a wet sponge dried over a bucket and, on Minecraft 1.21.1, dyed shulker boxes, dyed toolboxes and suspicious stew. Before, it looked ready but did nothing. On a server without JEI it now says that JEI is missing there.
 
+### Mouse and keyboard
+
+- Scrolling on a touchpad turns the pages one by one instead of racing through them.
+
 ### Bookmarks and progress
 
 - Bookmarks and remembered variants of a friend's LAN world or a Realm are no longer lost when it gets a new address, which happens nearly every time it opens. Without Craftbound on that server, the unlocked recipes stay as well. What was saved before the update comes along only if the world still opens at the same address.
