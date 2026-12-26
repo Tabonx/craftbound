@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.craftbound.client.book.RecipeOrder;
 import com.craftbound.client.jei.RecipeGroup;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
@@ -55,7 +56,7 @@ public interface RecipePlacer
     default Optional<IRecipeLayoutDrawable<?>> firstPlaceable(List<RecipeGroup> groups)
     {
         return groups.stream()
-                .flatMap(group -> group.recipes().stream())
+                .flatMap(group -> RecipeOrder.craftableFirst(group.recipes()).stream())
                 .filter(layout -> offers(layout) && canPlace(layout))
                 .findFirst()
                 .filter(layout -> !placesPart(layout));

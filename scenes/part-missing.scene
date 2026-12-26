@@ -26,3 +26,15 @@ click entry:minecraft:stone_pickaxe shift
 expect showing grid
 expect slot:50 1 minecraft:stone_pickaxe
 screenshot placed
+# Vines make mossy cobblestone too, but shift takes what the open item would show first.
+/clear @s
+/give @s minecraft:cobblestone
+/give @s minecraft:vine
+/give @s minecraft:moss_block
+/clear @s minecraft:vine
+expect-not slot:6 vine
+click search right
+type "mossy cobblestone"
+click entry:minecraft:mossy_cobblestone shift
+expect slot:50 1 minecraft:mossy_cobblestone
+expect showing grid
