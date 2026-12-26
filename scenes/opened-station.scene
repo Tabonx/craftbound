@@ -1,0 +1,24 @@
+# Opening a station somebody else placed counts as having held it. Standing before it does not.
+/setblock 0 -60 2 minecraft:furnace
+/give @s minecraft:raw_iron
+open inventory
+clear
+click toggle
+wait 40
+expect-not entry:minecraft:iron_ingot
+press escape
+use 0 -60 2
+click toggle
+expect entry:minecraft:iron_ingot craftable
+clear
+screenshot furnace
+press escape
+rejoin
+open inventory
+expect entry:minecraft:iron_ingot
+server bare
+/setblock 0 -60 2 minecraft:furnace
+/give @s minecraft:raw_iron
+use 0 -60 2
+click toggle
+expect entry:minecraft:iron_ingot craftable

@@ -80,6 +80,11 @@ public record RecipeIndex(Map<String, Map<Object, RecipeNode>> byCategory,
         return outputKeys.contains(outputKey);
     }
 
+    public boolean isStation(ResourceLocation item)
+    {
+        return catalysts.values().stream().anyMatch(stations -> stations.contains(item));
+    }
+
     // Null when the recipe was never indexed, which callers read as "not gated".
     public RecipeNode node(String categoryUid, Object recipe)
     {

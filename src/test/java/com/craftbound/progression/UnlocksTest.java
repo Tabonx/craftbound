@@ -418,6 +418,13 @@ class UnlocksTest
         assertFalse(index.makes(key("item|minecraft:oak_log")));
     }
 
+    @Test
+    void onlyWhatACategoryIsDoneAtIsAStation()
+    {
+        assertTrue(index().isStation(rl("create:mechanical_mixer")));
+        assertFalse(index().isStation(rl("minecraft:oak_planks")));
+    }
+
     // Listed last to first, so every pass over the recipes opens only the next one.
     @Test
     void aChainUnlocksToItsEndInWhateverOrderItIsListed()

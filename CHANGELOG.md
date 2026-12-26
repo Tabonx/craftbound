@@ -31,6 +31,10 @@
 - When a server adds Craftbound, its players keep the recipes they had already unlocked.
 - Bookmarks and remembered variants of a friend's LAN world or a Realm are no longer lost when it gets a new address, which happens nearly every time it opens. Without Craftbound on that server, the unlocked recipes stay as well. What was saved before the update comes along only if the world still opens at the same address.
 
+### Unlocking recipes
+
+- Opening a furnace, a brewing stand or any other station now unlocks its recipes, even if somebody else placed it. Before, you had to hold one yourself.
+
 ## 0.1.9
 
 The book follows your progress again with current JEI versions, searches the way JEI does, and gets a lighter recipe page. It also opens beside more modded screens and no longer crashes with several mods.

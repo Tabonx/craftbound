@@ -158,6 +158,11 @@ inventory on the client at the same interval and stores the result per world in
 `config/craftbound-obtained.json`. That file still counts once the server gets Craftbound, joined with
 what the server records, so its players keep what they had unlocked.
 
+**Opening a station counts as having held it**, or a player using somebody else's furnace would never
+see smelting. A station is any block JEI lists as a category's workstation. The client records it into
+its own file, on every server alike, by the block the player looks at while a menu is open, since it is
+not told which block a menu belongs to.
+
 Once the book carries the Bookbinder's Lens, the browse grid marks an item when obtaining it would
 unlock recipes the book still hides. The mark is the slot sprite: `craftbound:recipe_book/slot_*`,
 a tinted copy of vanilla's. Vanilla's own recipe book is never shown, so its slots stay as they are.
