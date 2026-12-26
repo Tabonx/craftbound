@@ -14,10 +14,12 @@ import com.craftbound.client.jei.VanillaRecipes;
 import com.craftbound.client.progression.Progression;
 import com.craftbound.progression.UnlockKey;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -28,15 +30,11 @@ import net.minecraft.world.item.TooltipFlag;
 // the grid itself, and the panel listing an entry's variants.
 final class BrowsePanel implements BookPanel
 {
-    private static final ResourceLocation FILTER_ENABLED =
-            ResourceLocation.withDefaultNamespace("recipe_book/filter_enabled");
-    private static final ResourceLocation FILTER_DISABLED =
-            ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled");
-    private static final ResourceLocation FILTER_ENABLED_HL =
-            ResourceLocation.withDefaultNamespace("recipe_book/filter_enabled_highlighted");
-    private static final ResourceLocation FILTER_DISABLED_HL =
-            ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled_highlighted");
+    private static final WidgetSprites FILTER = filterSprites("recipe_book/filter_");
+    private static final WidgetSprites FURNACE_FILTER = filterSprites("recipe_book/furnace_filter_");
     private static final Component TOOLTIP_ALL = Component.translatable("gui.recipebook.toggleRecipes.all");
+    private static final Component TOOLTIP_UNLOCKS_MORE =
+            Component.translatable("craftbound.recipebook.unlocks_more").withStyle(ChatFormatting.GOLD);
     private static final Component TOOLTIP_VARIANTS = Component.translatable("gui.recipebook.moreRecipes");
     private static final Component NARRATED_VARIANTS = Component.translatable("narration.recipe.usage.more");
     private static final Component NOTHING_UNLOCKED = Component.translatable("craftbound.recipebook.empty");
@@ -59,6 +57,8 @@ final class BrowsePanel implements BookPanel
     private BookGeometry geometry = BookGeometry.anchored(BookGeometry.WIDTH, 0, BookGeometry.HEIGHT, false);
     private PendingTooltip tooltip = PendingTooltip.NONE;
     private Component craftableTooltip = MenuBinding.CRAFTABLE;
+    private WidgetSprites filterSprites = FILTER;
+    private boolean opening = true;
 
     // `open` is told which item was clicked, and with which button.
     BrowsePanel(BookSession session, BookState state, CraftableTracker<Item> craftable, BookCatalog catalog,
@@ -72,14 +72,26 @@ final class BrowsePanel implements BookPanel
         search = new EditBox(Minecraft.getInstance().font, 0, 0, BookGeometry.SEARCH_W, BookGeometry.SEARCH_H,
                 Component.translatable("itemGroup.search"));
         search.setMaxLength(50);
-        search.setHint(Component.translatable("gui.recipebook.search_hint"));
+        search.setTextColor(0xFFFFFFFF);
+        search.setHint(Component.translatable("gui.recipebook.search_hint")
+                .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         search.setValue(JeiSearch.query());
         search.setResponder(this::searchChanged);
         syncTabs();
     }
 
+    private static WidgetSprites filterSprites(String prefix)
+    {
+        return new WidgetSprites(
+                ResourceLocation.withDefaultNamespace(prefix + "enabled"),
+                ResourceLocation.withDefaultNamespace(prefix + "disabled"),
+                ResourceLocation.withDefaultNamespace(prefix + "enabled_highlighted"),
+                ResourceLocation.withDefaultNamespace(prefix + "disabled_highlighted"));
+    }
+
     void bind(MenuBinding binding)
     {
+        filterSprites = binding.furnace() ? FURNACE_FILTER : FILTER;
         craftable.bind(binding.craftable(), binding.version());
         craftableTooltip = binding.filterName();
     }
@@ -113,7 +125,8 @@ final class BrowsePanel implements BookPanel
     {
         int revision = catalog.refresh();
         Progression.refresh();
-        boolean stale = revision != state.catalogRevision || Progression.version() != state.unlocksVersion;
+        boolean unlocksChanged = Progression.version() != state.unlocksVersion;
+        boolean stale = revision != state.catalogRevision || unlocksChanged;
         if (revision != state.catalogRevision)
         {
             state.catalogRevision = revision;
@@ -125,6 +138,24 @@ final class BrowsePanel implements BookPanel
             stale = true;
         if (stale)
             refilter();
+        if (opening || unlocksChanged)
+            swellTabs();
+        opening = false;
+    }
+
+    // As in vanilla, the category of something new swells when the book opens and when it was unlocked.
+    private void swellTabs()
+    {
+        catalog.producible().stream()
+                .filter(Progression::isHighlighted)
+                .filter(item -> !filtering() || canMake(item))
+                .map(catalog::tabOf)
+                .forEach(rail::swell);
+    }
+
+    private boolean canMake(BookIngredient item)
+    {
+        return item.item().map(craftable::contains).orElse(false);
     }
 
     private void syncTabs()
@@ -144,7 +175,7 @@ final class BrowsePanel implements BookPanel
     private void refilter()
     {
         BrowseQuery query = new BrowseQuery(state.tab, search.getValue(), filtering());
-        state.entries = query.entries(catalog, item -> item.item().map(craftable::contains).orElse(false));
+        state.entries = query.entries(catalog, this::canMake);
         state.pager.fill(state.entries.size(), query);
         state.hint = state.entries.isEmpty() && JeiSession.running() ? emptyHint() : null;
         variants.close();
@@ -221,7 +252,7 @@ final class BrowsePanel implements BookPanel
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        rail.render(graphics, mouseX, mouseY);
+        rail.render(graphics, mouseX, mouseY, partialTick);
         Canvas.widget(search, graphics, mouseX, mouseY, partialTick);
         tooltip = PendingTooltip.NONE;
 
@@ -230,10 +261,7 @@ final class BrowsePanel implements BookPanel
         {
             boolean over = filter.contains(mouseX, mouseY);
             boolean on = session.isFiltering();
-            ResourceLocation sprite = on
-                    ? (over ? FILTER_ENABLED_HL : FILTER_ENABLED)
-                    : (over ? FILTER_DISABLED_HL : FILTER_DISABLED);
-            Canvas.sprite(graphics, sprite, filter.x(), filter.y(), filter.width(), filter.height());
+            Canvas.sprite(graphics, filterSprites.get(on, over), filter.x(), filter.y(), filter.width(), filter.height());
             if (over)
                 tooltip = PendingTooltip.of(on ? craftableTooltip : TOOLTIP_ALL);
         }
@@ -250,7 +278,7 @@ final class BrowsePanel implements BookPanel
         if (hovered >= 0)
         {
             List<BookIngredient> entry = state.entries.get(pager.first() + hovered);
-            tooltip = itemTooltip(shown(entry), entry.size() > 1);
+            tooltip = itemTooltip(shown(entry), unlocksMore(entry), entry.size() > 1);
         }
     }
 
@@ -274,10 +302,10 @@ final class BrowsePanel implements BookPanel
             return;
         variants.render(graphics, (variant, slotX, slotY) -> renderCell(graphics, List.of(variant), slotX, slotY));
         BookIngredient hovered = variants.variantAt(mouseX, mouseY);
-        tooltip = hovered == null ? PendingTooltip.NONE : itemTooltip(hovered, false);
+        tooltip = hovered == null ? PendingTooltip.NONE : itemTooltip(hovered, Progression.unlocksMore(hovered), false);
     }
 
-    private static PendingTooltip itemTooltip(BookIngredient item, boolean variants)
+    private static PendingTooltip itemTooltip(BookIngredient item, boolean unlocksMore, boolean variants)
     {
         PendingTooltip tooltip = PendingTooltip.lines(() ->
         {
@@ -285,6 +313,8 @@ final class BrowsePanel implements BookPanel
                     ? TooltipFlag.ADVANCED
                     : TooltipFlag.NORMAL;
             List<Component> lines = new ArrayList<>(BookTooltips.whileBuilding(() -> item.tooltip(flag)));
+            if (unlocksMore)
+                lines.add(TOOLTIP_UNLOCKS_MORE);
             if (variants)
                 lines.add(TOOLTIP_VARIANTS);
             return lines;
@@ -318,8 +348,9 @@ final class BrowsePanel implements BookPanel
             state.highlights.start(key);
 
         boolean swelling = state.highlights.active(key);
+        float scale = state.highlights.scale(key);
         if (swelling)
-            Canvas.scaleAbout(graphics, cellX + ITEM_INSET + 8, cellY + ITEM_INSET + 8, state.highlights.scale(key));
+            Canvas.scaleAbout(graphics, cellX + ITEM_INSET + 8, cellY + ITEM_INSET + 8, scale, scale);
         try
         {
             Canvas.sprite(graphics, slotFor(entry), cellX, cellY, GridPager.CELL, GridPager.CELL);
@@ -336,8 +367,13 @@ final class BrowsePanel implements BookPanel
     ResourceLocation slotFor(List<BookIngredient> entry)
     {
         boolean canMake = !craftable.bound()
-                || entry.stream().anyMatch(item -> item.item().map(craftable::contains).orElse(false));
-        return SlotSprites.of(entry.size() > 1, entry.stream().anyMatch(Progression::unlocksMore), canMake);
+                || entry.stream().anyMatch(this::canMake);
+        return SlotSprites.of(entry.size() > 1, unlocksMore(entry), canMake);
+    }
+
+    private static boolean unlocksMore(List<BookIngredient> entry)
+    {
+        return entry.stream().anyMatch(Progression::unlocksMore);
     }
 
     // Like vanilla's overlay, an open variants panel takes the click wherever it lands and closes.

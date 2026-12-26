@@ -178,7 +178,9 @@ class ProgressionCacheTest
 
         assertTrue(toastNoticed);
         assertTrue(bookNoticed);
+        assertTrue(cache.isHighlighted(STICK));
         assertTrue(cache.takeHighlight(STICK));
+        assertFalse(cache.isHighlighted(STICK));
     }
 
     @Test

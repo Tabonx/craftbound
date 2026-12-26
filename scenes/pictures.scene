@@ -1,0 +1,101 @@
+# The pictures in the README and on the mod's store pages.
+requires create
+size 1920 1080 4
+/time set 6000
+/fill -7 -61 -3 7 -61 6 minecraft:spruce_planks
+/fill -7 -60 6 7 -55 6 minecraft:stripped_spruce_log
+/fill -7 -60 6 7 -59 6 minecraft:bookshelf
+/fill -7 -60 -3 -7 -55 6 minecraft:stripped_spruce_log
+/fill 7 -60 -3 7 -55 6 minecraft:stripped_spruce_log
+/fill -4 -57 6 -2 -56 6 minecraft:glass_pane
+/fill 2 -57 6 4 -56 6 minecraft:glass_pane
+/fill -7 -54 -3 7 -54 6 minecraft:spruce_planks
+/setblock -3 -60 5 minecraft:barrel[facing=up]
+/setblock -4 -60 5 minecraft:barrel
+/setblock -4 -59 5 minecraft:lantern
+/setblock 4 -60 5 minecraft:blast_furnace[facing=north,lit=true]
+/setblock 5 -60 5 minecraft:furnace[facing=north,lit=true]
+/setblock 5 -59 5 minecraft:lantern
+/setblock 3 -60 5 minecraft:anvil
+/setblock 0 -55 4 minecraft:lantern[hanging=true]
+/fill -6 -58 4 6 -58 4 minecraft:light[level=15]
+/fill -6 -58 2 6 -58 2 minecraft:light[level=15]
+/setblock -3 -55 3 minecraft:lantern[hanging=true]
+/setblock 3 -55 3 minecraft:lantern[hanging=true]
+/item replace entity @s armor.chest with minecraft:iron_chestplate
+/item replace entity @s armor.legs with minecraft:iron_leggings
+/item replace entity @s armor.feet with minecraft:iron_boots
+/item replace entity @s weapon.offhand with minecraft:shield
+/advancement grant @s only minecraft:story/smelt_iron
+/give @s craftbound:bookbinders_lens
+click here right
+wait 100
+/give @s minecraft:oak_log 12
+/give @s minecraft:birch_log 8
+/give @s minecraft:cobblestone 48
+/give @s minecraft:coal 20
+open inventory
+click toggle
+wait 100
+clear
+/give @s minecraft:iron_ingot 23
+expect toast recipes unlocked
+expect entry:minecraft:iron_block
+hover search
+wait 60
+screenshot unlock
+press escape
+/give @s minecraft:iron_pickaxe
+/give @s minecraft:redstone 17
+/give @s minecraft:copper_ingot 14
+/give @s minecraft:gold_ingot 6
+/give @s minecraft:string 7
+/give @s minecraft:white_wool 4
+/give @s minecraft:glass 11
+/give @s minecraft:leather 5
+/give @s minecraft:oak_planks 16
+/give @s minecraft:crafting_table
+/give @s minecraft:furnace
+/give @s minecraft:raw_iron 9
+/give @s create:crushing_wheel 2
+/give @s create:andesite_alloy 12
+/give @s create:mechanical_mixer
+/give @s create:basin
+/give @s create:blaze_burner
+/give @s create:zinc_ingot 8
+open inventory
+clear
+click search
+type "piston"
+click entry:minecraft:piston
+click bookmark
+click back
+click search right
+press escape
+open inventory
+hover search
+screenshot browse
+click entry:minecraft:oak_planks
+expect showing variants
+hover variant:minecraft:birch_planks
+screenshot variants
+click variant:minecraft:birch_planks
+click back
+click filter
+hover search
+screenshot craftable
+click filter
+press escape
+/setblock 0 -60 2 minecraft:crafting_table
+use 0 -60 2
+click search
+type "piston"
+click entry:minecraft:piston
+expect place enabled
+screenshot recipe
+click back
+click search right
+type "brass ingot"
+click entry:create:brass_ingot
+expect tab mixing
+screenshot create

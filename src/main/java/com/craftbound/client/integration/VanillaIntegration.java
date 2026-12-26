@@ -22,7 +22,8 @@ final class VanillaIntegration implements BookIntegration
                 && RecipePlacement.recipeTypeFor(recipeBook.getRecipeBookType()) != null
                 ? Optional.of(new MenuBinding(new MadeUpRecipePlacer(new GridPlacer(recipeBook), transfer),
                         () -> CraftableItems.craftableIn(recipeBook), () -> CraftableItems.version(menu),
-                        filterName(recipeBook.getRecipeBookType())))
+                        filterName(recipeBook.getRecipeBookType()),
+                        recipeBook.getRecipeBookType() != RecipeBookType.CRAFTING))
                 : Optional.empty();
     }
 

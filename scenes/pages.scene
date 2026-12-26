@@ -21,3 +21,6 @@ click tab:crafting right
 click previous
 expect on last page
 screenshot four-digits
+# And for the toggle, where a narrow window has the book carry it.
+size 640 480 2
+screenshot four-digits-narrow

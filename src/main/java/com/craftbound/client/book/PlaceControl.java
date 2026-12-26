@@ -8,6 +8,7 @@ import java.util.Set;
 import com.craftbound.Craftbound;
 import com.craftbound.client.compat.Canvas;
 import com.craftbound.client.compat.Input;
+import com.craftbound.client.integration.MenuBinding;
 import com.craftbound.client.jei.BookIngredient;
 import com.craftbound.client.jei.BookRecipes;
 import com.craftbound.client.jei.RecipeGroup;
@@ -32,16 +33,14 @@ import net.minecraft.resources.ResourceLocation;
 // asked of the placer once a tick and whenever the shown recipe changes, never more than that.
 final class PlaceControl
 {
-    private static final WidgetSprites SPRITES = new WidgetSprites(
-            ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/place_recipe"),
-            ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/place_recipe_disabled"),
-            ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/place_recipe_highlighted"));
+    private static final WidgetSprites CRAFTING = sprites("place_recipe");
+    private static final WidgetSprites FURNACE = sprites("place_recipe_furnace");
     private static final Component PLACE = Component.translatable("craftbound.recipebook.place");
     private static final Component PLACE_ALL =
             Component.translatable("craftbound.recipebook.place.all").withStyle(ChatFormatting.GRAY);
 
-    final ImageButton button;
     private Rect area = new Rect(0, 0, 0, 0);
+    ImageButton button = button(CRAFTING);
     private RecipePlacer placer = null;
     private IRecipeLayoutDrawable<?> shown = null;
     private boolean stale = true;
@@ -50,16 +49,27 @@ final class PlaceControl
     // The recipe whose greyed button was clicked, to mark what it is missing.
     private IRecipeLayoutDrawable<?> marked = null;
 
-    PlaceControl()
+    private static WidgetSprites sprites(String name)
     {
-        button = new ImageButton(0, 0, BookGeometry.BUTTON_W, BookGeometry.BUTTON_H, SPRITES,
-                b -> placer.place(shown, Input.shiftDown()), PLACE);
-        button.visible = false;
+        return new WidgetSprites(
+                ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/" + name),
+                ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/" + name + "_disabled"),
+                ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "recipe_book/" + name + "_highlighted"));
     }
 
-    void bind(RecipePlacer placer)
+    private ImageButton button(WidgetSprites sprites)
     {
-        this.placer = placer;
+        ImageButton made = new ImageButton(area.x(), area.y(), BookGeometry.BUTTON_W, BookGeometry.BUTTON_H, sprites,
+                b -> placer.place(shown, Input.shiftDown()), PLACE);
+        made.visible = false;
+        return made;
+    }
+
+    void bind(MenuBinding binding)
+    {
+        placer = binding.placer();
+        button = button(binding.furnace() ? FURNACE : CRAFTING);
+        tooltip = List.of();
         stale = true;
     }
 
@@ -98,7 +108,8 @@ final class PlaceControl
 
     private static List<Component> tooltip(List<Component> problem, boolean places)
     {
-        List<Component> lines = new ArrayList<>(problem.isEmpty() ? List.of(PLACE) : problem);
+        List<Component> lines = new ArrayList<>(List.of(PLACE));
+        lines.addAll(problem);
         if (places)
             lines.add(PLACE_ALL);
         return lines;

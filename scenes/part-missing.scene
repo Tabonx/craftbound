@@ -12,6 +12,8 @@ click entry:minecraft:stone_pickaxe
 expect place enabled Missing
 hover place
 expect tooltip "Missing items will be skipped"
+expect tooltip "Place Ingredients"
+expect-not tooltip "Move items"
 screenshot warned
 click back
 click entry:minecraft:stone_pickaxe shift

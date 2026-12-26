@@ -11,6 +11,8 @@ requires create
 /give @s create:large_cogwheel 4
 /give @s minecraft:copper_ingot 8
 /give @s minecraft:iron_nugget 8
+/give @s minecraft:ender_pearl
+/give @s minecraft:blaze_powder
 open inventory
 clear
 click toggle
@@ -26,3 +28,12 @@ click entry:create:precision_mechanism
 expect tab recipe-sequence
 hover toggle
 screenshot sequence
+# A name too long for the header is whole in its tooltip.
+click back
+click search right
+type "eye of ender"
+click entry:minecraft:ender_eye
+click tab:automated-shapeless-crafting
+hover title
+expect tooltip "Automated Shapeless Crafting"
+screenshot shortened-name

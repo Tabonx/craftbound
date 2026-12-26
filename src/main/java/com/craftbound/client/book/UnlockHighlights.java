@@ -3,9 +3,9 @@ package com.craftbound.client.book;
 import java.util.HashMap;
 import java.util.Map;
 
-// Vanilla's recipe-book highlight: a newly unlocked entry swells and settles once, a half sine over
-// fifteen ticks. Advanced once a frame, so an entry drawn twice in a frame, in the grid and in its
-// variants panel, still swells at the pace of one.
+// Vanilla's recipe-book highlight: a newly unlocked entry, and the tab holding it, swells and settles
+// once, a half sine over fifteen ticks. Advanced once a frame, so an entry drawn twice in a frame, in
+// the grid and in its variants panel, still swells at the pace of one.
 public final class UnlockHighlights<K>
 {
     static final float TICKS = 15f;

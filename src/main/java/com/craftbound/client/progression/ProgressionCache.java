@@ -149,6 +149,11 @@ public final class ProgressionCache implements RecipeGate
         return keys;
     }
 
+    public boolean isHighlighted(UnlockKey unlockKey)
+    {
+        return highlighted.contains(unlockKey);
+    }
+
     // True once, for the first render that shows the entry.
     public boolean takeHighlight(UnlockKey unlockKey)
     {

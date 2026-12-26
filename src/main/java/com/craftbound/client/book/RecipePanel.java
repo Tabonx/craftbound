@@ -46,6 +46,7 @@ final class RecipePanel implements BookPanel
     // A spot in the light frame of the book's texture.
     private static final int FRAME_UV = 6;
     private static final String ELLIPSIS = "...";
+    private static final int CAPITAL_H = 7;
     private static final ResourceLocation BOOKMARK_OFF = sprite("bookmark");
     private static final ResourceLocation BOOKMARK_OFF_HL = sprite("bookmark_highlighted");
     private static final ResourceLocation BOOKMARK_ON = sprite("bookmark_on");
@@ -163,9 +164,9 @@ final class RecipePanel implements BookPanel
         Rect page = geometry.page();
         Canvas.texture(graphics, BACKGROUND, page.x(), page.y(), page.width(), page.height(),
                 FRAME_UV, FRAME_UV, 1, 1, 256, 256);
-        rail.render(graphics, mouseX, mouseY);
+        rail.render(graphics, mouseX, mouseY, partialTick);
         renderBack(graphics, mouseX, mouseY);
-        renderTitle(graphics);
+        renderTitle(graphics, mouseX, mouseY);
         renderRecipe(graphics, mouseX, mouseY);
 
         // Seeing the recipe that makes an unlock is seeing the unlock, so the grid does not replay
@@ -184,14 +185,20 @@ final class RecipePanel implements BookPanel
             tooltip = PendingTooltip.of(CommonComponents.GUI_BACK);
     }
 
-    private void renderTitle(GuiGraphics graphics)
+    // A name cut short says the whole of it where the cursor points at it, as its tab does.
+    private void renderTitle(GuiGraphics graphics, int mouseX, int mouseY)
     {
         Font font = Minecraft.getInstance().font;
         Rect area = geometry.title(place.shown());
-        String title = navigator.groups().get(navigator.group()).title().getString();
+        RecipeGroup group = navigator.groups().get(navigator.group());
+        String title = group.title().getString();
         if (font.width(title) > area.width())
+        {
             title = font.plainSubstrByWidth(title, area.width() - font.width(ELLIPSIS)).stripTrailing() + ELLIPSIS;
-        graphics.drawString(font, title, area.x(), area.y() + (area.height() - 8) / 2, TEXT_COLOR, false);
+            if (area.contains(mouseX, mouseY))
+                tooltip = PendingTooltip.lines(group::tooltip).narrated(group.title());
+        }
+        graphics.drawString(font, title, area.x(), area.y() + (area.height() - CAPITAL_H) / 2, TEXT_COLOR, false);
     }
 
     private void renderRecipe(GuiGraphics graphics, int mouseX, int mouseY)

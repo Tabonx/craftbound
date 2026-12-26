@@ -16,3 +16,5 @@ clear
 open inventory
 expect entry:minecraft:oak_planks "unlocks more"
 screenshot hints
+hover entry:minecraft:oak_planks
+expect tooltip "Unlocks more recipes"
