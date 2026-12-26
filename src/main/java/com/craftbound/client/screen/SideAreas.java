@@ -2,6 +2,7 @@ package com.craftbound.client.screen;
 
 import java.util.List;
 
+import com.craftbound.client.book.RecipeBookLayout;
 import com.craftbound.client.book.Rect;
 
 // What a screen draws past its own edges, read from the areas mods report to recipe viewers so
@@ -25,6 +26,15 @@ public record SideAreas(int reach, int floor, int right)
     SideAreas widened(SideAreas other)
     {
         return new SideAreas(Math.max(reach, other.reach), Math.min(floor, other.floor), Math.max(right, other.right));
+    }
+
+    // What the open book makes room for. Where a panel leaves too little of it, the book would have to
+    // cover the screen the player is working in, so the panel overlaps the book instead.
+    SideAreas besideDockedBook(int windowWidth, int screenWidth)
+    {
+        return RecipeBookLayout.fits(windowWidth, screenWidth, RecipeBookLayout.GAP + reach)
+                ? this
+                : new SideAreas(0, floor, right);
     }
 
     // `reach`: how far left of leftPos the screen's own elements go. `floor`: how far below topPos
