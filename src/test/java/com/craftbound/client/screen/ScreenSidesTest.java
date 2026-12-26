@@ -54,7 +54,10 @@ class ScreenSidesTest
     private boolean tick(Terminal screen, SideAreas found)
     {
         sides.learn(screen, found);
-        return sides.relayoutDue(screen);
+        boolean due = sides.relayoutDue(screen);
+        if (due)
+            sides.laidOut();
+        return due;
     }
 
     // How often the screen is laid out over many ticks, when what it draws depends on how often it was.
@@ -95,6 +98,24 @@ class ScreenSidesTest
 
         assertTrue(tick(new Terminal(), SideAreas.NONE));
         assertEquals(SideAreas.NONE, sides.of(screen));
+    }
+
+    // Create's stock keeper is as tall as the window, and so is the room it claims for its keeper.
+    @Test
+    void aResizeOrAToggleLearnsEverythingAnew()
+    {
+        Terminal screen = new Terminal();
+        SideAreas tall = new SideAreas(20, 346, 63);
+        SideAreas low = new SideAreas(0, 226, 0);
+        assertEquals(1, layouts(screen, (tick, layouts) -> tall));
+
+        sides.laidOut();
+        assertEquals(1, layouts(screen, (tick, layouts) -> low));
+        assertEquals(low, sides.of(screen));
+
+        sides.laidOut();
+        assertEquals(1, layouts(screen, (tick, layouts) -> tall));
+        assertEquals(tall, sides.of(screen));
     }
 
     @Test

@@ -13,7 +13,7 @@ import com.craftbound.client.book.RecipeBookLayout;
 //
 // What a mod reports may move with the screen or come and go under the cursor. So the screen does not
 // swing, what changes with a layout of ours is never answered with another one, and the room only
-// grows while the screen stays open. Screens are held weakly, so a closed one is let go.
+// grows until the player causes a layout. Screens are held weakly, so a closed one is let go.
 final class ScreenSides
 {
     private static final Reference<Object> NONE = new WeakReference<>(null);
@@ -39,6 +39,14 @@ final class ScreenSides
     boolean seen(Object screen)
     {
         return shown.get() == screen;
+    }
+
+    // The screen is laid out: opened, resized or its book toggled, unless this is a layout of ours. All of
+    // it is learned anew then, room no longer needed included.
+    void laidOut()
+    {
+        if (!relaidOut)
+            shown = NONE;
     }
 
     void learn(Object screen, SideAreas found)

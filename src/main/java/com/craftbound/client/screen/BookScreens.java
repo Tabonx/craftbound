@@ -79,6 +79,7 @@ public final class BookScreens
         if (!(screen instanceof AbstractContainerScreen<?> container))
             return;
         host = null;
+        sides.laidOut();
         if (hosted(container))
             host = attachHosted(container, widgets);
         else if (docksBeside(container))
