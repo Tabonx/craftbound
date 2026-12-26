@@ -124,7 +124,8 @@ def prepareScenes = tasks.register('prepareScenes') {
                 menuBackgroundBlurriness: '0'
         ])
         new File(game, 'config').mkdirs()
-        new File(game, 'config/fml.toml').text = 'earlyWindowControl = false\n'
+        // A watcher would read the config back from its file and undo what a scene has set.
+        new File(game, 'config/fml.toml').text = 'earlyWindowControl = false\ndisableConfigWatcher = true\n'
     }
 }
 
@@ -427,6 +428,11 @@ if (!modern) {
     sourceSets.scene.java.exclude 'com/craftbound/client/scene/fuel/**'
     sourceSets.scene.resources.exclude 'craftbound.scene.fuel.mixins.json'
 }
+def mekanism = project.findProperty('scene_mods')?.split(',')?.find { it.contains(':mekanism:') }?.trim()
+if (!mekanism) {
+    sourceSets.scene.java.exclude 'com/craftbound/client/scene/mekanism/**'
+    sourceSets.scene.resources.exclude 'craftbound.scene.mekanism.mixins.json'
+}
 
 dependencies {
     // JEI, required at runtime. Only the api artifacts are on the compile classpath, so reaching
@@ -474,6 +480,9 @@ dependencies {
     // the game only when -PsceneMods asks for the scenes about them. One that ties a mod to JEI needs it.
     if (project.hasProperty('sceneMods') && project.hasProperty('scene_mods'))
         scene_mods.split(',').each { add(it.contains('-jei-') ? 'localRuntime' : 'besidesJei', it.trim()) { transitive = false } }
+
+    if (mekanism)
+        mixinTargets mekanism
 
     // Unit testing. JEI's api is on the test compile classpath so tests can reach the pure logic in
     // classes that mention a JEI type, without those tests needing a JEI runtime.

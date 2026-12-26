@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.craftbound.client.scene.mekanism",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "StillTitlesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
