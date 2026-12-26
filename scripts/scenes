@@ -65,6 +65,19 @@ take_slot() {
     export BUILD_SLOT_HELD=1
 }
 
+# Runs on one version share its folders, so they take turns. Gradle inherits the lock and holds it as long
+# as its game runs, even without this script. A live game may stay for long, nobody waits for that one.
+take_turn() {
+    local waiting=
+    mkdir -p "versions/$version/build"
+    exec 9>"versions/$version/build/scenes.lock"
+    until running || perl -MFcntl=:flock -e 'open my $lock, ">&=", 9 or die $!; exit !flock $lock, LOCK_EX | LOCK_NB'; do
+        [[ -n $waiting ]] || echo "Waiting for the other scenes on $version."
+        waiting=1
+        sleep 1
+    done
+}
+
 # Whoever stops this script stops its games too.
 stop_together() { trap "kill $* 2>/dev/null; wait $*; exit 143" INT TERM; }
 
@@ -210,11 +223,13 @@ fi
 
 case $command in
     run)
+        take_turn
         ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
         take_slot
         play "$@"
         ;;
     compare)
+        take_turn
         ! running || { echo "A live game is using this version, stop it first." >&2; exit 1; }
         take_slot
         check_out_base
@@ -226,6 +241,7 @@ case $command in
         exit $failed
         ;;
     start)
+        take_turn
         ! running || { echo "Already running."; exit 0; }
         # Only until the game is up. It may then wait half an hour for its next step.
         take_slot

@@ -17,7 +17,8 @@ Screenshots land in `versions/<version>/build/scenes/<scene>/`. A failed step le
 `versions/<version>/build/scene-game/logs/latest.log`.
 
 Where `build-slot` is installed, every game waits for a slot of its own, so agents do not slow each other
-down. Do not put `build-slot` in front of `-v all`: its games would then take turns in that one slot.
+down. Two runs on the same version in one checkout wait for each other. Do not put `build-slot` in front of
+the script: it would hold the slot while it waits, and the games of `-v all` would take turns in it.
 
 ## Comparing
 
