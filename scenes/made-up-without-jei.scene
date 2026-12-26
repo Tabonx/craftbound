@@ -1,0 +1,17 @@
+# JEI moves the items of the recipes it makes up only where the server has it too.
+# From 1.21.4 to 1.21.10 such a server sends no recipes, so the book is empty there.
+requires minecraft (,1.21.1],[1.21.11,)
+server withoutJei
+/give @s minecraft:shield
+/give @s minecraft:white_banner
+/give @s minecraft:oak_planks
+/give @s minecraft:iron_ingot
+open inventory
+clear
+click toggle
+click search
+type "shield"
+click entry:minecraft:shield right
+expect place disabled "The server must have JEI installed."
+hover place
+screenshot refused

@@ -255,8 +255,12 @@ neoForge {
 }
 
 configurations {
+    // What the dev game plays with besides JEI.
+    besidesJei
+    localRuntime.extendsFrom besidesJei
     runtimeClasspath.extendsFrom localRuntime
     sceneBareRuntimeClasspath.extendsFrom localRuntime
+    sceneWithoutJeiRuntimeClasspath.extendsFrom besidesJei
     // The full jars of the mods Craftbound mixes into, for MixinTargetsTest to read as files. They
     // are on no classpath, so naming an internal stays a compile error in tests too.
     mixinTargets { transitive = false }
@@ -452,21 +456,21 @@ dependencies {
 
         // The same mods for the dev client to actually load. They have to sit on the project's runtime
         // classpath: FML is only offered that as mod files, so a jar added to a run's own
-        // dependencies is a library on the classpath and never a loaded mod. localRuntime keeps them
+        // dependencies is a library on the classpath and never a loaded mod. besidesJei keeps them
         // out of the published metadata, so the shipped jar still only suggests Create.
         // Run with -PnoCreate to leave them out and exercise the mod without its optional dependency.
         if (!project.hasProperty('noCreate')) {
-            localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-            localRuntime "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
-            localRuntime "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
-            localRuntime "com.tterrag.registrate:Registrate:${registrate_version}"
+            besidesJei("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+            besidesJei "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
+            besidesJei "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
+            besidesJei "com.tterrag.registrate:Registrate:${registrate_version}"
         }
     }
 
     // Mods whose screens the book has to get along with. Craftbound knows none of them, so they join
-    // the game only when -PsceneMods asks for the scenes about them.
+    // the game only when -PsceneMods asks for the scenes about them. One that ties a mod to JEI needs it.
     if (project.hasProperty('sceneMods') && project.hasProperty('scene_mods'))
-        scene_mods.split(',').each { localRuntime(it.trim()) { transitive = false } }
+        scene_mods.split(',').each { add(it.contains('-jei-') ? 'localRuntime' : 'besidesJei', it.trim()) { transitive = false } }
 
     // Unit testing. JEI's api is on the test compile classpath so tests can reach the pure logic in
     // classes that mention a JEI type, without those tests needing a JEI runtime.

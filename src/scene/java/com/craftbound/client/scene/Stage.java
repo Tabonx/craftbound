@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -47,6 +48,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 // Everything a scene asks of the game itself. All of it runs on the client's own thread.
@@ -115,8 +117,9 @@ final class Stage
 
     static boolean inWorld()
     {
-        if (Screens.current() instanceof DisconnectedScreen refused)
-            throw new SceneFailure("the server refused: " + refused.getNarrationMessage().getString());
+        Screen screen = Screens.current();
+        if (screen instanceof DisconnectedScreen || screen instanceof ModMismatchDisconnectedScreen)
+            throw new SceneFailure("the server refused: " + screen.getNarrationMessage().getString());
         return GAME.level != null && GAME.player != null && GAME.getOverlay() == null && Screens.current() == null
                 && GAME.player.onGround() && JeiSession.running() && RecipeIndexBuilder.current().isPresent();
     }
