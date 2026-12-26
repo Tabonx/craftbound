@@ -16,6 +16,20 @@ press escape
 rejoin
 open inventory
 expect entry:minecraft:iron_ingot
+# It belongs to that world, not to the next one at the same address.
+server craftbound
+/setblock 0 -60 2 minecraft:furnace
+/give @s minecraft:raw_iron
+use 0 -60 2
+click toggle
+expect entry:minecraft:iron_ingot craftable
+server craftbound
+/give @s minecraft:raw_iron
+open inventory
+clear
+click toggle
+expect entry:minecraft:raw_iron_block
+expect-not entry:minecraft:iron_ingot
 server bare
 /setblock 0 -60 2 minecraft:furnace
 /give @s minecraft:raw_iron

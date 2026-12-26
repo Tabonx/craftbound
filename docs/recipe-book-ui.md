@@ -159,9 +159,10 @@ inventory on the client at the same interval and stores the result per world in
 what the server records, so its players keep what they had unlocked.
 
 **Opening a station counts as having held it**, or a player using somebody else's furnace would never
-see smelting. A station is any block JEI lists as a category's workstation. The client records it into
-its own file, on every server alike, by the block the player looks at while a menu is open, since it is
-not told which block a menu belongs to.
+see smelting. A station is any block JEI lists as a category's workstation. The client goes
+by the block the player looks at while a menu is open, since it is not told which block a menu belongs
+to, and tells the server, which records it like a held item. It keeps it in its own file only where the
+server has no Craftbound, or one too old to be told.
 
 Once the book carries the Bookbinder's Lens, the browse grid marks an item when obtaining it would
 unlock recipes the book still hides. The mark is the slot sprite: `craftbound:recipe_book/slot_*`,

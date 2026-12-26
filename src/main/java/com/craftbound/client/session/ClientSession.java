@@ -20,7 +20,8 @@ import com.craftbound.platform.CraftboundConfig;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 
 // Everything the client keeps for one connection to a world. It begins at login and ends at logout,
 // so nothing one world taught the client can leak into the next.
@@ -96,9 +97,10 @@ public final class ClientSession
         return bookmarks.get();
     }
 
-    private static boolean isStation(ResourceLocation item)
+    private static boolean isStation(Item item)
     {
-        return RecipeIndexBuilder.current().map(recipes -> recipes.index().isStation(item)).orElse(false);
+        return RecipeIndexBuilder.current()
+                .map(recipes -> recipes.index().isStation(BuiltInRegistries.ITEM.getKey(item))).orElse(false);
     }
 
     void tick(LocalPlayer player)

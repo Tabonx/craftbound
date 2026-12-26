@@ -2,6 +2,8 @@ package com.craftbound.platform;
 
 import com.craftbound.Craftbound;
 import com.craftbound.obtained.ObtainedItemsPayload;
+import com.craftbound.obtained.ObtainedItemsTracker;
+import com.craftbound.obtained.StationOpenedPayload;
 import com.craftbound.placement.PlaceRecipeHandler;
 import com.craftbound.placement.PlaceRecipePayload;
 import com.craftbound.upgrade.BookUpgradePayload;
@@ -24,6 +26,8 @@ public final class CraftboundNetwork
         event.registrar("1").optional()
                 .playToServer(PlaceRecipePayload.TYPE, PlaceRecipePayload.STREAM_CODEC, PlaceRecipeHandler::handle)
                 .playToServer(UnbindLensPayload.TYPE, UnbindLensPayload.STREAM_CODEC, UnbindLensHandler::handle)
+                .playToServer(StationOpenedPayload.TYPE, StationOpenedPayload.STREAM_CODEC,
+                        ObtainedItemsTracker::onStationOpened)
                 .playToClient(ObtainedItemsPayload.TYPE, ObtainedItemsPayload.STREAM_CODEC,
                         (payload, context) -> ClientHooks.get().obtainedItems(payload.items()))
                 .playToClient(BookUpgradePayload.TYPE, BookUpgradePayload.STREAM_CODEC,

@@ -8,21 +8,25 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import com.craftbound.client.ServerSupport;
+import com.craftbound.client.compat.Net;
 import com.craftbound.client.storage.ClientStores;
 import com.craftbound.client.storage.WorldKey;
 import com.craftbound.client.storage.WorldScopedStore;
 import com.craftbound.obtained.ObtainedItems;
 import com.craftbound.obtained.PlayerItems;
+import com.craftbound.obtained.StationOpenedPayload;
 import com.mojang.serialization.JsonOps;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.BlockHitResult;
 
-// What the server has recorded, joined with what the client stores per world itself: the stations the
-// player has opened, and on a server without Craftbound everything they have held.
+// What the server has recorded, joined with what the client stored per world itself while the server
+// could not: everything on one without Craftbound, the opened stations on one with an older Craftbound.
 public final class ClientObtainedItems
 {
     private final Supplier<WorldScopedStore<Set<ResourceLocation>>> store;
@@ -48,30 +52,40 @@ public final class ClientObtainedItems
         return ServerSupport.installed() ? Optional.ofNullable(joined) : Optional.of(tracked());
     }
 
-    public void tick(LocalPlayer player, Predicate<ResourceLocation> isStation)
+    public void tick(LocalPlayer player, Predicate<Item> isStation)
     {
-        openedBlock(player).filter(isStation).ifPresent(station -> record(Set.of(station)));
+        openedBlock(player).filter(isStation).filter(station -> !knows(station)).ifPresent(this::recordStation);
         if (player.tickCount % PlayerItems.SCAN_INTERVAL_TICKS == 0 && !ServerSupport.installed())
             record(PlayerItems.ids(PlayerItems.carried(player)));
     }
 
     // The client is not told which block a menu belongs to. The view stands still while one is open, so
     // it is the block still looked at.
-    private static Optional<ResourceLocation> openedBlock(LocalPlayer player)
+    private static Optional<Item> openedBlock(LocalPlayer player)
     {
-        if (player.containerMenu == player.inventoryMenu
+        if (player.containerMenu.containerId == InventoryMenu.CONTAINER_ID
                 || !(Minecraft.getInstance().hitResult instanceof BlockHitResult hit))
             return Optional.empty();
-        return Optional.of(BuiltInRegistries.ITEM.getKey(
-                player.level().getBlockState(hit.getBlockPos()).getBlock().asItem()));
+        return Optional.of(player.level().getBlockState(hit.getBlockPos()).getBlock().asItem());
+    }
+
+    private boolean knows(Item station)
+    {
+        return current().filter(known -> known.contains(BuiltInRegistries.ITEM.getKey(station))).isPresent();
+    }
+
+    private void recordStation(Item station)
+    {
+        if (ServerSupport.accepts(StationOpenedPayload.TYPE))
+            Net.toServer(new StationOpenedPayload(station));
+        else
+            record(Set.of(BuiltInRegistries.ITEM.getKey(station)));
     }
 
     private void record(Collection<ResourceLocation> ids)
     {
-        if (current().filter(known -> known.containsAll(ids)).isPresent())
-            return;
-        ObtainedItems.recordAll(tracked(), ids);
-        store.get().markDirty();
+        if (ObtainedItems.recordAll(tracked(), ids))
+            store.get().markDirty();
         if (joined != null)
             joined.addAll(ids);
     }
