@@ -376,7 +376,7 @@ read on every tick, for a panel the player opens beside an open book, such as th
 backpack. Once it stops growing, the screen is laid out again if that moves anything. The layout cannot
 swing: the room made only grows until the next resize or toggle, and what a mod reports differently
 because of our own layout is not answered with another one. A window lying across the screen's edge, as
-Mekanism's can be dragged, gets no room. Neither does a panel opened on the left beside an open book,
+Mekanism's can be dragged, gets no room until the next resize or toggle. Neither does a panel opened on the left beside an open book,
 which could leave the book no place but over the screen.
 
 What reaches right only narrows the recipe panel, down to the browsing width. It never puts the book
