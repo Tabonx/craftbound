@@ -41,7 +41,10 @@ record ScreenProbe(List<String> state, List<Element> elements)
         probe.state.add("screen " + (screen == null ? "none" : screen.getClass().getSimpleName()));
         probe.state.add("size " + window.getGuiScaledWidth() + "x" + window.getGuiScaledHeight());
         if (screen != null)
+        {
             probe.addWidgets(screen);
+            NarratorProbe.says(screen).forEach(sentence -> probe.state.add("says " + sentence));
+        }
         if (HostProbe.covers(screen))
             probe.elements.removeIf(element -> element.owner() == Element.Owner.SCREEN);
         else if (screen instanceof AbstractContainerScreen<?> container)
@@ -88,7 +91,7 @@ record ScreenProbe(List<String> state, List<Element> elements)
     private static Element button(AbstractWidget widget)
     {
         Rect area = new Rect(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight());
-        String label = widget.active ? "" : "disabled";
+        String label = !widget.active ? "disabled" : widget.isFocused() ? "focused" : "";
         return widget instanceof RecipeBookToggleButton
                 ? Element.ofBook("toggle", area, label)
                 : Element.ofScreen("button:" + buttonName(widget), area, label);

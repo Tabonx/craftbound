@@ -124,6 +124,9 @@ also names a toast on show and the item on the cursor: `toast recipes unlocked`,
 `carrying 4 minecraft:stick`. After a click it names what the game played since, `heard ui.button.click`. A
 recipe too large for its page is `recipe` with the word `shrunk`.
 
+What the narrator would say is there sentence by sentence, `says Redstone tab`, and a button the Tab key
+reached is labelled `focused`.
+
 Giving an item unlocks what it unlocks in a real game, so progression is set up with `/give`.
 
 ## Extending
