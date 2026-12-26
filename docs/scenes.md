@@ -57,7 +57,7 @@ The `gallery` scene shows a recipe of every category in the game on `overview-<n
 
 ## Servers
 
-A scene that starts with `server craftbound` or `server bare` is played on a dedicated server. The steps
+A scene that starts with `server craftbound`, `server bare` or `server withoutJei` is played on a dedicated server. The steps
 after it work as in singleplayer, except `config`. Joining takes about ten seconds, so use it for what a
 server does differently: placing recipes, syncing progression, and the fallback on a server without
 Craftbound.
@@ -91,7 +91,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `open inventory` | Opens the inventory. |
 | `stage <name>` | Plays the steps of that stage. |
 | `rejoin` | Leaves the world and enters it again. |
-| `server craftbound\|bare` | Leaves the world and joins a fresh one on a dedicated server, with Craftbound on it or without. |
+| `server craftbound\|bare\|withoutJei` | Leaves the world and joins a fresh one on a dedicated server, with Craftbound on it, without it, or without JEI as well. |
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
 | `gamerule <name> <value>` | Sets a game rule by its name from 1.21.1, on every version. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |

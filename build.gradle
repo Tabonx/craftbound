@@ -81,6 +81,7 @@ sourceSets {
     }
     // Empty, as a server without the mod would still read its data from the classpath.
     sceneBare
+    sceneWithoutJei
 }
 tasks.named('check') { dependsOn 'sceneClasses' }
 
@@ -100,7 +101,8 @@ def sceneServer = layout.buildDirectory.dir('scene-server')
 
 def prepareScenes = tasks.register('prepareScenes') {
     // The game starts the servers itself, from the scripts these write.
-    dependsOn 'createSceneServerCraftboundLaunchScript', 'createSceneServerBareLaunchScript'
+    dependsOn 'createSceneServerCraftboundLaunchScript', 'createSceneServerBareLaunchScript',
+            'createSceneServerWithoutJeiLaunchScript'
     def game = sceneGame.get().asFile
     def output = sceneOutput.get().asFile
     doLast {
@@ -161,6 +163,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 neoForge {
     version = neo_version
     addModdingDependenciesTo(sourceSets.sceneBare)
+    addModdingDependenciesTo(sourceSets.sceneWithoutJei)
 
     // Parchment lags new Minecraft versions and may never cover some of them. A version without it
     // builds against the plain official names.
@@ -237,6 +240,15 @@ neoForge {
             jvmArgument '-Xmx1G'
             gameDirectory = sceneServer
             sourceSet = sourceSets.sceneBare
+            loadedMods = []
+        }
+
+        sceneServerWithoutJei {
+            server()
+            programArgument '--nogui'
+            jvmArgument '-Xmx1G'
+            gameDirectory = sceneServer
+            sourceSet = sourceSets.sceneWithoutJei
             loadedMods = []
         }
     }

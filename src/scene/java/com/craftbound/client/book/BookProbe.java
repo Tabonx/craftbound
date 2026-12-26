@@ -105,6 +105,9 @@ public final class BookProbe
         if (book.browse.craftable.bound())
             found.add(Element.ofBook("filter", book.geometry.filter(), book.browse.filtering() ? "on" : "off"));
 
+        if (book.browse.hint != null)
+            found.add(Element.ofBook("hint", book.geometry.body(), book.browse.hint.getString()));
+
         GridPager pager = book.state.pager;
         for (int i = 0; i < pager.shown(); i++)
         {

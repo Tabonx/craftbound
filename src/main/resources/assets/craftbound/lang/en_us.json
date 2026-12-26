@@ -1,5 +1,7 @@
 {
   "craftbound.recipebook.title": "Craftbound Recipe Book",
+  "craftbound.recipebook.empty": "Pick up items to discover the recipes they are used in",
+  "craftbound.recipebook.empty.server": "This server sent no recipes. JEI needs to be installed on it too",
   "craftbound.recipebook.place": "Place Ingredients",
   "craftbound.recipebook.place.all": "Hold Shift for as many as possible",
   "craftbound.recipebook.place.limited": "You can only craft recipes you have unlocked",

@@ -1,7 +1,17 @@
-# A new player's book has nothing to show.
+# A new player's book has nothing to show and says how it fills.
 open inventory
 click toggle
 expect book open
 expect page 1/1
 expect-not entry:*
+expect hint "Pick up items"
 screenshot empty
+click search
+type "planks"
+expect hint "Pick up items"
+/give @s minecraft:oak_log
+expect entry:minecraft:oak_planks
+expect-not hint
+click tab:redstone
+expect-not entry:*
+expect-not hint
