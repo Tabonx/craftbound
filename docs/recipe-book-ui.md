@@ -69,6 +69,10 @@ order and each recipe is laid out only once shown.
 The wheel turns the page, one per notch, however small the parts a touchpad sends it in. Over a part of
 a recipe that takes the wheel itself, such as JEI's scroll box for a long text, it goes there instead.
 
+The narrator reads what the cursor is on, as in vanilla's book: an entry, a tab, a button, an ingredient.
+`PendingTooltip` carries those words beside the tooltip. The Tab key stops at the toggle and passes the
+book by, as vanilla's does.
+
 There is **one predictable behavior**: click → show the recipe. Nothing is ever filled into the
 open screen unless the player asks for it, with the place button (see below) or a shift-click on an
 item.

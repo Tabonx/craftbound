@@ -53,7 +53,7 @@ final class PlaceControl
     PlaceControl()
     {
         button = new ImageButton(0, 0, BookGeometry.BUTTON_W, BookGeometry.BUTTON_H, SPRITES,
-                b -> placer.place(shown, Input.shiftDown()));
+                b -> placer.place(shown, Input.shiftDown()), PLACE);
         button.visible = false;
     }
 
@@ -90,7 +90,9 @@ final class PlaceControl
         if (!lines.equals(tooltip))
         {
             tooltip = lines;
-            button.setTooltip(Tooltip.create(CommonComponents.joinLines(lines)));
+            // The narrator says the button's name by itself.
+            button.setTooltip(Tooltip.create(CommonComponents.joinLines(lines), CommonComponents.joinLines(
+                    lines.stream().filter(line -> line != PLACE).toList())));
         }
     }
 

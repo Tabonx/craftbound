@@ -16,7 +16,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -38,7 +37,8 @@ public final class RecipeBookToggleButton extends ImageButton
 
     public RecipeBookToggleButton(int x, int y, Button.OnPress onPress)
     {
-        super(x, y, WIDTH, HEIGHT, RecipeBookComponent.RECIPE_BUTTON_SPRITES, onPress, CommonComponents.EMPTY);
+        super(x, y, WIDTH, HEIGHT, RecipeBookComponent.RECIPE_BUTTON_SPRITES, onPress,
+                Component.translatable("craftbound.recipebook.title"));
     }
 
     //? if >=1.21.11 {
@@ -82,13 +82,5 @@ public final class RecipeBookToggleButton extends ImageButton
         Minecraft.getInstance().getSoundManager()
                 .play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
         return true;
-    }
-
-    // A mouse click otherwise leaves the button focused, so it stays highlighted until focus moves
-    // elsewhere. Refuse focus so only a live hover highlights the toggle.
-    @Override
-    public void setFocused(boolean focused)
-    {
-        super.setFocused(false);
     }
 }

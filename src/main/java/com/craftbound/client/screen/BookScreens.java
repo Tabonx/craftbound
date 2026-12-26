@@ -96,8 +96,12 @@ public final class BookScreens
             ((ContainerScreenAccessor) screen).craftbound$setLeftPos((screen.width - BookHost.bounds(screen).width()) / 2);
             return null;
         }
+        boolean focused = screen.getFocused() == vanillaToggle;
         widgets.remove().accept(vanillaToggle);
-        return BookHost.attach(screen, widgets, sides, vanillaToggle);
+        BookHost attached = BookHost.attach(screen, widgets, sides, vanillaToggle);
+        if (focused)
+            attached.focusToggle();
+        return attached;
     }
 
     private static ImageButton findRecipeButton(BookHost.Widgets widgets)
@@ -123,6 +127,11 @@ public final class BookScreens
         ClientSession.screenClosed(screen);
         if (on(screen).isPresent())
             host = null;
+    }
+
+    static void focusToggle(Screen screen)
+    {
+        on(screen).ifPresent(BookHost::focusToggle);
     }
 
     private static Optional<BookHost> on(Screen screen)
