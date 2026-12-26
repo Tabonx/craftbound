@@ -58,8 +58,6 @@ final class BrowsePanel implements BookPanel
     private BookGeometry geometry = BookGeometry.anchored(BookGeometry.WIDTH, 0, BookGeometry.HEIGHT, false);
     private PendingTooltip tooltip = PendingTooltip.NONE;
     private Component craftableTooltip = MenuBinding.CRAFTABLE;
-    // Why the grid is empty, or null when the player's own search or filter is the reason.
-    Component hint = null;
 
     // `open` is told which item was clicked, and with which button.
     BrowsePanel(BookSession session, BookState state, CraftableTracker<Item> craftable, BookCatalog catalog,
@@ -147,7 +145,7 @@ final class BrowsePanel implements BookPanel
         BrowseQuery query = new BrowseQuery(state.tab, search.getValue(), filtering());
         state.entries = query.entries(catalog, item -> item.item().map(craftable::contains).orElse(false));
         state.pager.fill(state.entries.size(), query);
-        hint = state.entries.isEmpty() && JeiSession.running() ? emptyHint() : null;
+        state.hint = state.entries.isEmpty() && JeiSession.running() ? emptyHint() : null;
         variants.close();
     }
 
@@ -239,7 +237,7 @@ final class BrowsePanel implements BookPanel
                 tooltip = PendingTooltip.of(on ? craftableTooltip : TOOLTIP_ALL);
         }
 
-        if (hint != null)
+        if (state.hint != null)
             renderHint(graphics);
 
         GridPager pager = state.pager;
@@ -259,7 +257,7 @@ final class BrowsePanel implements BookPanel
     {
         Font font = Minecraft.getInstance().font;
         Rect body = geometry.body();
-        List<FormattedCharSequence> lines = font.split(hint, body.width() - 2 * HINT_MARGIN);
+        List<FormattedCharSequence> lines = font.split(state.hint, body.width() - 2 * HINT_MARGIN);
         int y = body.y() + (body.height() - lines.size() * font.lineHeight) / 2;
         for (FormattedCharSequence line : lines)
         {

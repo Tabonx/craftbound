@@ -6,6 +6,11 @@ expect page 1/1
 expect-not entry:*
 expect hint "Pick up items"
 screenshot empty
+click toggle
+click toggle
+expect hint "Pick up items"
+size 1000 600 2
+expect hint "Pick up items"
 click search
 type "planks"
 expect hint "Pick up items"

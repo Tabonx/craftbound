@@ -11,6 +11,8 @@ import com.craftbound.progression.UnlockKey;
 
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 
+import net.minecraft.network.chat.Component;
+
 // What the book shows on one screen: the ribbon, page and grid while browsing, the recipe it has
 // open, and the highlights still swelling.
 public final class BookState
@@ -26,6 +28,8 @@ public final class BookState
     final UnlockHighlights<UnlockKey> highlights = new UnlockHighlights<>();
     BrowseTab tab = BrowseTab.ALL;
     List<List<BookIngredient>> entries = List.of();
+    // Why there are no entries, or null when the player's own search or filter is the reason.
+    Component hint = null;
     int catalogRevision = -1;
     int unlocksVersion = -1;
     // The JEI run the open recipe was built in.
