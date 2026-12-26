@@ -1,0 +1,18 @@
+# A sequenced assembly waits for the machines of its steps, though JEI names no station for it.
+requires create
+/give @s minecraft:stone_slab 8
+/give @s minecraft:iron_nugget 8
+/give @s create:deployer
+open inventory
+clear
+click toggle
+click search
+type "train track"
+wait 40
+screenshot searched
+expect-not entry:create:track
+/give @s create:mechanical_press
+click entry:create:track
+expect tab recipe-sequence
+clear
+screenshot track

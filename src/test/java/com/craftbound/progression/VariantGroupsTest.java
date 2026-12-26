@@ -63,7 +63,7 @@ class VariantGroupsTest
 
     private static Named node(String name, UnlockKey output, String group)
     {
-        return new Named(name, new RecipeNode(CRAFTING, List.of(), Set.of(output), group));
+        return new Named(name, new RecipeNode(CRAFTING, List.of(), Set.of(output), group, Set.of()));
     }
 
     private static RecipeIndex index(Named... nodes)

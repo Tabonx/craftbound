@@ -3,12 +3,15 @@ package com.craftbound.client.integration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.craftbound.client.jei.TransferPlacer;
 import com.craftbound.client.placement.RecipePlacer;
 import com.craftbound.progression.InputSlot;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.neoforged.fml.ModList;
 
@@ -40,6 +43,11 @@ public final class Integrations
         return INSTALLED.requirements(recipe);
     }
 
+    public static Set<ResourceLocation> requiredStations(Object recipe)
+    {
+        return INSTALLED.stations(recipe);
+    }
+
     public static MenuBinding bind(AbstractContainerMenu menu)
     {
         return INSTALLED.binding(menu, new TransferPlacer(menu));
@@ -59,6 +67,12 @@ public final class Integrations
         for (BookIntegration integration : integrations)
             slots.addAll(integration.hiddenRequirements(recipe));
         return slots;
+    }
+
+    Set<ResourceLocation> stations(Object recipe)
+    {
+        return integrations.stream().flatMap(integration -> integration.requiredStations(recipe).stream())
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     MenuBinding binding(AbstractContainerMenu menu, RecipePlacer transfer)

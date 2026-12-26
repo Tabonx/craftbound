@@ -107,7 +107,8 @@ public final class RecipeIndexBuilder
         invisibleOutputs.addAll(invisible.keySet());
         List<InputSlot> inputs = new ArrayList<>(collector.inputSlots());
         inputs.addAll(Integrations.hiddenRequirements(recipe));
-        return new RecipeNode(categoryUid, List.copyOf(inputs), outputs.keySet(), groupOf(categoryUid, recipe));
+        return new RecipeNode(categoryUid, List.copyOf(inputs), outputs.keySet(), groupOf(categoryUid, recipe),
+                Integrations.requiredStations(recipe));
     }
 
     private static String groupOf(String categoryUid, Object recipe)

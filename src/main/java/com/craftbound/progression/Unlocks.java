@@ -17,11 +17,12 @@ public final class Unlocks
     public static boolean categoryUnlocked(ProgressionRules rules, String categoryUid,
             Set<ResourceLocation> catalysts, Set<ResourceLocation> obtained)
     {
-        if (!rules.enabled() || !rules.gateCategories())
-            return true;
-        if (rules.exemptCategories().contains(categoryUid) || catalysts.isEmpty())
-            return true;
-        return catalysts.stream().anyMatch(obtained::contains);
+        return !gated(rules, categoryUid) || catalysts.isEmpty() || catalysts.stream().anyMatch(obtained::contains);
+    }
+
+    private static boolean gated(ProgressionRules rules, String categoryUid)
+    {
+        return rules.enabled() && rules.gateCategories() && !rules.exemptCategories().contains(categoryUid);
     }
 
     public static boolean recipeUnlocked(ProgressionRules rules, RecipeIndex index, RecipeNode node,
@@ -30,6 +31,7 @@ public final class Unlocks
         if (!rules.enabled())
             return true;
         return categoryUnlocked(rules, node.categoryUid(), index.catalystsFor(node.categoryUid()), obtained)
+                && (!gated(rules, node.categoryUid()) || obtained.containsAll(node.stations()))
                 && inputsSatisfied(rules, node.inputSlots(), obtained, unlockedOutputs, index.producedKeys());
     }
 
@@ -131,11 +133,12 @@ public final class Unlocks
         return node.outputKeys().stream().anyMatch(key -> !unlockedOutputs.contains(key));
     }
 
-    // Everything that could conceivably flip this recipe: its category's machines and whatever its
-    // slots accept. Each is then tested for real, so entries that cannot help are dropped.
+    // Everything that could conceivably flip this recipe: its category's machines, its own and whatever
+    // its slots accept. Each is then tested for real, so entries that cannot help are dropped.
     private static Set<ResourceLocation> candidates(RecipeIndex index, RecipeNode node)
     {
         Set<ResourceLocation> candidates = new HashSet<>(index.catalystsFor(node.categoryUid()));
+        candidates.addAll(node.stations());
         node.inputSlots().forEach(slot -> candidates.addAll(slot.items()));
         return candidates;
     }
