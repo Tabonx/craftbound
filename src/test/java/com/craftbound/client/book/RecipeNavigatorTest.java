@@ -49,6 +49,17 @@ class RecipeNavigatorTest
     }
 
     @Test
+    void aReplacedRecipeStaysReplaced()
+    {
+        RecipeNavigator<String, String> navigator = opened(1);
+        navigator.replace(name -> "wide " + name);
+        navigator.step(1);
+        assertEquals("glass", navigator.current());
+        navigator.step(1);
+        assertEquals("wide charcoal", navigator.current());
+    }
+
+    @Test
     void groupsStayInRangeAndRecipesGoRound()
     {
         RecipeNavigator<String, String> navigator = opened(7);

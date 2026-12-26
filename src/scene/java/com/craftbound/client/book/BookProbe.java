@@ -134,18 +134,20 @@ public final class BookProbe
     private static void addRecipe(RecipeBookWidget book, List<Element> found)
     {
         found.add(Element.ofBook("back", book.geometry.back(), ""));
-        found.add(Element.ofBook("bookmark", book.geometry.bookmark(book.place.shown()), ""));
+        if (!book.recipe.outputs().isEmpty())
+            found.add(Element.ofBook("bookmark", book.geometry.bookmark(book.place.shown()), ""));
         addButton("place", book.place.button, (book.place.button.active ? "enabled: " : "disabled: ")
                 + CommonComponents.joinLines(book.place.tooltip).getString().replace("\n", ", "), found);
 
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
         RecipeViewport view = book.recipe.viewport(recipe);
-        Rect body = book.geometry.body();
-        found.add(new Element("recipe", drawn(view, recipe.getRectWithBorder()), "", Element.Owner.PAGE));
+        Rect page = book.geometry.page();
+        found.add(new Element("recipe", drawn(view, recipe.getRectWithBorder()), view.scale() < 1 ? "shrunk" : "",
+                Element.Owner.PAGE));
         Set<IRecipeSlotView> missing = book.place.missing(recipe);
         Set<IRecipeSlotDrawable> seen = new LinkedHashSet<>();
-        for (int y = body.y(); y < body.bottom(); y += SLOT_SEARCH_STEP)
-            for (int x = body.x(); x < body.right(); x += SLOT_SEARCH_STEP)
+        for (int y = page.y(); y < page.bottom(); y += SLOT_SEARCH_STEP)
+            for (int x = page.x(); x < page.right(); x += SLOT_SEARCH_STEP)
             {
                 int hitX = x;
                 int hitY = y;

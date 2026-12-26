@@ -7,6 +7,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 // Which recipe the book shows: the groups an item's recipes fall into, one of them chosen, and one
 // recipe of it. A group's recipes come either for the focused item or for the whole group, and are
@@ -103,6 +104,12 @@ public final class RecipeNavigator<G, R>
             built.set(index, recipe);
         }
         return recipe;
+    }
+
+    // Puts another in place of the recipe on show, and keeps it when it is come back to.
+    public void replace(UnaryOperator<R> change)
+    {
+        built.set(index, change.apply(current()));
     }
 
     public List<G> groups()

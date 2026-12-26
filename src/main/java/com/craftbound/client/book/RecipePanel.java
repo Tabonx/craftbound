@@ -139,7 +139,7 @@ final class RecipePanel implements BookPanel
     }
 
     // Empty for recipes that make nothing, such as fuel and info pages.
-    private List<BookIngredient> outputs()
+    List<BookIngredient> outputs()
     {
         return navigator.current().getRecipeSlotsView().getSlotViews(RecipeIngredientRole.OUTPUT).stream()
                 .map(IRecipeSlotView::getDisplayedIngredient)
