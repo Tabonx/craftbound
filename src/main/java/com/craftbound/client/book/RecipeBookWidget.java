@@ -332,7 +332,8 @@ public final class RecipeBookWidget extends LooseWidget
         if (!isMouseOverBook(mouseX, mouseY))
             return false;
         browse.closeVariants();
-        panel().step(wheel.turn(scrollY));
+        if (!panel().scroll(mouseX, mouseY, scrollX, scrollY))
+            panel().step(wheel.turn(scrollY));
         return true;
     }
 

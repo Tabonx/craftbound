@@ -18,6 +18,12 @@ interface BookPanel
 
     void step(int delta);
 
+    // The wheel over something on the panel that scrolls by itself. Anywhere else it turns the page.
+    default boolean scroll(double mouseX, double mouseY, double scrollX, double scrollY)
+    {
+        return false;
+    }
+
     void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick);
 
     PendingTooltip tooltip();

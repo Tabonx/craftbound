@@ -20,6 +20,7 @@
 ### Mouse and keyboard
 
 - Scrolling on a touchpad turns the pages one by one instead of racing through them.
+- The mouse wheel moves a text too long for its page, such as Applied Energistics 2's description of growing certus quartz, while the cursor is on it. Beside it, the wheel still turns the page.
 
 ### Bookmarks and progress
 

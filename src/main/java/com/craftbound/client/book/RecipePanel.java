@@ -128,6 +128,16 @@ final class RecipePanel implements BookPanel
         navigator.step(delta);
     }
 
+    // A recipe takes the wheel wherever it has a scroll box, even one with nothing to scroll, as in JEI.
+    @Override
+    public boolean scroll(double mouseX, double mouseY, double scrollX, double scrollY)
+    {
+        IRecipeLayoutDrawable<?> recipe = navigator.current();
+        RecipeViewport view = viewport(recipe);
+        return recipe.getInputHandler()
+                .handleMouseScrolled(view.localX(mouseX), view.localY(mouseY), scrollX, scrollY);
+    }
+
     // Empty for recipes that make nothing, such as fuel and info pages.
     private List<BookIngredient> outputs()
     {
