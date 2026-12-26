@@ -1,0 +1,15 @@
+# What the client kept on a server without Craftbound still counts once the server has it.
+server bare
+/give @s minecraft:oak_log
+open inventory
+clear
+click toggle
+expect entry:minecraft:oak_planks
+press escape
+/clear @s
+upgrade craftbound
+open inventory
+clear
+wait 40
+screenshot upgraded
+expect entry:minecraft:oak_planks

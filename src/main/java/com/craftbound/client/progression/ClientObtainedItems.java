@@ -17,12 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 
-// With Craftbound on the server this is the synced attachment. Without it nothing syncs, so the
-// client sweeps its own inventory on the server's cadence and stores the result per world.
+// What the server has recorded, joined with what the client stored for this world while the server had
+// no Craftbound: then nothing syncs, so the client sweeps its own inventory on the server's cadence.
 public final class ClientObtainedItems
 {
     private final Supplier<WorldScopedStore<Set<ResourceLocation>>> store;
-    private Set<ResourceLocation> synced = null;
+    // Null until the server has sent its set.
+    private Set<ResourceLocation> joined = null;
 
     public ClientObtainedItems(ClientStores stores)
     {
@@ -31,7 +32,8 @@ public final class ClientObtainedItems
 
     public void accept(Set<ResourceLocation> items)
     {
-        synced = Set.copyOf(items);
+        joined = new HashSet<>(tracked());
+        joined.addAll(items);
     }
 
     // Empty until the server has sent its set, or while there is no world.
@@ -39,7 +41,7 @@ public final class ClientObtainedItems
     {
         if (Minecraft.getInstance().player == null)
             return Optional.empty();
-        return ServerSupport.installed() ? Optional.ofNullable(synced) : Optional.of(tracked());
+        return ServerSupport.installed() ? Optional.ofNullable(joined) : Optional.of(tracked());
     }
 
     public void tick(LocalPlayer player)

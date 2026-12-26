@@ -28,6 +28,7 @@
 
 ### Bookmarks and progress
 
+- When a server adds Craftbound, its players keep the recipes they had already unlocked.
 - Bookmarks and remembered variants of a friend's LAN world or a Realm are no longer lost when it gets a new address, which happens nearly every time it opens. Without Craftbound on that server, the unlocked recipes stay as well. What was saved before the update comes along only if the world still opens at the same address.
 
 ## 0.1.9

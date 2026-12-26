@@ -20,8 +20,8 @@ import java.util.regex.Pattern;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 
-// A server in a process of its own with a fresh flat world. It takes commands over RCON, which needs
-// nothing of ours on it and answers once a command has run.
+// A server in a process of its own with a flat world, a fresh one or the one the last server left. It
+// takes commands over RCON, which needs nothing of ours on it and answers once a command has run.
 final class DedicatedServer
 {
     private static final Path FOLDER = Path.of(System.getProperty("craftbound.scenes.server"));
@@ -53,14 +53,14 @@ final class DedicatedServer
     private int errorsTaken = 0;
 
     // The kinds are the runs in build.gradle.
-    static DedicatedServer start(String kind, Path log)
+    static DedicatedServer start(String kind, Path log, boolean keepWorld)
     {
         Path script = FOLDER.resolveSibling("moddev").resolve("runSceneServer" + StringUtils.capitalize(kind) + ".sh");
         if (!Files.exists(script))
             throw new SceneFailure("there is no server '" + kind + "', only craftbound, bare and withoutJei");
         try
         {
-            return new DedicatedServer(script, log);
+            return new DedicatedServer(script, log, keepWorld);
         }
         catch (IOException e)
         {
@@ -68,13 +68,14 @@ final class DedicatedServer
         }
     }
 
-    private DedicatedServer(Path script, Path log) throws IOException
+    private DedicatedServer(Path script, Path log, boolean keepWorld) throws IOException
     {
         this.log = log;
         awaitFree(PORT);
         awaitFree(RCON_PORT);
         String password = UUID.randomUUID().toString();
-        FileUtils.deleteDirectory(FOLDER.toFile());
+        if (!keepWorld)
+            FileUtils.deleteDirectory(FOLDER.toFile());
         Files.createDirectories(FOLDER.resolve("config"));
         Files.writeString(FOLDER.resolve("config/neoforge-server.toml"), "advertiseDedicatedServerToLan = false");
         Files.writeString(FOLDER.resolve("eula.txt"), "eula=true");

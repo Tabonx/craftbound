@@ -59,9 +59,17 @@ final class ScenePlayer
     {
         leave();
         lan = asLan;
-        server = DedicatedServer.start(kind, folder.resolve("server.log"));
+        server = DedicatedServer.start(kind, folder.resolve("server.log"), false);
         GameThread.runLoading(() -> Stage.joinServer(world, DedicatedServer.address(), lan));
         arrive(FAST, NOON, NO_MOBS, MARK);
+    }
+
+    private void changeServer(String kind)
+    {
+        command("save-all flush");
+        leave();
+        server = DedicatedServer.start(kind, folder.resolve("server.log"), true);
+        rejoin();
     }
 
     private void arrive(String... commands)
@@ -199,6 +207,7 @@ final class ScenePlayer
         {
             case "requires" -> require(step);
             case "server" -> enterServer(step.argument(0), step.has("lan"));
+            case "upgrade" -> changeServer(step.argument(0));
             case "config" ->
             {
                 if (server != null)

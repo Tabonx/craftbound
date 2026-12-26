@@ -155,7 +155,8 @@ progression tint and progressive unlocking below.
 
 Craftbound is optional on the server. Without it nothing syncs, so `ClientObtainedItems` sweeps the
 inventory on the client at the same interval and stores the result per world in
-`config/craftbound-obtained.json`.
+`config/craftbound-obtained.json`. That file still counts once the server gets Craftbound, joined with
+what the server records, so its players keep what they had unlocked.
 
 Once the book carries the Bookbinder's Lens, the browse grid marks an item when obtaining it would
 unlock recipes the book still hides. The mark is the slot sprite: `craftbound:recipe_book/slot_*`,

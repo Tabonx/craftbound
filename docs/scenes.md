@@ -92,6 +92,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `stage <name>` | Plays the steps of that stage. |
 | `rejoin` | Leaves the world and enters it again. |
 | `server craftbound\|bare\|withoutJei [lan]` | Leaves the world and joins a fresh one on a dedicated server, with Craftbound on it, without it, or without JEI as well. With `lan` it is listed as a world a player opened to LAN, so `rejoin` finds it at another address. |
+| `upgrade craftbound\|bare\|withoutJei` | Stops the server and starts this kind on the same world, with the player back in it. |
 | `config <key> <value>` | Sets a value of Craftbound's config for this world, such as `enabled false`. |
 | `gamerule <name> <value>` | Sets a game rule by its name from 1.21.1, on every version. |
 | `use <x> <y> <z>` | Right-clicks a block and waits for its screen. `0 -60 2` is free and in reach. |
