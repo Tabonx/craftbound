@@ -111,6 +111,12 @@ public final class GridPlacer implements RecipePlacer
                 : Optional.empty();
     }
 
+    boolean isMadeUp(IRecipeLayoutDrawable<?> layout)
+    {
+        return isMenuCategory(layout.getRecipeCategory()) && layout.getRecipe() instanceof RecipeHolder<?> recipe
+                && Recipes.isMadeUp(recipe, Minecraft.getInstance().level);
+    }
+
     // The open menu's own category, so a furnace shows how copper is smelted rather than crafted
     // from nuggets. The first tab when the item has none there.
     @Override
