@@ -25,6 +25,12 @@ public final class Recipes
         return level.getRecipeManager().byKey(id);
     }
 
+    // Whether a mod made the recipe up on the client, to show it in JEI.
+    public static boolean isMadeUp(RecipeHolder<?> recipe, Level level)
+    {
+        return level.getRecipeManager().byKey(recipe.id()).isEmpty();
+    }
+
     public static List<ItemStack> results(Recipe<?> recipe, Level level)
     {
         return List.of(recipe.getResultItem(level.registryAccess()));

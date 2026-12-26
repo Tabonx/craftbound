@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import com.craftbound.client.placement.CraftableItems;
 import com.craftbound.client.placement.GridPlacer;
+import com.craftbound.client.placement.MadeUpRecipePlacer;
 import com.craftbound.client.placement.RecipePlacer;
 import com.craftbound.placement.RecipePlacement;
 
@@ -19,8 +20,9 @@ final class VanillaIntegration implements BookIntegration
     {
         return menu instanceof RecipeBookMenu recipeBook
                 && RecipePlacement.recipeTypeFor(recipeBook.getRecipeBookType()) != null
-                ? Optional.of(new MenuBinding(new GridPlacer(recipeBook), () -> CraftableItems.craftableIn(recipeBook),
-                        () -> CraftableItems.version(menu), filterName(recipeBook.getRecipeBookType())))
+                ? Optional.of(new MenuBinding(new MadeUpRecipePlacer(new GridPlacer(recipeBook), transfer),
+                        () -> CraftableItems.craftableIn(recipeBook), () -> CraftableItems.version(menu),
+                        filterName(recipeBook.getRecipeBookType())))
                 : Optional.empty();
     }
 

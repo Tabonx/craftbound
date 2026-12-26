@@ -1,0 +1,41 @@
+# JEI makes up recipes for what a special recipe does, and the server knows none of them by name.
+/give @s minecraft:arrow 16
+/give @s minecraft:lingering_potion[potion_contents={potion:"minecraft:swiftness"}] 2
+/give @s minecraft:shulker_box
+/give @s minecraft:red_dye
+/setblock 0 -60 2 minecraft:crafting_table
+use 0 -60 2
+clear
+click toggle
+click entry:minecraft:tipped_arrow
+click place
+expect slot:0 8 minecraft:tipped_arrow
+expect slot:5 minecraft:lingering_potion
+hover back
+screenshot arrows
+click back
+click entry:minecraft:red_shulker_box
+click place
+expect slot:0 minecraft:red_shulker_box
+press escape
+/clear @s
+/give @s minecraft:shield
+/give @s minecraft:white_banner
+/give @s minecraft:oak_planks
+/give @s minecraft:iron_ingot
+open inventory
+clear
+click search
+type "shield"
+click entry:minecraft:shield right
+click place
+expect slot:0 minecraft:shield
+hover back
+screenshot shield
+press escape
+/clear @s minecraft:white_banner
+open inventory
+click entry:minecraft:shield right
+expect place disabled Missing Items
+hover place
+screenshot missing

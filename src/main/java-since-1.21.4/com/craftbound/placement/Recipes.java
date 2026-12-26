@@ -36,6 +36,14 @@ public final class Recipes
         return level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id));
     }
 
+    // Whether a mod made the recipe up on the client, to show it in JEI. The level no longer holds the
+    // server's recipes, so the name tells: JEI asks for a leading slash, and used "jei." before that.
+    public static boolean isMadeUp(RecipeHolder<?> recipe, Level level)
+    {
+        String path = id(recipe).getPath();
+        return path.startsWith("/") || path.startsWith("jei.");
+    }
+
     public static List<ItemStack> results(Recipe<?> recipe, Level level)
     {
         ContextMap context = SlotDisplayContext.fromLevel(level);
