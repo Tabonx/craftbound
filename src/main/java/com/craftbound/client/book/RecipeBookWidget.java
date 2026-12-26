@@ -195,10 +195,10 @@ public final class RecipeBookWidget extends LooseWidget
     // nothing can be placed.
     private void open(BookIngredient item, int button)
     {
-        if (button == 1 || !Input.shiftDown() || !place.quickPlace(item))
-            showRecipes(item, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT);
-        else
+        if (button != 1 && Input.shiftDown() && place.quickPlace(item))
             placed.run();
+        else if (showRecipes(item, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT))
+            BookSounds.click();
     }
 
     @Override

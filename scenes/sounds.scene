@@ -1,0 +1,23 @@
+# Everything in the book that takes a click is heard to, as in vanilla's.
+/give @s minecraft:oak_log 4
+/give @s minecraft:birch_log 4
+/give @s minecraft:iron_ingot 4
+open inventory
+clear
+click toggle
+expect heard ui.button.click
+click entry:minecraft:oak_planks
+expect showing variants
+expect heard ui.button.click
+click variant:minecraft:oak_planks
+expect showing recipe
+expect heard ui.button.click
+click back
+expect heard ui.button.click
+click entry:minecraft:iron_block
+expect showing recipe
+expect heard ui.button.click
+click back
+click entry:minecraft:iron_block shift
+expect showing recipe
+expect heard ui.button.click
