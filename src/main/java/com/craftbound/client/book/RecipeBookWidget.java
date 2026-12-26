@@ -190,8 +190,8 @@ public final class RecipeBookWidget extends LooseWidget
         relayout();
     }
 
-    // Left-click an item: how it is made. Right-click: where it is used. Shift-left-click places it
-    // straight into the grid, or opens it like a plain click when nothing can be placed.
+    // Shift-left-click places the item straight into the grid, or opens it like a plain click when
+    // nothing can be placed.
     private void open(BookIngredient item, int button)
     {
         if (button == 1 || !Input.shiftDown() || !place.quickPlace(item))

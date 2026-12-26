@@ -18,6 +18,8 @@ type "stonecutter"
 click entry:minecraft:stonecutter right
 expect showing grid
 /give @s minecraft:stonecutter
+expect toast recipes unlocked
 click entry:minecraft:stonecutter right
 expect tab stonecutting
+clear
 screenshot stonecutter
