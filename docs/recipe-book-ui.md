@@ -307,7 +307,8 @@ state come from one walk. `client/progression/ProgressionCache` derives the unlo
 index and the obtained set, and recomputes when either changes, judged by reference and size first
 and by content only after one moved. Every change bumps its `version()`, and each reader, the open
 book and the toast tick, compares that against the last version it acted on, so neither can take a
-change away from the other. `client/jei` never asks progression directly: it takes a `RecipeGate`,
+change away from the other. The lens marks cost the most and are only worked out once something draws
+them. `client/jei` never asks progression directly: it takes a `RecipeGate`,
 which the cache implements.
 
 `client/session/ClientSession` holds everything the client keeps for one connection: the obtained and

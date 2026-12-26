@@ -37,6 +37,7 @@
 - With Just Enough Resources installed, a new player's book no longer starts out listing hundreds of items from mob drops, chests and world generation. An item you have held shows where it comes from.
 - Items a mod only describes on an information page, such as the wild crops of Farmer's Delight, now show in the book once you have held one.
 - The New Recipes Unlocked message no longer pops up for things the book does not list, such as a shield with a banner on Minecraft 1.21.4 and later or Mekanism's chemicals.
+- Picking up a new item in a large modpack makes the game stutter less, most of all before you bind a Bookbinder's Lens.
 
 ## 0.1.9
 

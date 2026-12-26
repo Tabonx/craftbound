@@ -43,7 +43,8 @@ public final class ProgressionCache implements RecipeGate
     // What recipe inputs are checked against: the unlocked outputs plus the variants held, so a held
     // water bottle satisfies the slots that ask for one without giving it an entry of its own.
     private Set<UnlockKey> available = Set.of();
-    private Set<ResourceLocation> unlockingItems = Set.of();
+    // Null until somebody asks after a change: costly to find, and unseen without the lens.
+    private Set<ResourceLocation> unlockingItems = null;
 
     private final Set<UnlockKey> newlyUnlocked = new LinkedHashSet<>();
     private boolean baselined = false;
@@ -112,7 +113,7 @@ public final class ProgressionCache implements RecipeGate
         unlockedRegistryKeys = unlockedOutputs.stream().map(UnlockKey::withoutSubtype).collect(Collectors.toSet());
         available = new HashSet<>(unlockedOutputs);
         available.addAll(heldVariants.value());
-        unlockingItems = Unlocks.unlockingItems(rules, index, obtained.value(), available);
+        unlockingItems = null;
     }
 
     // The first state with both sources in is what the player already had; announcing all of it
@@ -156,6 +157,8 @@ public final class ProgressionCache implements RecipeGate
 
     public boolean unlocksMore(ResourceLocation itemId)
     {
+        if (unlockingItems == null)
+            unlockingItems = Unlocks.unlockingItems(rules, index, obtained.value(), available);
         return unlockingItems.contains(itemId);
     }
 
