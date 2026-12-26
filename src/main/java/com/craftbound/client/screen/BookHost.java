@@ -22,6 +22,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -72,7 +73,7 @@ final class BookHost
         book.bind(Integrations.bind(screen.getMenu()));
         book.anchor(placement.bookRight(), placement.bookTop(), placement.bookHeight());
 
-        RecipeBookToggleButton toggle = new RecipeBookToggleButton(0, 0, b -> toggleBook(screen));
+        RecipeBookToggleButton toggle = new RecipeBookToggleButton(0, 0, b -> press(screen, b));
         switch (ToggleSpot.of(vanillaToggle != null, () -> insideFree(screen), overlay, open))
         {
             case VANILLA -> toggle.setPosition(vanillaToggle.getX(), vanillaToggle.getY());
@@ -103,6 +104,20 @@ final class BookHost
         int leftPos = RecipeBookLayout.leftPos(Minecraft.getInstance().getWindow().getGuiScaledWidth(), bounds.width(),
                 sides.gap(screen), sides.of(screen).right(), book.visible);
         return leftPos != bounds.x() || !place(bounds, screen, sides).equals(placement);
+    }
+
+    // Laying the screen out again puts another toggle in place of the one the Tab key reached.
+    private static void press(AbstractContainerScreen<?> screen, Button toggle)
+    {
+        boolean focused = toggle.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
+        toggleBook(screen);
+        if (focused)
+            BookScreens.focusToggle(screen);
+    }
+
+    void focusToggle()
+    {
+        screen.setFocused(toggle);
     }
 
     private static void toggleBook(AbstractContainerScreen<?> screen)
