@@ -9,14 +9,18 @@ import com.craftbound.client.compat.Input;
 import com.craftbound.client.integration.MenuBinding;
 import com.craftbound.client.jei.BookIngredient;
 import com.craftbound.client.jei.JeiSearch;
+import com.craftbound.client.jei.JeiSession;
+import com.craftbound.client.jei.VanillaRecipes;
 import com.craftbound.client.progression.Progression;
 import com.craftbound.progression.UnlockKey;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -34,6 +38,10 @@ final class BrowsePanel implements BookPanel
             ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled_highlighted");
     private static final Component TOOLTIP_ALL = Component.translatable("gui.recipebook.toggleRecipes.all");
     private static final Component TOOLTIP_VARIANTS = Component.translatable("gui.recipebook.moreRecipes");
+    private static final Component NOTHING_UNLOCKED = Component.translatable("craftbound.recipebook.empty");
+    private static final Component NO_RECIPES = Component.translatable("craftbound.recipebook.empty.server");
+    private static final int HINT_COLOR = 0xFFAAAAAA;
+    private static final int HINT_MARGIN = 6;
     // How long an entry with variants shows each one, vanilla's own pace.
     private static final int VARIANT_TICKS = 30;
     private static final int ITEM_INSET = 4;
@@ -137,7 +145,15 @@ final class BrowsePanel implements BookPanel
         BrowseQuery query = new BrowseQuery(state.tab, search.getValue(), filtering());
         state.entries = query.entries(catalog, item -> item.item().map(craftable::contains).orElse(false));
         state.pager.fill(state.entries.size(), query);
+        state.hint = state.entries.isEmpty() && JeiSession.running() ? emptyHint() : null;
         variants.close();
+    }
+
+    private Component emptyHint()
+    {
+        if (VanillaRecipes.all().isEmpty())
+            return NO_RECIPES;
+        return catalog.producible().stream().noneMatch(catalog::unlocked) ? NOTHING_UNLOCKED : null;
     }
 
     boolean filtering()
@@ -221,6 +237,9 @@ final class BrowsePanel implements BookPanel
                 tooltip = PendingTooltip.of(on ? craftableTooltip : TOOLTIP_ALL);
         }
 
+        if (state.hint != null)
+            renderHint(graphics);
+
         GridPager pager = state.pager;
         for (int i = 0; i < pager.shown(); i++)
             renderCell(graphics, state.entries.get(pager.first() + i),
@@ -231,6 +250,19 @@ final class BrowsePanel implements BookPanel
         {
             List<BookIngredient> entry = state.entries.get(pager.first() + hovered);
             tooltip = itemTooltip(shown(entry), entry.size() > 1);
+        }
+    }
+
+    private void renderHint(GuiGraphics graphics)
+    {
+        Font font = Minecraft.getInstance().font;
+        Rect body = geometry.body();
+        List<FormattedCharSequence> lines = font.split(state.hint, body.width() - 2 * HINT_MARGIN);
+        int y = body.y() + (body.height() - lines.size() * font.lineHeight) / 2;
+        for (FormattedCharSequence line : lines)
+        {
+            graphics.drawString(font, line, body.x() + (body.width() - font.width(line)) / 2, y, HINT_COLOR, true);
+            y += font.lineHeight;
         }
     }
 

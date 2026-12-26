@@ -161,6 +161,9 @@ in hand means no mixing tab and no mixing recipes anywhere.
 
 - **Locked means hidden**, not greyed. Locked items are absent from the browse grid and from search;
   locked recipes are absent from an item's rail, and a category with nothing left drops off entirely.
+- **An empty book says why.** Until something is unlocked, the grid tells the player to pick up items.
+  When JEI has no recipe of the game at all, the server did not send any, and the grid says that JEI
+  is missing there. A search, a filter or a tab that finds nothing stays blank, as in vanilla.
 - **Unlock state is derived, never stored.** The obtained set only ever grows, so anything unlocked
   stays unlocked without a second thing to persist and keep in sync. Everything is computed
   client-side from the obtained set, which the server sends whenever it grows.

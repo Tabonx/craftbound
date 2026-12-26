@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.10
+
+### Explanations in the game
+
+- A new player's empty book now says how to fill it: pick up items to discover the recipes they are used in.
+- On a server that sends no recipes because it lacks JEI, which happens on Minecraft 1.21.4 to 1.21.10, the empty book now says so.
+
 ## 0.1.9
 
 The book follows your progress again with current JEI versions, searches the way JEI does, and gets a lighter recipe page. It also opens beside more modded screens and no longer crashes with several mods.

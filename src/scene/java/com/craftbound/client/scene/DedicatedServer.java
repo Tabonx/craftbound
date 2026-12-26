@@ -57,7 +57,7 @@ final class DedicatedServer
     {
         Path script = FOLDER.resolveSibling("moddev").resolve("runSceneServer" + StringUtils.capitalize(kind) + ".sh");
         if (!Files.exists(script))
-            throw new SceneFailure("there is no server '" + kind + "', only craftbound and bare");
+            throw new SceneFailure("there is no server '" + kind + "', only craftbound, bare and withoutJei");
         try
         {
             return new DedicatedServer(script, log);

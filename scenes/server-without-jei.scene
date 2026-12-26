@@ -1,0 +1,10 @@
+# From 1.21.2 servers keep their recipes to themselves unless JEI is on them, and the book says so.
+# From 1.21.11 JEI falls back to the game's own recipes, so the book is not empty there.
+requires minecraft [1.21.4,1.21.10]
+server withoutJei
+/give @s minecraft:oak_log
+clear
+open inventory
+click toggle
+expect hint "JEI"
+screenshot empty
