@@ -82,7 +82,7 @@ stop_if_broken() {
 play() {
     local names scene failed=0 unplayed=()
     names=$(IFS=,; echo "$*")
-    rm -f "$game_log" "$output/finished"
+    rm -f "$game_log" "$output/finished" "$output/passed"
     ./gradlew ":$version:runScenes" ${names:+"-Pscenes=$names"} "${flags[@]}" &
     gradle=$!
     stop_together $gradle
@@ -90,7 +90,7 @@ play() {
         stop_if_broken $gradle
         sleep 0.3
     done
-    wait $gradle || failed=1
+    wait $gradle && [[ -f $output/passed ]] || failed=1
     for scene in ${@:-$scenes}; do
         grep -qsxF "$scene" "$output/finished" || unplayed+=("$scene")
     done

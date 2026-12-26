@@ -219,6 +219,7 @@ neoForge {
             loadedMods = [mods."${mod_id}WithScenes"]
             gameDirectory = sceneGame
             loggingConfigFile = rootProject.file('src/scene/log4j2.xml')
+            systemProperty 'java.util.logging.config.file', rootProject.file('src/scene/logging.properties').path
             systemProperty 'craftbound.scenes', project.findProperty('scenes') ?: ''
             systemProperty 'craftbound.scenes.live', project.hasProperty('liveScenes').toString()
             systemProperty 'craftbound.scenes.mods', project.hasProperty('sceneMods').toString()
