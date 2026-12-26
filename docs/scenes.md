@@ -20,6 +20,10 @@ Where `build-slot` is installed, every game waits for a slot of its own, so agen
 down. Two runs on the same version in one checkout wait for each other. Do not put `build-slot` in front of
 the script: it would hold the slot while it waits, and the games of `-v all` would take turns in it.
 
+`-r <host>` plays on another Mac that `ssh <host>` reaches, `scripts/scenes -r <host> -v all run`. It takes your
+uncommitted changes along, and the pictures and the log end up in the same places here. That Mac needs what
+building the mod needs, Git and Java. `start`, `do` and `stop` work only on your own.
+
 ## Comparing
 
 `compare` plays the scenes on the commit your branch left main at and on your working tree, and saves
