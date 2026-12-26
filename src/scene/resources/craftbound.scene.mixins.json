@@ -6,6 +6,7 @@
   "client": [
     "BackgroundAppMixin",
     "FastTicksMixin",
+    "HeardSoundsMixin",
     "HeldKeysMixin",
     "HiddenWindowMixin",
     "StillCaretMixin",

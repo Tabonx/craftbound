@@ -21,10 +21,7 @@ public final class SceneEvents
         TooltipProbe.frameDrawn();
         GameThread.frameDrawn();
         if (!started)
-        {
-            SoundProbe.listen();
             new SceneRunner().start();
-        }
         started = true;
     }
 

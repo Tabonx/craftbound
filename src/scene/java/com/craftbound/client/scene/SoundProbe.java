@@ -4,17 +4,16 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
 
-// Hears what the game plays, though scenes are muted.
-final class SoundProbe
+// Hears what the game would play, though scenes are muted.
+public final class SoundProbe
 {
     private static final Set<String> HEARD = new LinkedHashSet<>();
 
-    static void listen()
+    public static void hear(SoundInstance sound)
     {
-        Minecraft.getInstance().getSoundManager()
-                .addListener((sound, events, range) -> HEARD.add(sound.getLocation().getPath()));
+        HEARD.add(sound.getLocation().getPath());
     }
 
     static void forget()
