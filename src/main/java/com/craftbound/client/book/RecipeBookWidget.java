@@ -57,6 +57,7 @@ public final class RecipeBookWidget extends LooseWidget
     private AbstractWidget carried = null;
     // The key that focused the search also types its letter, which does not belong in it.
     private boolean skipsLetter = false;
+    private final WheelSteps wheel = new WheelSteps();
 
     // `placed` runs once a recipe went into the screen.
     public RecipeBookWidget(BookSession session, BookState state, BookCatalog catalog, Runnable placed)
@@ -152,7 +153,17 @@ public final class RecipeBookWidget extends LooseWidget
         closeStaleRecipe();
         browse.refresh();
         place.show(state.recipes.isOpen() ? state.recipes.current() : null);
-        backButton.visible = forwardButton.visible = panel().pages() > 1;
+        placePager();
+    }
+
+    // The arrows stand where vanilla's do, and further apart where the last page's label needs it.
+    private void placePager()
+    {
+        int pages = panel().pages();
+        backButton.visible = forwardButton.visible = pages > 1;
+        int spread = BookGeometry.pagerSpread(Minecraft.getInstance().font.width(pages + "/" + pages));
+        backButton.setX(geometry.backArrow().x() - spread);
+        forwardButton.setX(geometry.forwardArrow().x() + spread);
     }
 
     // A recipe built in a JEI run that has since ended is not shown or ticked on.
@@ -194,10 +205,10 @@ public final class RecipeBookWidget extends LooseWidget
     // nothing can be placed.
     private void open(BookIngredient item, int button)
     {
-        if (button == 1 || !Input.shiftDown() || !place.quickPlace(item))
-            showRecipes(item, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT);
-        else
+        if (button != 1 && Input.shiftDown() && place.quickPlace(item))
             placed.run();
+        else if (showRecipes(item, button == 1 ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT))
+            BookSounds.click();
     }
 
     @Override
@@ -289,9 +300,8 @@ public final class RecipeBookWidget extends LooseWidget
         }
 
         BookPanel panel = panel();
-        if (railClicked(panel, mouseX, mouseY, button))
-            return true;
-        if (Input.click(backButton, mouseX, mouseY, button) || Input.click(forwardButton, mouseX, mouseY, button))
+        if (railClicked(panel, mouseX, mouseY, button)
+                || Input.click(backButton, mouseX, mouseY, button) || Input.click(forwardButton, mouseX, mouseY, button))
         {
             blurSearch();
             return true;
@@ -322,17 +332,17 @@ public final class RecipeBookWidget extends LooseWidget
     {
         if (!visible)
             return false;
-        int step = (int) -Math.signum(scrollY);
         BookRail rail = panel().rail();
         if (rail.isOver(mouseX, mouseY))
         {
-            rail.scroll(step);
+            rail.scroll(wheel.turn(scrollY));
             return true;
         }
         if (!isMouseOverBook(mouseX, mouseY))
             return false;
         browse.closeVariants();
-        panel().step(step);
+        if (!panel().scroll(mouseX, mouseY, scrollX, scrollY))
+            panel().step(wheel.turn(scrollY));
         return true;
     }
 

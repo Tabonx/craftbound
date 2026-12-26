@@ -21,6 +21,7 @@ import mezz.jei.api.gui.inputs.RecipeSlotUnderMouse;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
 
@@ -140,6 +141,7 @@ public final class BookProbe
         IRecipeLayoutDrawable<?> recipe = book.state.recipes.current();
         RecipeViewport view = book.recipe.viewport(recipe);
         Rect body = book.geometry.body();
+        found.add(new Element("recipe", drawn(view, recipe.getRectWithBorder()), "", Element.Owner.PAGE));
         Set<IRecipeSlotView> missing = book.place.missing(recipe);
         Set<IRecipeSlotDrawable> seen = new LinkedHashSet<>();
         for (int y = body.y(); y < body.bottom(); y += SLOT_SEARCH_STEP)
@@ -153,6 +155,12 @@ public final class BookProbe
                         .ifPresent(slot -> found.add(slot(seen.size(), slot, missing.contains(slot),
                                 new Rect(hitX, hitY, 1, 1))));
             }
+    }
+
+    private static Rect drawn(RecipeViewport view, Rect2i bounds)
+    {
+        return new Rect(view.originX(), view.originY(), Math.round(bounds.getWidth() * view.scale()),
+                Math.round(bounds.getHeight() * view.scale()));
     }
 
     private static Element slot(int number, IRecipeSlotDrawable slot, boolean missing, Rect hit)

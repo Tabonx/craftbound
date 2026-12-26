@@ -64,6 +64,9 @@ in it, so a machine that is no ingredient itself still shows its recipes. The re
 come first, ranked like any others. The rest may be a whole category of thousands, so it keeps JEI's
 order and each recipe is laid out only once shown.
 
+The wheel turns the page, one per notch, however small the parts a touchpad sends it in. Over a part of
+a recipe that takes the wheel itself, such as JEI's scroll box for a long text, it goes there instead.
+
 There is **one predictable behavior**: click → show the recipe. Nothing is ever filled into the
 open screen unless the player asks for it, with the place button (see below) or a shift-click on an
 item.

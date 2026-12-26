@@ -374,8 +374,11 @@ final class BrowsePanel implements BookPanel
             return false;
         List<BookIngredient> entry = state.entries.get(state.pager.first() + index);
         if (entry.size() > 1)
+        {
+            BookSounds.click();
             variants.open(entry, geometry.gridX() + GridPager.cellX(index), geometry.gridY() + GridPager.cellY(index),
                     geometry.x() + BookGeometry.WIDTH / 2, geometry.y() + 13 + geometry.height() / 2);
+        }
         else
             open.accept(entry.get(0), button);
         return true;

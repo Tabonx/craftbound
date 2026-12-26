@@ -1,0 +1,18 @@
+# A touchpad turns the wheel by parts of a notch. A page takes a whole one, and turning back starts over.
+config enabled false
+open inventory
+clear
+click toggle
+scroll book down 0.4
+scroll book down 0.4
+expect on page 1
+screenshot part-of-a-notch
+scroll book down 0.4
+expect on page 2
+scroll book down 0.6
+scroll book up 0.6
+expect on page 2
+scroll book up 0.6
+expect on page 1
+scroll book down 3
+expect on page 2

@@ -1,0 +1,17 @@
+# The wheel moves a text too long for the page while the cursor is on it, and turns the page beside it.
+config enabled false
+open inventory
+clear
+click toggle
+click search
+type "sponge"
+click entry:minecraft:sponge
+click tab:information
+expect page 1/2
+hover recipe
+screenshot start
+scroll recipe down 5
+expect page 1/2
+screenshot scrolled
+scroll back down
+expect page 2/2

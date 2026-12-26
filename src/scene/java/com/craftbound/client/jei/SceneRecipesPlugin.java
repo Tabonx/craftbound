@@ -6,8 +6,11 @@ import com.craftbound.Craftbound;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
@@ -20,9 +23,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-// No recipe of the game or of Create has a slot that is blank in turns, as JEI lets any plugin make.
+// What JEI lets any plugin make and no recipe of the game or of Create has: a slot that is blank in turns,
+// a tooltip between the slots, and a text too long for the page.
 @JeiPlugin
-public final class BlankAlternativePlugin implements IModPlugin
+public final class SceneRecipesPlugin implements IModPlugin
 {
     private record Blank() {}
 
@@ -31,7 +35,7 @@ public final class BlankAlternativePlugin implements IModPlugin
     @Override
     public ResourceLocation getPluginUid()
     {
-        return ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "blank_alternative");
+        return ResourceLocation.fromNamespaceAndPath(Craftbound.MODID, "scene_recipes");
     }
 
     @Override
@@ -45,6 +49,9 @@ public final class BlankAlternativePlugin implements IModPlugin
     public void registerRecipes(IRecipeRegistration registration)
     {
         registration.addRecipes(TYPE, List.of(new Blank()));
+        for (String page : List.of("first", "second"))
+            registration.addIngredientInfo(new ItemStack(Items.SPONGE), VanillaTypes.ITEM_STACK,
+                    Component.literal(("This is the " + page + " page about sponges. ").repeat(20)));
     }
 
     private static final class Category extends AbstractRecipeCategory<Blank>
@@ -52,6 +59,13 @@ public final class BlankAlternativePlugin implements IModPlugin
         Category(IDrawable icon)
         {
             super(TYPE, Component.literal("Blank Alternative"), icon, 54, 18);
+        }
+
+        @Override
+        public void getTooltip(ITooltipBuilder tooltip, Blank recipe, IRecipeSlotsView slots, double mouseX,
+                double mouseY)
+        {
+            tooltip.add(Component.literal("Between the slots"));
         }
 
         @Override

@@ -87,6 +87,18 @@ record SceneStep(int line, String source, String verb, List<String> arguments)
         }
     }
 
+    double decimal(int index)
+    {
+        try
+        {
+            return Double.parseDouble(argument(index));
+        }
+        catch (NumberFormatException e)
+        {
+            throw new SceneFailure("'" + argument(index) + "' is not a number");
+        }
+    }
+
     boolean has(String word)
     {
         return arguments.contains(word);
