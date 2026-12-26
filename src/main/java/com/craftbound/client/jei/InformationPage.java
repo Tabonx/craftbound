@@ -25,8 +25,9 @@ import net.minecraft.util.FormattedCharSequence;
 // the book would have to shrink, letters and all.
 public final class InformationPage extends AbstractRecipeCategory<IJeiIngredientInfoRecipe>
 {
-    // Right of the slot.
-    private static final int TEXT_X = 22;
+    // In the book's header, where other recipes have their place button, so the text has the whole page.
+    private static final int SLOT_Y = -18;
+    private static final int SLOT_SIZE = 16;
     private static final int TEXT_COLOR = 0xFF404040;
 
     private final IFocusGroup focuses;
@@ -61,7 +62,7 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, IJeiIngredientInfoRecipe recipe, IFocusGroup focuses)
     {
-        builder.addInputSlot(1, 1).setStandardSlotBackground().addTypedIngredients(recipe.getIngredients());
+        builder.addInputSlot(getWidth() - SLOT_SIZE - 1, SLOT_Y).setStandardSlotBackground().addTypedIngredients(recipe.getIngredients());
         builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addTypedIngredients(recipe.getIngredients());
     }
 
@@ -69,13 +70,12 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, IJeiIngredientInfoRecipe recipe, IFocusGroup focuses)
     {
-        int width = getWidth() - TEXT_X;
-        Text text = Text.wrapped(recipe.getDescription(), width);
+        Text text = Text.wrapped(recipe.getDescription(), getWidth());
         fitting = text.getHeight() <= getHeight() ? text : null;
         if (fitting != null)
             return;
         int wholeLines = getHeight() - getHeight() % Minecraft.getInstance().font.lineHeight;
-        var box = builder.addScrollBoxWidget(width, wholeLines, TEXT_X, 0);
+        var box = builder.addScrollBoxWidget(getWidth(), wholeLines, 0, 0);
         box.setContents(Text.wrapped(recipe.getDescription(), box.getContentAreaWidth()));
     }
 
@@ -84,7 +84,7 @@ public final class InformationPage extends AbstractRecipeCategory<IJeiIngredient
             double mouseY)
     {
         if (fitting != null)
-            fitting.draw(graphics, TEXT_X, 0);
+            fitting.draw(graphics, 0, 0);
     }
 
     private record Text(Font font, List<FormattedCharSequence> lines, int getWidth) implements IDrawable

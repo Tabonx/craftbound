@@ -9,6 +9,8 @@ click entry:minecraft:sponge
 click tab:information
 expect page 1/2
 expect-not recipe shrunk
+hover ingredient:1
+expect tooltip "Sponge"
 hover recipe
 screenshot start
 scroll recipe down 5

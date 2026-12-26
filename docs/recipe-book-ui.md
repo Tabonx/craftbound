@@ -35,7 +35,8 @@ split.
   multi-step recipes (e.g. Create sequenced assembly) would otherwise scale down to be unreadable.
   The right edge stays anchored beside the inventory; growth is clamped so the left edge and the
   protruding tab rail stay on-screen. A recipe still wider than the clamped width scales down.
-  JEI's information pages are only text, so `InformationPage` lays them out for the page's size instead.
+  JEI's information pages are only text, so `InformationPage` lays them out for the page's size instead,
+  with the item in the header where other recipes have their place button.
 
 ### Two states in one column
 The book is a single vanilla-width column with two swappable states:
