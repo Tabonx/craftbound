@@ -210,6 +210,12 @@ is: another thing you must have obtained. `Unlocks` stays free of any Create kno
 builder asks `client/integration/Integrations` for each recipe's hidden requirements, and Create's answer comes
 from `client/create/CreateIntegration`.
 
+### Machines a category does not name
+Create's sequenced assembly names no workstation, so its category would never be gated. The
+integration names the machines of each recipe's steps instead, and all of them must be held: train
+tracks wait for the Deployer and the Mechanical Press. `gateCategories` and `exemptCategories` apply to
+them as to any workstation.
+
 ### Companion catalysts
 Create lists the block a machine works on as a catalyst beside the machine: a basin under the mixer
 and press, a depot and a belt under the deployer. Catalysts are alternatives, so a basin alone would

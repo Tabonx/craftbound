@@ -22,6 +22,7 @@ class UnlocksTest
     private static final String MIXING = "create:mixing";
     private static final String AUTOMATIC = "create:automatic_shaped";
 
+    private static final String ASSEMBLY = "create:sequenced_assembly";
     private static final ProgressionRules STRICT =
             new ProgressionRules(true, UnlockRule.ALL_INPUTS, true, Set.of(CRAFTING));
     private static final ProgressionRules LOOSE =
@@ -361,9 +362,9 @@ class UnlocksTest
         RecipeIndex index = RecipeIndex.of(
                 Map.of(CRAFTING, Map.of(
                         "oak", new RecipeNode(CRAFTING, List.of(items("minecraft:oak_boat"), items("minecraft:chest")),
-                                Set.of(key("item|minecraft:oak_chest_boat")), "chest_boat"),
+                                Set.of(key("item|minecraft:oak_chest_boat")), "chest_boat", Set.of()),
                         "birch", new RecipeNode(CRAFTING, List.of(items("minecraft:birch_boat"), items("minecraft:chest")),
-                                Set.of(key("item|minecraft:birch_chest_boat")), "chest_boat"))),
+                                Set.of(key("item|minecraft:birch_chest_boat")), "chest_boat", Set.of()))),
                 Map.of());
 
         Set<ResourceLocation> hasChest = obtained("minecraft:chest");
@@ -416,6 +417,51 @@ class UnlocksTest
 
         assertTrue(index.lists(key("item|minecraft:stick")));
         assertFalse(index.lists(key("item|minecraft:oak_log")));
+    }
+
+    @Test
+    void aRecipeWithItsOwnStationsNeedsEveryOne()
+    {
+        assertFalse(assembled(STRICT, "minecraft:stone_slab"));
+        assertFalse(assembled(STRICT, "minecraft:stone_slab", "create:deployer"));
+        assertFalse(assembled(STRICT, "create:deployer", "create:mechanical_press"));
+        assertTrue(assembled(STRICT, "minecraft:stone_slab", "create:deployer", "create:mechanical_press"));
+    }
+
+    @Test
+    void anyInputStillNeedsTheStations()
+    {
+        assertFalse(assembled(LOOSE, "minecraft:stone_slab"));
+        assertFalse(assembled(LOOSE, "create:deployer", "create:mechanical_press"));
+        assertTrue(assembled(LOOSE, "minecraft:stone_slab", "create:deployer", "create:mechanical_press"));
+    }
+
+    @Test
+    void aPackThatDoesNotGateTheCategoryDoesNotGateItsStations()
+    {
+        assertTrue(assembled(new ProgressionRules(true, UnlockRule.ALL_INPUTS, false, Set.of()),
+                "minecraft:stone_slab"));
+        assertTrue(assembled(new ProgressionRules(true, UnlockRule.ALL_INPUTS, true, Set.of(ASSEMBLY)),
+                "minecraft:stone_slab"));
+    }
+
+    @Test
+    void theLastMissingStationIsMarked()
+    {
+        assertEquals(obtained("create:mechanical_press"), Unlocks.unlockingItems(STRICT, assembly(),
+                obtained("minecraft:stone_slab", "create:deployer"), Set.of()));
+    }
+
+    private static boolean assembled(ProgressionRules rules, String... held)
+    {
+        return !Unlocks.unlockedOutputs(rules, assembly(), obtained(held)).isEmpty();
+    }
+
+    private static RecipeIndex assembly()
+    {
+        return RecipeIndex.of(Map.of(ASSEMBLY, Map.of("track", new RecipeNode(ASSEMBLY,
+                List.of(items("minecraft:stone_slab")), Set.of(key("item|create:track")), "",
+                obtained("create:deployer", "create:mechanical_press")))), Map.of());
     }
 
     // A mob's drops: nothing goes in, and there is no station to do it at.

@@ -42,6 +42,7 @@
 - Items a mod only describes on an information page, such as the wild crops of Farmer's Delight, now show in the book once you have held one.
 - The New Recipes Unlocked message no longer pops up for things the book does not list, such as a shield with a banner on Minecraft 1.21.4 and later or Mekanism's chemicals.
 - Picking up a new item in a large modpack makes the game stutter less, most of all before you bind a Bookbinder's Lens.
+- Items made by Create's Sequenced Assembly, such as train tracks and precision mechanisms, now unlock only once you have held every machine the sequence needs. Before, the ingredients alone were enough.
 
 ## 0.1.9
 

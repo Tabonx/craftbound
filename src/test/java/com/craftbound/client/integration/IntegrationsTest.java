@@ -37,6 +37,17 @@ class IntegrationsTest
     }
 
     @Test
+    void everyIntegrationAddsItsStations()
+    {
+        ResourceLocation press = ResourceLocation.parse("a:press");
+        ResourceLocation deployer = ResourceLocation.parse("b:deployer");
+        integrations.add(guard("A"), guard -> needing(press));
+        integrations.add(guard("B"), guard -> needing(deployer));
+
+        assertEquals(Set.of(press, deployer), integrations.stations("recipe"));
+    }
+
+    @Test
     void oneModThatNoLongerFitsLeavesTheOthersRunning()
     {
         IntegrationGuard broken = guard("A");
@@ -110,6 +121,18 @@ class IntegrationsTest
             public Optional<MenuBinding> bind(AbstractContainerMenu menu, RecipePlacer transfer)
             {
                 return Optional.of(binding);
+            }
+        };
+    }
+
+    private static BookIntegration needing(ResourceLocation station)
+    {
+        return new BookIntegration()
+        {
+            @Override
+            public Set<ResourceLocation> requiredStations(Object recipe)
+            {
+                return Set.of(station);
             }
         };
     }
