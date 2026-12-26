@@ -20,6 +20,7 @@
 ### Recipes and pages
 
 - Tooltips that a recipe shows between its slots, such as the whole of a shortened text, appear at the cursor again on Minecraft 1.21.8 and newer.
+- The page arrows no longer cover a page number of three or more digits.
 
 ### Mouse and keyboard
 

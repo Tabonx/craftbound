@@ -153,7 +153,17 @@ public final class RecipeBookWidget extends LooseWidget
         closeStaleRecipe();
         browse.refresh();
         place.show(state.recipes.isOpen() ? state.recipes.current() : null);
-        backButton.visible = forwardButton.visible = panel().pages() > 1;
+        placePager();
+    }
+
+    // The arrows stand where vanilla's do, and further apart where the last page's label needs it.
+    private void placePager()
+    {
+        int pages = panel().pages();
+        backButton.visible = forwardButton.visible = pages > 1;
+        int spread = BookGeometry.pagerSpread(Minecraft.getInstance().font.width(pages + "/" + pages));
+        backButton.setX(geometry.backArrow().x() - spread);
+        forwardButton.setX(geometry.forwardArrow().x() + spread);
     }
 
     // A recipe built in a JEI run that has since ended is not shown or ticked on.

@@ -47,6 +47,14 @@ class BookGeometryTest
     }
 
     @Test
+    void onlyALabelTooWideForTheArrowsMovesThem()
+    {
+        assertEquals(0, BookGeometry.pagerSpread(30));
+        assertEquals(2, BookGeometry.pagerSpread(42));
+        assertEquals(8, BookGeometry.pagerSpread(54));
+    }
+
+    @Test
     void titleEndsBeforeTheButtonsOnShow()
     {
         BookGeometry page = new BookGeometry(0, 0, 200, BookGeometry.HEIGHT);

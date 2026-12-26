@@ -25,6 +25,7 @@ public record BookGeometry(int x, int y, int width, int height)
     static final int ARROW_H = 17;
     private static final int FORWARD_X = 93;
     private static final int BACKWARD_X = 38;
+    private static final int PAGER_ROOM = FORWARD_X - BACKWARD_X - ARROW_W - 5;
     private static final int ARROW_Y = 137;
     static final int BACK_X = 8;
     private static final int BACK_Y = SEARCH_Y - 2;
@@ -110,6 +111,12 @@ public record BookGeometry(int x, int y, int width, int height)
     public Rect forwardArrow()
     {
         return new Rect(x + width / 2 + FORWARD_X - WIDTH / 2, pagerY(), ARROW_W, ARROW_H);
+    }
+
+    // How far each arrow gives way to a label too wide to fit between them.
+    static int pagerSpread(int labelWidth)
+    {
+        return Math.max(0, (labelWidth - PAGER_ROOM) / 2);
     }
 
     public Rect body()
