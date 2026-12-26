@@ -322,6 +322,7 @@ stonecutter.replacements.string {
     replace 'net.minecraft.world.level.GameRules', 'net.minecraft.world.level.gamerules.GameRules'
     // A registry key's own accessor, renamed with the type it returns.
     replace '.id().location()', '.id().identifier()'
+    replace 'sound.getLocation()', 'sound.getIdentifier()'
     // Game rules became typed values read with one getter.
     replace '.getBoolean(GameRules.RULE_KEEPINVENTORY)', '.get(GameRules.KEEP_INVENTORY)'
     replace '.getBoolean(GameRules.RULE_LIMITED_CRAFTING)', '.get(GameRules.LIMITED_CRAFTING)'

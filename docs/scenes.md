@@ -34,7 +34,7 @@ the `Still...Mixin` ones.
 ## What is checked by itself
 
 - Every screenshot first checks the layout: the book is inside the window, no two parts of it overlap
-  and none covers a slot, a button or a side tab of the screen.
+  and none covers a slot, a button or a side tab of the screen. A tooltip is at the cursor.
 - A tour fails when a screen looks different the first time it is opened, before the book has learned what
   that screen draws beside itself.
 - An error in the log that involves Craftbound fails the step it came from. This catches an integration
@@ -98,7 +98,7 @@ One per line. `#` starts a comment, quotes hold words together.
 | `use <entity type>` | Right-clicks the nearest such entity, `use minecraft:villager`. |
 | `click <element> [right] [shift]` | Clicks an element. `here` clicks where the cursor is, in the world too. `button:respawn` waits until the player is back. |
 | `hover <element>` | Moves the cursor there. |
-| `scroll <element> up\|down` | Turns the wheel over it. |
+| `scroll <element> up\|down [notches]` | Turns the wheel over it. A touchpad turns by parts of a notch, such as `0.4`. |
 | `type "<text>"` | Types into whatever has focus. |
 | `press <key> [shift]` | Presses a key by the game's name for it: `e`, `escape`, `left.shift`. A letter is typed too, as on a real keyboard. |
 | `size <width> <height> <scale>` | Resizes the window. Scenes start at 1280 720 3. |
@@ -119,7 +119,8 @@ One per line. `#` starts a comment, quotes hold words together.
 `ingredient:1`, `slot:36`, and on a stock keeper `stock:`, `order:`, `craft:` and `send`. Read it before
 writing a click, it is cheaper than a screenshot and exact. `entry:*` is any entry, and `button:Tab#2` the
 second element named `button:Tab`. The state also names a toast on show and the item on the cursor:
-`toast recipes unlocked`, `carrying 4 minecraft:stick`.
+`toast recipes unlocked`, `carrying 4 minecraft:stick`. After a click it names what the game played since,
+`heard ui.button.click`.
 
 Giving an item unlocks what it unlocks in a real game, so progression is set up with `/give`.
 

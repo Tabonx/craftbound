@@ -49,6 +49,8 @@ class SceneStepTest
                 .contains("'scroll' needs 2"));
         assertTrue(assertThrows(SceneFailure.class, () -> only("wait soon").number(0)).getMessage()
                 .contains("'soon'"));
+        assertTrue(assertThrows(SceneFailure.class, () -> only("scroll book down half").decimal(2)).getMessage()
+                .contains("'half'"));
     }
 
     @Test

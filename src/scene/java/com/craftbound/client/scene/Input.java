@@ -33,6 +33,16 @@ public final class Input
         registered(GLFW::glfwSetCursorPosCallback).invoke(window(), x, y);
     }
 
+    // Mods round where the cursor is each their own way.
+    static boolean pointsAt(int guiX, int guiY)
+    {
+        var game = Minecraft.getInstance();
+        var window = game.getWindow();
+        double x = game.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth();
+        double y = game.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight();
+        return Math.abs(x - guiX) < 2 && Math.abs(y - guiY) < 2;
+    }
+
     static void click(int button, boolean shift)
     {
         whileShifted(shift, () ->

@@ -214,7 +214,8 @@ final class ScenePlayer
             case "scroll" ->
             {
                 actions.point(step.argument(0));
-                GameThread.run(() -> Input.scroll(step.argument(1).equals("down") ? -1 : 1));
+                double notches = step.arguments().size() > 2 ? step.decimal(2) : 1;
+                GameThread.run(() -> Input.scroll(step.argument(1).equals("down") ? -notches : notches));
             }
             case "press" -> GameThread.run(() -> Input.press(step.argument(0), step.has("shift")));
             case "type" -> GameThread.run(() -> Input.type(step.argument(0)));

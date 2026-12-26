@@ -55,6 +55,7 @@ record ScreenProbe(List<String> state, List<Element> elements)
         var game = Minecraft.getInstance();
         if (!TooltipProbe.shown().isEmpty())
             state.add(TOOLTIP + " " + TooltipProbe.shown());
+        SoundProbe.heard().forEach(sound -> state.add("heard " + sound));
         if (game.getToasts().getToast(RecipeUnlockToast.class, Toast.NO_TOKEN) != null)
             state.add("toast recipes unlocked");
         if (game.getToasts().getToast(BookUpgradeToast.class, Toast.NO_TOKEN) != null)
@@ -141,8 +142,11 @@ record ScreenProbe(List<String> state, List<Element> elements)
     static List<String> layoutProblems()
     {
         var window = Minecraft.getInstance().getWindow();
-        return LayoutCheck.problems(new Rect(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight()),
-                read().elements);
+        List<String> problems = new ArrayList<>(LayoutCheck.problems(
+                new Rect(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight()), read().elements));
+        if (TooltipProbe.strays())
+            problems.add("the tooltip is away from the cursor");
+        return problems;
     }
 
     boolean has(String name)

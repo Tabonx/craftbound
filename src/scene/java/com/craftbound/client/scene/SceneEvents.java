@@ -21,7 +21,10 @@ public final class SceneEvents
         TooltipProbe.frameDrawn();
         GameThread.frameDrawn();
         if (!started)
+        {
+            SoundProbe.listen();
             new SceneRunner().start();
+        }
         started = true;
     }
 
@@ -34,7 +37,7 @@ public final class SceneEvents
     @SubscribeEvent
     public static void onTooltip(RenderTooltipEvent.Pre event)
     {
-        TooltipProbe.drawn(event.getComponents());
+        TooltipProbe.drawn(event.getComponents(), event.getX(), event.getY());
     }
 
     // A held item bobs, swings and rises on its own clock.
